@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Матрица Инцидентов & Симулятор ЧП</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.4);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-hover: rgba(251, 113, 133, 0.35);
+            --neon-cyan: #e5c76b;
+            --neon-rose: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', sans-serif;
+            --transition-smooth: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body { background-color: var(--bg-main); color: var(--text-primary); font-family: var(--font-core); font-weight: 300; line-height: 1.5; padding: 90px 24px 60px 24px; }
+        h1, h2, h3, b, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 70px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .logo-placeholder {
+            display: inline-flex; align-items: center; gap: 14px;
+            cursor: pointer; user-select: none; transition: 0.3s ease;
+            filter: drop-shadow(0 0 6px rgba(229, 199, 107, 0.2));
+        }
+        .cupol-word {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 18px; font-weight: 300; letter-spacing: 3.5px; line-height: 1;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .cupol-badge {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 11px; font-weight: 400; letter-spacing: 1.5px; line-height: 1;
+            color: #e5c76b; padding: 3px 7px; border-radius: 4px;
+            border: 1px solid rgba(229, 199, 107, 0.4); background: rgba(229, 199, 107, 0.1);
+        }
+        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; transition: var(--transition-smooth); }
+        .back-link:hover { color: var(--neon-rose); text-shadow: 0 0 8px var(--neon-rose); }
+        
+        .matrix-container { max-width: 1100px; margin: 0 auto; }
+        .page-title { font-size: 24px; margin-bottom: 8px; }
+        .page-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 30px; }
+        
+        /* Панель живых метрик симулятора */
+        .matrix-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; margin-bottom: 30px; }
+        .metric-block { display: flex; flex-direction: column; gap: 8px; }
+        .metric-lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); display: flex; justify-content: space-between; }
+        .metric-scale { background: rgba(255,255,255,0.05); height: 8px; overflow: hidden; position: relative; }
+        .scale-fill { height: 100%; width: 50%; transition: width 0.4s ease; }
+        .scale-fill.cyan { background: var(--neon-cyan); box-shadow: 0 0 10px rgba(0,242,254,0.3); }
+        .scale-fill.rose { background: var(--neon-rose); box-shadow: 0 0 10px rgba(251,113,133,0.3); }
+        
+        /* Сетка инцидентов */
+        .workspace-grid { display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
+        .incident-menu { display: flex; flex-direction: column; gap: 10px; }
+        .incident-tab { background: rgba(20,28,47,0.2); border: 1px solid var(--border-color); padding: 14px; font-size: 13px; cursor: pointer; transition: var(--transition-smooth); }
+        .incident-tab:hover, .incident-tab.active { border-color: var(--neon-cyan); color: #fff; background: rgba(0,242,254,0.02); }
+        .incident-tab.active { border-left: 3px solid var(--neon-cyan); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder">CUPOL365 LOGO</div>
+        <a href="index.html" class="back-link">← На главную</a>
+    </header>
+    <main class="matrix-container">
+        <h1 class="page-title">Матрица Инцидентов & Симулятор ЧП</h1>
+        <p class="page-subtitle">Отработка критических нештатных ситуаций Службы Сервиса с контролем рисков в реальном времени.</p>
+
+        <!-- Живые индикаторы состояния сделки -->
+        <div class="matrix-metrics">
+            <div class="metric-block">
+                <div class="metric-lbl">
+                    <span>Индекс лояльности клиента</span>
+                    <span id="loyaltyVal" style="color: var(--neon-cyan);">50%</span>
+                </div>
+                <div class="metric-scale">
+                    <div class="scale-fill cyan" id="loyaltyBar" style="width: 50%;"></div>
+                </div>
+            </div>
+            <div class="metric-block">
+                <div class="metric-lbl">
+                    <span>Финансовый и юридический риск</span>
+                    <span id="riskVal" style="color: var(--neon-rose);">30%</span>
+                </div>
+                <div class="metric-scale">
+                    <div class="scale-fill rose" id="riskBar" style="width: 30%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Двухколоночная рабочая зона -->
+        <div class="workspace-grid">
+            <div class="incident-menu">
+                <div class="incident-tab active" onclick="loadScenario(1, this)">Кейс 01: Вскрытие на ПЭК и запрет</div>
+                <div class="incident-tab" onclick="loadScenario(2, this)">Кейс 02: Переадресация ООО «ЗКК»</div>
+                <div class="incident-tab" onclick="loadScenario(3, this)">Кейс 03: Брак поликарбоната при монтаже</div>
+            </div>
+
+            <!-- Правая зона симуляции (будет заполняться скриптом) -->
+            <div id="scenarioArena" style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 24px;">
+                <div style="font-size: 13px; color: var(--text-muted);">Загрузка сценария...</div>
+            </div>
+        </div>
+    </main>
+    <script>
+        const scenarios = {
+            1: {
+                title: "Кейс 01: Вскрытые коробки на ПЭК и запрет выдачи (№ 4299 7740 4059)",
+                radistMsg: "«Я приехал на терминал ПЭК забирать купол, а мне груз не отдают! Говорят, стоит какой-то запрет и начислено платное хранение. И вообще коробки все вскрытые стоят! Что за бардак?!»",
+                loyalty: 35, risk: 65,
+                choices: [
+                    { text: "Сказать клиенту: «Это ПЭК виноват, они всегда вскрывают, оплатите хранение сами и забирайте».", dL: -30, dR: +35, res: "Ошибка! Нарушен регламент деэскалации, клиент уходит в негатив и претензию." },
+                    { text: "Запросить заявление от Прокопьева В.С., снять запрет, переложить хранение на отправителя и предупредить о стандартном досмотре ТК.", dL: +45, dR: -45, res: "Идеально! Груз разблокирован по регламенту (кейс от 19.10.2026), конфликт полностью снят." },
+                    { text: "Пообещать разобраться через неделю, когда бухгалтерия проверит оплату.", dL: -15, dR: +20, res: "Плохо: каждый день простоя на терминале увеличивает счет за вынужденное хранение." }
+                ]
+            },
+            2: {
+                title: "Кейс 02: Срочная переадресация груза ООО «ЗКК» (№ 4299 7335 8607)",
+                radistMsg: "«Добрый день! От ООО «ЗКК» груз идет, нужно срочно поменять терминал в Новокузнецке на Рудокопровую, 30А и сделать доставку до двери на Курако, 51Ак10. Сделаете по звонку?»",
+                loyalty: 60, risk: 40,
+                choices: [
+                    { text: "Потребовать официальное письмо на бланке ООО «ЗКК» с подписью директора Муравлева Р.В. и синей печатью.", dL: +30, dR: -30, res: "Верно! Без оригинальной синей печати и подписи руководителя ТК не примет изменение маршрута юр. лица." },
+                    { text: "Позвонить на горячую линию ПЭК и попросить оператора поменять адрес со слов менеджера.", dL: -20, dR: +40, res: "Ошибка! ТК отклонит устный запрос от юр. лица, время доставки будет сорвано." }
+                ]
+            },
+            3: {
+                title: "Кейс 03: Монтаж монолитного поликарбоната в мороз ниже +10°C",
+                radistMsg: "«Монтажники ставят лепестки поликарбоната на улице при -2°C, листы жёсткие, трещат при сверлении и не ложатся по радиусу дуги! Это брак!»",
+                loyalty: 40, risk: 50,
+                choices: [
+                    { text: "Остановить монтаж до прогрева / температуры от +10°C по п. 4.3.7 Договора присоединения и напомнить, что помощник изнутри должен упираться в дугу при сверлении.", dL: +45, dR: -35, res: "Точно по паспорту и п. 4.3.7 Договора присоединения! Монтаж МПК ниже +10°C запрещён." },
+                    { text: "Сразу оформить возврат всего поликарбоната на завод как производственный брак.", dL: -10, dR: +45, res: "Неверно: материал исправен, нарушен обязательный температурный режим монтажа (+10°C)." }
+                ]
+            }        };
+
+        let curL = 50, curR = 30;
+
+        function updateScales(l, r) {
+            curL = Math.max(0, Math.min(100, l));
+            curR = Math.max(0, Math.min(100, r));
+            document.getElementById('loyaltyVal').textContent = curL + '%';
+            document.getElementById('loyaltyBar').style.width = curL + '%';
+            document.getElementById('riskVal').textContent = curR + '%';
+            document.getElementById('riskBar').style.width = curR + '%';
+        }
+
+        function loadScenario(id, tabEl) {
+            if (tabEl) {
+                document.querySelectorAll('.incident-tab').forEach(t => t.classList.remove('active'));
+                tabEl.classList.add('active');
+            }
+            const sc = scenarios[id];
+            updateScales(sc.loyalty, sc.risk);
+            let btns = sc.choices.map((c, idx) => 
+                `<div onclick="chooseAction(${id}, ${idx})" style="border:1px solid var(--border-color); padding:12px; margin-top:10px; cursor:pointer; font-size:13px; transition:0.3s;" onmouseover="this.style.borderColor='var(--neon-cyan)'" onmouseout="this.style.borderColor='var(--border-color)'">${c.text}</div>`
+            ).join('');
+            document.getElementById('scenarioArena').innerHTML = `
+                <div style="color:var(--neon-cyan); font-size:15px; margin-bottom:12px;">${sc.title}</div>
+                <div style="background:rgba(251,113,133,0.06); border-left:2px solid var(--neon-rose); padding:12px; font-size:13px; margin-bottom:16px;">
+                    <span style="color:var(--neon-rose); display:block; margin-bottom:4px;">Входящее из Radist.Online:</span>${sc.radistMsg}
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Выберите действие специалиста Сервиса:</div>
+                ${btns}
+                <div id="simFeedback" style="margin-top:16px; font-size:13px; padding:12px; display:none;"></div>
+            `;
+        }
+
+        function chooseAction(scId, cIdx) {
+            const sc = scenarios[scId];
+            const ch = sc.choices[cIdx];
+            updateScales(sc.loyalty + ch.dL, sc.risk + ch.dR);
+            const fb = document.getElementById('simFeedback');
+            fb.style.display = 'block';
+            const good = ch.dL > 0;
+            fb.style.border = good ? '1px solid var(--neon-cyan)' : '1px solid var(--neon-rose)';
+            fb.style.color = good ? 'var(--neon-cyan)' : 'var(--neon-rose)';
+            fb.textContent = ch.res;
+        }
+
+        loadScenario(1, null);
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

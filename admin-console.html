@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Пульт Управления и Канцелярия</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@300;400&family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-hover: rgba(251, 113, 133, 0.42);
+            --neon-cyan: #e5c76b;
+            --neon-rose: #fb7185;
+            --gold-accent: #e5c76b;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', -apple-system, sans-serif;
+            --transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 15%, rgba(229, 199, 107, 0.05), transparent 40%),
+                              radial-gradient(circle at 15% 85%, rgba(251, 113, 133, 0.05), transparent 40%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 88px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 80px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .logo-placeholder { display: inline-flex; align-items: center; gap: 14px; cursor: pointer; }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; transition: var(--transition); }
+        .back-link:hover { color: var(--neon-rose); }
+
+        .adm-layout { max-width: 1420px; margin: 0 auto; display: grid; grid-template-columns: 290px 1fr; gap: 24px; align-items: start; }
+        .side-box { background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; }
+        .side-btn {
+            width: 100%; text-align: left; background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color); color: var(--text-muted);
+            padding: 13px 15px; margin-bottom: 10px; font-family: var(--font-core);
+            font-size: 13px; cursor: pointer; transition: var(--transition);
+        }
+        .side-btn small { display: block; font-size: 10.5px; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 0.9px; margin-bottom: 2px; }
+        .side-btn:hover, .side-btn.active { border-color: var(--neon-rose); color: var(--text-primary); background: rgba(251, 113, 133, 0.08); }
+        .side-btn.active small { color: var(--neon-rose); }
+
+        .panel-view { display: none; }
+        .panel-view.active { display: block; }
+        .work-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 26px; backdrop-filter: blur(12px); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+        .f-lbl { display: block; font-size: 11px; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 0.9px; margin-bottom: 6px; }
+        .f-inp, .f-sel, .f-area {
+            width: 100%; background: rgba(7, 10, 18, 0.78); border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 11px 13px; font-family: var(--font-core);
+            font-size: 13.5px; outline: none; transition: var(--transition);
+        }
+        .f-inp:focus, .f-sel:focus, .f-area:focus { border-color: var(--neon-cyan); }
+        .f-area { min-height: 96px; resize: vertical; line-height: 1.55; }
+
+        .btn-gold {
+            background: rgba(229, 199, 107, 0.12); border: 1px solid var(--gold-accent);
+            color: var(--gold-accent); padding: 11px 22px; font-family: var(--font-core);
+            font-size: 13px; cursor: pointer; transition: var(--transition);
+        }
+        .btn-gold:hover { background: var(--gold-accent); color: #0b0f19; }
+        .btn-cyan {
+            background: rgba(229, 199, 107, 0.1); border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan); padding: 11px 22px; font-family: var(--font-core);
+            font-size: 13px; cursor: pointer; transition: var(--transition);
+        }
+        .btn-cyan:hover { background: var(--neon-cyan); color: #0b0f19; }
+        .btn-del {
+            background: transparent; border: 1px solid rgba(251, 113, 133, 0.35);
+            color: var(--neon-rose); padding: 4px 10px; font-size: 11.5px; cursor: pointer;
+        }
+        .btn-del:hover { background: var(--neon-rose); color: #fff; }
+
+        .order-split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; align-items: start; }
+        .visa-preview {
+            background: rgba(7, 10, 18, 0.85); border: 1px solid rgba(229, 199, 107, 0.35);
+            padding: 22px; position: relative;
+        }
+        .visa-stamp {
+            margin-top: 18px; border: 1px solid var(--gold-accent);
+            background: rgba(229, 199, 107, 0.06); padding: 12px 14px;
+            font-size: 12px; color: var(--gold-accent); letter-spacing: 0.4px;
+        }
+        .reg-item {
+            background: rgba(7, 10, 18, 0.65); border: 1px solid var(--border-color);
+            padding: 15px 18px; margin-bottom: 12px; display: flex;
+            justify-content: space-between; align-items: start; gap: 14px;
+        }
+        .toast-msg { margin-top: 12px; font-size: 13px; color: var(--neon-cyan); }
+        .pin-overlay {
+            position: fixed; inset: 0; background: rgba(7, 10, 18, 0.96);
+            backdrop-filter: blur(14px); z-index: 900; display: flex;
+            align-items: center; justify-content: center; padding: 20px;
+        }
+        .pin-box {
+            background: #0f1626; border: 1px solid var(--gold-accent);
+            padding: 30px; max-width: 400px; width: 100%; text-align: center;
+        }
+        @media (max-width: 1020px) { .adm-layout, .form-grid, .order-split { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="pin-overlay" id="pinOverlay">
+        <div class="pin-box">
+            <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.2px; margin-bottom:8px;">Служебный контур CUPOL365</div>
+            <h2 style="font-size:19px; margin-bottom:10px;">Доступ в Пульт Управления</h2>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Введите PIN-код администратора базы знаний для редактирования приказов и модулей.</p>
+            <input type="password" id="pinInput" class="f-inp" style="text-align:center; letter-spacing:6px; font-size:16px; margin-bottom:12px;" placeholder="••••" onkeydown="if(event.key==='Enter') checkAdminPin()">
+            <button class="btn-gold" style="width:100%;" onclick="checkAdminPin()">Войти в Пульт</button>
+            <div id="pinErr" style="font-size:12px; color:var(--neon-rose); margin-top:10px;"></div>
+        </div>
+    </div>
+    <header>
+        <div class="logo-placeholder">CUPOL365 // ПУЛЬТ УПРАВЛЕНИЯ</div>
+        <div class="nav-links">
+            <a href="orders-standards.html" class="back-link">Реестр Приказов</a>
+            <a href="simulator.html" class="back-link">Служба Сервиса</a>
+            <a href="conflictology.html" class="back-link">Конфликтология</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+    <main class="adm-layout">
+        <aside class="side-box">
+            <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.1px; margin-bottom:14px;">Рабочие контуры</div>
+            <button class="side-btn active" onclick="switchAdmPanel('kb', this)">
+                <small>Наполнение портала</small>Добавить материал в модули
+            </button>
+            <button class="side-btn" onclick="switchAdmPanel('orders', this)">
+                <small>Канцелярия директоров</small>Выпустить приказ / распоряжение
+            </button>
+            <button class="side-btn" onclick="switchAdmPanel('staff', this)">
+                <small>HR и Доступы</small>Кадры и Личные кабинеты (<span id="staffCount">0</span>)
+            </button>
+            <button class="side-btn" onclick="switchAdmPanel('registry', this)">
+                <small>Архив публикаций</small>Реестр добавленных записей
+            </button>
+        </aside>
+
+        <div>
+            <!-- ПАНЕЛЬ 1: ДОБАВЛЕНИЕ МАТЕРИАЛОВ В МОДУЛИ -->
+            <section class="panel-view active" id="panel-kb">
+                <div class="work-card">
+                    <h2 style="font-size:20px; margin-bottom:6px;">Пополнение разделов и модулей CUPOL365</h2>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">Выберите целевой модуль портала — новая карточка, регламент или скрипт сохранятся в память и появятся в выбранном разделе.</p>
+
+                    <div class="form-grid">
+                        <div>
+                            <label class="f-lbl">Целевой модуль портала</label>
+                            <select id="kbTarget" class="f-sel">
+                                <option value="service">Служба Сервиса и Претензии (simulator.html)</option>
+                                <option value="cases">Библиотека реальных кейсов (case-studio.html)</option>
+                                <option value="logistics">Логистика — Проскурина Юлия (logistic.html)</option>
+                                <option value="lemanapro">ЛеманаПРО — Ширяева Елизавета (lemanapro.html)</option>
+                                <option value="conflict">Спец-курс: Конфликтология (conflictology.html)</option>
+                                <option value="general">Общая база регламентов и Q&A</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="f-lbl">Категория / Тег карточки</label>
+                            <input type="text" id="kbTag" class="f-inp" placeholder="Например: Логистика ПЭК / Речевая защита">
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom:14px;">
+                        <label class="f-lbl">Заголовок материала или кейса</label>
+                        <input type="text" id="kbTitle" class="f-inp" placeholder="Суть ситуации, правила или вопроса">
+                    </div>
+
+                    <div style="margin-bottom:14px;">
+                        <label class="f-lbl">Алгоритм действий / Разбор для сотрудника</label>
+                        <textarea id="kbBody" class="f-area" placeholder="Пошаговое описание: что проверить в Синкоре, какие документы запросить..."></textarea>
+                    </div>
+
+                    <div style="margin-bottom:18px;">
+                        <label class="f-lbl">Готовый скрипт ответа в Radist.Online (если требуется)</label>
+                        <textarea id="kbScript" class="f-area" style="min-height:72px;" placeholder="Текст сообщения для копирования и отправки клиенту..."></textarea>
+                    </div>
+
+                    <button class="btn-cyan" onclick="saveKbEntry()">Опубликовать в выбранный модуль</button>
+                    <div id="kbToast" class="toast-msg"></div>
+                </div>
+            </section>
+
+            <!-- ПАНЕЛЬ 2: КАНЦЕЛЯРИЯ И ВЫПУСК ПРИКАЗОВ С ВИЗОЙ ДИРЕКТОРА -->
+            <section class="panel-view" id="panel-orders">
+                <div class="work-card">
+                    <h2 style="font-size:20px; margin-bottom:6px;">Канцелярия: Оформление Приказа или Распоряжения</h2>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">Заполните реквизиты распоряжения и выберите визу утверждающего директора. Документ мгновенно отобразится в «Приказах и Стандартах».</p>
+
+                    <div class="order-split">
+                        <div>
+                            <div class="form-grid">
+                                <div>
+                                    <label class="f-lbl">Номер приказа / распоряжения</label>
+                                    <input type="text" id="ordNum" class="f-inp" value="Приказ № 25-11/26" oninput="updateOrderPreview()">
+                                </div>
+                                <div>
+                                    <label class="f-lbl">Дата вступления в силу</label>
+                                    <input type="date" id="ordDate" class="f-inp" value="2026-11-25" oninput="updateOrderPreview()">
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+                                <div>
+                                    <label class="f-lbl">Виза утверждающего директора</label>
+                                    <select id="ordDirector" class="f-sel" onchange="updateOrderPreview()">
+                                        <option value="Директор Д.А. Косинов">Директор Д.А. Косинов</option>
+                                        <option value="Директор В.В. Гутфройнд">Директор В.В. Гутфройнд</option>
+                                        <option value="Директор Р.В. Муравлев">Директор Р.В. Муравлев</option>
+                                        <option value="Директор М.С. Прокопьев">Директор М.С. Прокопьев</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="f-lbl">Гриф и статус документа</label>
+                                    <select id="ordBadge" class="f-sel" onchange="updateOrderPreview()">
+                                        <option value="Критическое правило">Критическое правило</option>
+                                        <option value="Обязательный регламент">Обязательный регламент</option>
+                                        <option value="Информационное распоряжение">Информационное распоряжение</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom:14px;">
+                                <label class="f-lbl">Заголовок приказа</label>
+                                <input type="text" id="ordTitle" class="f-inp" placeholder="Например: О порядке приёмки грузов на терминале ПЭК" oninput="updateOrderPreview()">
+                            </div>
+
+                            <div style="margin-bottom:18px;">
+                                <label class="f-lbl">Текст распоряжения и ответственность сотрудников</label>
+                                <textarea id="ordText" class="f-area" placeholder="Опишите суть приказа, требования к отделам и меры ответственности..." oninput="updateOrderPreview()"></textarea>
+                            </div>
+
+                            <button class="btn-gold" onclick="publishDirectorOrder()">Утвердить визой и опубликовать приказ</button>
+                            <div id="ordToast" class="toast-msg" style="color:var(--gold-accent);"></div>
+                        </div>
+                        <div class="visa-preview">
+                            <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.2px; margin-bottom:6px;">Предпросмотр официального бланка</div>
+                            <div id="prevMeta" style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">Приказ № 25-11/26 · от 2026-11-25 · Критическое правило</div>
+                            <h3 id="prevTitle" style="font-size:17px; color:var(--text-primary); margin-bottom:10px;">Заголовок нового распоряжения</h3>
+                            <p id="prevText" style="font-size:13.5px; color:var(--text-muted); line-height:1.6; white-space:pre-line;">Здесь отобразится текст приказа и порядок исполнения для сотрудников...</p>
+                            <div class="visa-stamp">
+                                <div style="font-size:10px; text-transform:uppercase; opacity:0.85;">Электронная виза руководства CUPOL365</div>
+                                <strong id="prevVisa" style="font-size:13.5px; display:block; margin-top:3px;">УТВЕРЖДЕНО: Директор В.В. Гутфройнд</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ПАНЕЛЬ КАДРОВ И ЛИЧНЫХ КАБИНЕТОВ -->
+            <section class="panel-view" id="panel-staff">
+                <div class="work-card">
+                    <h2 style="font-size:20px; margin-bottom:6px;">Создание именного Личного кабинета сотрудника</h2>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">При приёме нового сотрудника создайте ему профиль — система сгенерирует персональный доступ для учёта аттестации и автоподстановки имени в скрипты.</p>
+
+                    <div class="form-grid">
+                        <div>
+                            <label class="f-lbl">Фамилия и Имя сотрудника</label>
+                            <input type="text" id="stFullName" class="f-inp" placeholder="Например: Иванова Мария">
+                        </div>
+                        <div>
+                            <label class="f-lbl">Имя для автоподстановки в Radist</label>
+                            <input type="text" id="stFirstName" class="f-inp" placeholder="Например: Мария">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div>
+                            <label class="f-lbl">Подразделение / Отдел</label>
+                            <select id="stDept" class="f-sel">
+                                <option value="Клиентский Сервис">Клиентский Сервис</option>
+                                <option value="Отдел Продаж (ОП)">Отдел Продаж (ОП)</option>
+                                <option value="Логистика и Производство">Логистика и Производство</option>
+                                <option value="Руководство / Администратор">Руководство / Администратор</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="f-lbl">Роль и статус доступа</label>
+                            <select id="stRole" class="f-sel">
+                                <option value="trainee">Стажёр (прохождение Академии и тестов)</option>
+                                <option value="specialist">Действующий специалист</option>
+                                <option value="lead">Руководитель / Наставник (видит прогресс всех)</option>
+                                <option value="sysadmin">Специалист · Администратор базы знаний</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div>
+                            <label class="f-lbl">Персональный PIN-код входа (4 цифры)</label>
+                            <div style="display:flex; gap:8px;">
+                                <input type="text" id="stPin" class="f-inp" maxlength="4" placeholder="Например: 1122">
+                                <button type="button" class="btn-cyan" style="white-space:nowrap;" onclick="generateRandomPin()">🎲 PIN</button>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:flex-end;">
+                            <button class="btn-gold" style="width:100%;" onclick="createStaffAccount()">+ Создать Личный кабинет</button>
+                        </div>
+                    </div>
+
+                    <div class="toast-msg" id="staffToast"></div>
+                    <div style="margin-top:22px; border-top:1px solid var(--border-color); padding-top:16px;">
+                        <div class="f-lbl" style="margin-bottom:10px;">Активные личные кабинеты сотрудников</div>
+                        <div id="staffListContainer"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ПАНЕЛЬ 3: РЕЕСТР ОПУБЛИКОВАННЫХ ЗАПИСЕЙ И ПРИКАЗОВ -->
+            <section class="panel-view" id="panel-registry">
+                <div class="work-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                        <div>
+                            <h2 style="font-size:20px; margin-bottom:4px;">Реестр выпущенных приказов и материалов</h2>
+                            <p style="font-size:13px; color:var(--text-muted);">Выгрузите обновлённый файл базы данных, чтобы применить приказы и кабинеты сотрудников на всех ПК.</p>
+                        </div>
+                        <button class="btn-gold" onclick="exportDataVaultFile()">⬇ Выгрузить data-vault.js</button>
+                    </div>
+                    <div id="exportToast" class="toast-msg" style="margin-bottom:14px; color:var(--gold-accent);"></div>
+                    <div id="registryContainer"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        function switchAdmPanel(id, btn) {
+            document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.panel-view').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('panel-' + id).classList.add('active');
+            if (id === 'registry') renderAdminRegistry();
+            if (id === 'staff') renderStaffList();
+        }
+        function updateOrderPreview() {
+            const num = document.getElementById('ordNum').value || 'Без номера';
+            const dt = document.getElementById('ordDate').value || '';
+            const dir = document.getElementById('ordDirector').value;
+            const badge = document.getElementById('ordBadge').value;
+            const title = document.getElementById('ordTitle').value || 'Заголовок нового распоряжения';
+            const text = document.getElementById('ordText').value || 'Здесь отобразится текст приказа и порядок исполнения для сотрудников...';
+
+            document.getElementById('prevMeta').textContent = `${num} · от ${dt} · ${badge}`;
+            document.getElementById('prevTitle').textContent = title;
+            document.getElementById('prevText').textContent = text;
+            document.getElementById('prevVisa').textContent = `УТВЕРЖДЕНО: ${dir}`;
+        }
+        function saveKbEntry() {
+            const target = document.getElementById('kbTarget').value;
+            const tag = document.getElementById('kbTag').value.trim() || 'Новый регламент';
+            const title = document.getElementById('kbTitle').value.trim();
+            const body = document.getElementById('kbBody').value.trim();
+            const script = document.getElementById('kbScript').value.trim();
+            const toast = document.getElementById('kbToast');
+
+            if (!title || !body) {
+                toast.style.color = 'var(--neon-rose)';
+                toast.textContent = 'Заполните заголовок и алгоритм действий.';
+                return;
+            }
+            const list = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]');
+            list.unshift({ id: Date.now(), target, tag, title, body, script });
+            localStorage.setItem('cupol_custom_kb', JSON.stringify(list));
+
+            document.getElementById('kbTitle').value = '';
+            document.getElementById('kbBody').value = '';
+            document.getElementById('kbScript').value = '';
+            toast.style.color = 'var(--neon-cyan)';
+            toast.textContent = '✓ Материал опубликован и синхронизирован с выбранным модулем.';
+        }
+
+        function publishDirectorOrder() {
+            const num = document.getElementById('ordNum').value.trim();
+            const date = document.getElementById('ordDate').value;
+            const director = document.getElementById('ordDirector').value;
+            const badge = document.getElementById('ordBadge').value;
+            const title = document.getElementById('ordTitle').value.trim();
+            const text = document.getElementById('ordText').value.trim();
+            const toast = document.getElementById('ordToast');
+
+            if (!title || !text) {
+                toast.style.color = 'var(--neon-rose)';
+                toast.textContent = 'Укажите заголовок и текст приказа перед визированием.';
+                return;
+            }
+            const orders = JSON.parse(localStorage.getItem('cupol_custom_orders') || '[]');
+            orders.unshift({ id: Date.now(), num, date, director, badge, title, text });
+            localStorage.setItem('cupol_custom_orders', JSON.stringify(orders));
+
+            document.getElementById('ordTitle').value = '';
+            document.getElementById('ordText').value = '';
+            updateOrderPreview();
+            toast.style.color = 'var(--gold-accent)';
+            toast.textContent = `✓ ${num} завизирован (${director}) и опубликован в Реестре Приказов.`;
+        }
+
+        function renderAdminRegistry() {
+            const orders = JSON.parse(localStorage.getItem('cupol_custom_orders') || '[]');
+            const kb = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]');
+            const box = document.getElementById('registryContainer');
+            if (!orders.length && !kb.length) {
+                box.innerHTML = '<p style="color:var(--text-muted); font-size:13.5px;">Пока нет добавленных вручную приказов или материалов.</p>';
+                return;
+            }
+            const targetNames = { service: 'Служба Сервиса', cases: 'Библиотека кейсов', logistics: 'Логистика (Проскурина Ю.)', lemanapro: 'ЛеманаПРО (Ширяева Е.)', conflict: 'Конфликтология', general: 'Общая база' };
+            let html = '';
+            orders.forEach(o => {
+                html += `<div class="reg-item" style="border-left:3px solid var(--gold-accent);">
+                    <div>
+                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase;">${o.num} · ${o.date} · ${o.director}</div>
+                        <strong style="font-size:15px;">${o.title}</strong>
+                        <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">${o.text}</p>
+                    </div>
+                    <button class="btn-del" onclick="deleteRegItem('orders', ${o.id})">Удалить</button>
+                </div>`;
+            });
+            kb.forEach(k => {
+                html += `<div class="reg-item" style="border-left:3px solid var(--neon-cyan);">
+                    <div>
+                        <div style="font-size:11px; color:var(--neon-cyan); text-transform:uppercase;">${targetNames[k.target] || k.target} · ${k.tag}</div>
+                        <strong style="font-size:15px;">${k.title}</strong>
+                        <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">${k.body}</p>
+                    </div>
+                    <button class="btn-del" onclick="deleteRegItem('kb', ${k.id})">Удалить</button>
+                </div>`;
+            });
+            box.innerHTML = html;
+        }
+
+        function deleteRegItem(type, id) {
+            const key = type === 'orders' ? 'cupol_custom_orders' : 'cupol_custom_kb';
+            const updated = JSON.parse(localStorage.getItem(key) || '[]').filter(item => item.id !== id);
+            localStorage.setItem(key, JSON.stringify(updated));
+            renderAdminRegistry();
+        }
+
+        function checkAdminPin() {
+            const val = document.getElementById('pinInput').value.trim();
+            if (val === '3650') {
+                sessionStorage.setItem('cupol_admin_unlocked', '1');
+                document.getElementById('pinOverlay').style.display = 'none';
+            } else {
+                document.getElementById('pinErr').textContent = 'Неверный PIN-код доступа.';
+            }
+        }
+
+        if (sessionStorage.getItem('cupol_admin_unlocked') === '1') {
+            document.getElementById('pinOverlay').style.display = 'none';
+        }
+
+        const defaultStaffSeed = [
+            { id: 'st_1', fullName: 'Головачева Анастасия', firstName: 'Анастасия', dept: 'Клиентский Сервис', role: 'lead', pin: '1001', created: '02.12.2026' },
+            { id: 'st_2', fullName: 'Ширяева Елизавета', firstName: 'Елизавета', dept: 'Клиентский Сервис', role: 'specialist', pin: '1002', created: '02.12.2026' },
+            { id: 'st_3', fullName: 'Мигачева Ольга', firstName: 'Ольга', dept: 'Клиентский Сервис', role: 'sysadmin', pin: '1003', created: '02.12.2026' },
+            { id: 'st_4', fullName: 'Проскурина Юлия', firstName: 'Юлия', dept: 'Логистика и Производство', role: 'specialist', pin: '1004', created: '02.12.2026' }
+        ];
+
+        function generateRandomPin() {
+            const used = new Set(getStaffAccounts().map(s => s.pin));
+            let pin = '';
+            do { pin = String(Math.floor(1000 + Math.random() * 9000)); } while (used.has(pin));
+            document.getElementById('stPin').value = pin;
+        }
+
+        function copyStaffInvite(fullName, pin, btn) {
+            const msg = `Доступ в Личный кабинет базы знаний CUPOL365:\n• Сотрудник: ${fullName}\n• Персональный PIN-код: ${pin}\n• Вход через кнопку «Личный кабинет» в правом верхнем углу портала.`;
+            navigator.clipboard.writeText(msg).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Скопировано ✓';
+                setTimeout(() => btn.textContent = old, 1500);
+            });
+        }
+
+        function getStaffAccounts() {
+            const vStaff = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.staffAccounts) ? window.CUPOL_VAULT_DEFAULT.staffAccounts : defaultStaffSeed;
+            const lStaff = JSON.parse(localStorage.getItem('cupol_staff_accounts') || 'null');
+            return lStaff || vStaff;
+        }
+
+        function createStaffAccount() {
+            const fullName = document.getElementById('stFullName').value.trim();
+            const firstName = document.getElementById('stFirstName').value.trim() || fullName.split(' ')[1] || fullName;
+            const dept = document.getElementById('stDept').value;
+            const role = document.getElementById('stRole').value;
+            const pin = document.getElementById('stPin').value.trim();
+            if (!fullName || pin.length < 4) {
+                alert('Укажите ФИО сотрудника и 4-значный PIN-код входа.');
+                return;
+            }
+            const list = getStaffAccounts();
+            list.push({
+                id: 'st_' + Date.now(),
+                fullName, firstName, dept, role, pin,
+                created: new Date().toLocaleDateString('ru-RU')
+            });
+            localStorage.setItem('cupol_staff_accounts', JSON.stringify(list));
+            document.getElementById('stFullName').value = '';
+            document.getElementById('stFirstName').value = '';
+            document.getElementById('stPin').value = '';
+            const toast = document.getElementById('staffToast');
+            toast.textContent = `✓ Личный кабинет для «${fullName}» создан (PIN: ${pin}). Выгрузите data-vault.js!`;
+            setTimeout(() => toast.textContent = '', 4000);
+            renderStaffList();
+        }
+
+        function deleteStaffAccount(id) {
+            const updated = getStaffAccounts().filter(s => s.id !== id);
+            localStorage.setItem('cupol_staff_accounts', JSON.stringify(updated));
+            renderStaffList();
+        }
+
+        function renderStaffList() {
+            const list = getStaffAccounts();
+            const cnt = document.getElementById('staffCount');
+            if (cnt) cnt.textContent = list.length;
+            const box = document.getElementById('staffListContainer');
+            if (!box) return;
+            const roleNames = { trainee: 'Стажёр', specialist: 'Специалист', lead: 'Руководитель / Наставник', sysadmin: 'Специалист · Администратор базы знаний' };
+            box.innerHTML = list.map(s => `
+                <div class="reg-item">
+                    <div>
+                        <div style="font-size:11px; color:var(--gold-accent);">${s.dept} · ${roleNames[s.role] || s.role} · PIN: <strong>${s.pin}</strong></div>
+                        <div style="font-size:14.5px; color:var(--text-primary); margin-top:2px;">${s.fullName} <span style="color:var(--text-muted); font-size:12px;">(в скриптах: ${s.firstName})</span></div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <button class="btn-cyan" style="padding:4px 10px; font-size:11.5px;" onclick="copyStaffInvite('${s.fullName}', '${s.pin}', this)">📋 Приглашение</button>
+                        <button class="btn-del" onclick="deleteStaffAccount('${s.id}')">Удалить</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        renderStaffList();
+
+       function exportDataVaultFile() {
+            if (typeof window.exportCupolVault === 'function') window.exportCupolVault();
+            document.getElementById('exportToast').textContent = '✓ Полный файл data-vault.js (включая приказы, кадры и Листы ознакомления) сформирован!';
+        }
+    </script>
+    <script src="data-vault.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

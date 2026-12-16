@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Академия и Подготовка Стажёра</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-gold: rgba(229, 199, 107, 0.38);
+            --border-hover: rgba(251, 113, 133, 0.45);
+            --gold-accent: #e5c76b;
+            --bronze-accent: #a89d8b;
+            --rose-accent: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', sans-serif;
+            --transition-smooth: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 10%, rgba(229, 199, 107, 0.05), transparent 42%),
+                              radial-gradient(circle at 15% 85%, rgba(251, 113, 133, 0.04), transparent 42%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 104px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 80px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .back-link { font-size: 13px; color: var(--gold-accent); text-decoration: none; transition: var(--transition-smooth); }
+        .back-link:hover { color: var(--rose-accent); }
+
+        .academy-container { max-width: 1400px; margin: 0 auto; }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-subtitle { font-size: 13.5px; color: var(--text-muted); margin-bottom: 24px; }
+
+        .top-shortcuts {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px;
+        }
+        .shortcut-card {
+            background: linear-gradient(135deg, rgba(229, 199, 107, 0.08), rgba(20, 28, 47, 0.72));
+            border: 1px solid var(--border-gold); padding: 18px 20px; text-decoration: none;
+            display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition-smooth);
+        }
+        .shortcut-card:hover { border-color: var(--rose-accent); transform: translateY(-2px); }
+        .shortcut-tag { font-size: 10.5px; color: var(--gold-accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .shortcut-title { font-size: 15px; color: var(--text-primary); margin-bottom: 4px; }
+        .shortcut-desc { font-size: 12.5px; color: var(--text-muted); }
+
+        .roadmap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stage-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); padding: 22px 24px;
+            display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition-smooth);
+        }
+        .stage-card:hover { border-color: var(--border-gold); }
+        .stage-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 10px; }
+        .stage-days { font-size: 11px; color: var(--rose-accent); text-transform: uppercase; letter-spacing: 1px; }
+        .stage-title { font-size: 17px; color: var(--text-primary); margin-bottom: 10px; }
+        .stage-list { list-style: none; font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+        .stage-list li strong { color: var(--text-primary); }
+        .stage-btn {
+            align-self: flex-start; font-size: 12px; color: var(--gold-accent); border: 1px solid var(--border-gold);
+            background: rgba(229, 199, 107, 0.08); padding: 7px 14px; text-decoration: none; transition: var(--transition-smooth);
+        }
+        .stage-btn:hover { background: var(--gold-accent); color: #0b0f19; }
+        @media (max-width: 960px) { .top-shortcuts, .roadmap-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder"></div>
+        <div class="nav-links">
+            <a href="orders-standards.html" class="back-link">Приказы</a>
+            <a href="conflictology.html" class="back-link">Конфликтология</a>
+            <a href="checklist-detail.html" class="back-link">Аттестация</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+
+    <main class="academy-container">
+        <h1 class="page-title">Академия Подготовки Специалиста Клиентского Сервиса</h1>
+        <p class="page-subtitle">Пошаговая программа ввода в должность за 14 дней: от изучения приказов и софта до полевых тренажёров и финального экзамена.</p>
+
+        <section class="top-shortcuts">
+            <a href="conflictology.html" class="shortcut-card">
+                <div>
+                    <div class="shortcut-tag">Спец-курс · Психология</div>
+                    <div class="shortcut-title">Конфликтология и Деэскалация →</div>
+                </div>
+                <div class="shortcut-desc">Формула 3 тактов, стоп-фразы, живой симулятор сложного диалога и экзамен на 10 вопросов.</div>
+            </a>
+
+            <a href="dispatch-sim.html" class="shortcut-card">
+                <div>
+                    <div class="shortcut-tag">Полевая практика · Win11</div>
+                    <div class="shortcut-title">Симулятор разноса отгрузок →</div>
+                </div>
+                <div class="shortcut-desc">Отработка реальной смены: MAX Web, Реестр отгрузок, счёт ООО «ЗКК» и уведомления в Radist.Online.</div>
+            </a>
+
+            <a href="checklist-detail.html" class="shortcut-card">
+                <div>
+                    <div class="shortcut-tag">Допуск к самостоятельной работе</div>
+                    <div class="shortcut-title">Итоговый чек-лист аттестации →</div>
+                </div>
+                <div class="shortcut-desc">Контрольное тестирование по конструктиву, логистике ТК ПЭК и регламентам общения.</div>
+            </a>
+        </section>
+
+        <div class="roadmap-grid">
+            <article class="stage-card">
+                <div>
+                    <div class="stage-head">
+                        <span class="stage-days">Дни 1–3 · Фундамент и рабочее место</span>
+                        <span style="font-size:11px; color:var(--gold-accent);">Этап 1</span>
+                    </div>
+                    <h2 class="stage-title">Законы компании, CRM Синкора и Radist.Online</h2>
+                    <ul class="stage-list">
+                        <li><strong>Рабочий контур:</strong> настройка доступа в Синкору, Radist.Online (общение с клиентами только через официальные мессенджеры), корпоративный Telegram и MAX Web.</li>
+                        <li><strong>Официальные запреты:</strong> запрет факсимиле и сканов подписей, запрет личных номеров, запрет работы с электрикой.</li>
+                        <li><strong>Реквизиты и юрлица:</strong> отличие ИП Гутфройнд В.В. от агентского договора с ООО «ЗКК».</li>
+                    </ul>
+                </div>
+                <a href="orders-standards.html" class="stage-btn">Изучить Приказы и Реквизиты →</a>
+            </article>
+
+            <article class="stage-card">
+                <div>
+                    <div class="stage-head">
+                        <span class="stage-days">Дни 4–7 · Продукт и техчасть</span>
+                        <span style="font-size:11px; color:var(--gold-accent);">Этап 2</span>
+                    </div>
+                    <h2 class="stage-title">Устройство купола, паспорта сборки и 3D-фурнитура</h2>
+                    <ul class="stage-list">
+                        <li><strong>Конструктив:</strong> каркас из нержавеющей трубы, монолитный поликарбонат (монтаж строго при температуре от +10°C), уклон площадки ≤ 1 см.</li>
+                        <li><strong>Узлы и детали:</strong> работа с 3D-справочником артикулов (К, М, Ф, Г, А) и интерактивным X-Ray узла «Солнышко».</li>
+                        <li><strong>Ответы по паспортам:</strong> быстрый поиск по 6 PDF-руководствам завода без догадок.</li>
+                    </ul>
+                </div>
+                <a href="engineering-lab.html" class="stage-btn">Открыть Инженерную лабораторию →</a>
+            </article>
+
+            <article class="stage-card">
+                <div>
+                    <div class="stage-head">
+                        <span class="stage-days">Дни 8–11 · Сделка, скрипты и ТК ПЭК</span>
+                        <span style="font-size:11px; color:var(--gold-accent);">Этап 3</span>
+                    </div>
+                    <h2 class="stage-title">Ведение сделки, доплата, отгрузка и бланки ПЭК</h2>
+                    <ul class="stage-list">
+                        <li><strong>Цикл в Синкоре:</strong> приём сделки из ОП (с проверкой скринов переписки), информирование за сутки до отгрузки, контроль остатка оплаты и закрытие ЭДО.</li>
+                        <li><strong>Логистика ТК ПЭК:</strong> предупреждение о терминальном досмотре коробок, оформление заявлений А4 на смену получателя и переадресацию.</li>
+                        <li><strong>Стандарты переписки:</strong> работа с готовыми шаблонами в Книге скриптов Radist.Online.</li>
+                    </ul>
+                </div>
+                <a href="scripts-hub.html" class="stage-btn">Открыть Книгу скриптов Radist →</a>
+            </article>
+
+            <article class="stage-card">
+                <div>
+                    <div class="stage-head">
+                        <span class="stage-days">Дни 12–14 · Разбор кейсов и экзамен</span>
+                        <span style="font-size:11px; color:var(--gold-accent);">Этап 4</span>
+                    </div>
+                    <h2 class="stage-title">Полевые тренажёры и финальная аттестация</h2>
+                    <ul class="stage-list">
+                        <li><strong>Разбор реального объекта:</strong> изучение видео-кейса №1 (овальный купол Владимир — притвор двери, поликарбонат и деэскалация).</li>
+                        <li><strong>Тренировка ЧП:</strong> отработка кризисных сценариев в Матрице инцидентов и симуляторе конфликтологии.</li>
+                        <li><strong>Допуск в линию:</strong> прохождение контрольного чек-листа аттестации на 100%.</li>
+                    </ul>
+                </div>
+                <a href="case-studio.html" class="stage-btn">Открыть Видео-студию Кейс №1 →</a>
+            </article>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

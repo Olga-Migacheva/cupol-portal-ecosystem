@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Калькулятор сделки, сроков и КП</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-gold: rgba(229, 199, 107, 0.38);
+            --gold-accent: #e5c76b;
+            --bronze-accent: #a89d8b;
+            --rose-accent: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', -apple-system, sans-serif;
+            --transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 10%, rgba(229, 199, 107, 0.05), transparent 42%),
+                              radial-gradient(circle at 15% 85%, rgba(251, 113, 133, 0.04), transparent 42%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 104px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 80px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .back-link { font-size: 13px; color: var(--gold-accent); text-decoration: none; transition: var(--transition); }
+        .back-link:hover { color: var(--rose-accent); }
+
+        .calc-wrap { max-width: 1400px; margin: 0 auto; }
+        .demo-banner {
+            background: linear-gradient(90deg, rgba(251, 113, 133, 0.1), rgba(229, 199, 107, 0.08));
+            border: 1px dashed var(--gold-accent);
+            padding: 14px 20px; margin-bottom: 22px;
+            display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+        }
+        .demo-pill {
+            font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px;
+            color: #0b0f19; background: var(--gold-accent); padding: 4px 10px;
+        }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 24px; }
+
+        .calc-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; align-items: start; }
+        .panel-box { background: var(--bg-card); border: 1px solid var(--border-color); padding: 24px; }
+        .f-group { margin-bottom: 15px; }
+        .f-lbl { display: block; font-size: 11px; color: var(--gold-accent); text-transform: uppercase; letter-spacing: 0.9px; margin-bottom: 6px; }
+        .f-sel, .f-inp {
+            width: 100%; background: rgba(7, 10, 18, 0.85); border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 10px 12px; font-family: var(--font-core);
+            font-size: 13.5px; outline: none; transition: var(--transition);
+        }
+        .f-sel:focus, .f-inp:focus { border-color: var(--gold-accent); }
+        .chk-line {
+            display: flex; align-items: center; gap: 9px; font-size: 13px;
+            color: var(--text-primary); margin-bottom: 10px; cursor: pointer;
+        }
+        .res-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 18px; }
+        .stat-box { background: rgba(7, 10, 18, 0.72); border: 1px solid var(--border-color); padding: 14px; }
+        .stat-lbl { font-size: 11px; color: var(--bronze-accent); text-transform: uppercase; margin-bottom: 4px; }
+        .stat-val { font-size: 16px; color: var(--gold-accent); }
+
+        .rule-alert {
+            background: rgba(251, 113, 133, 0.08); border: 1px solid rgba(251, 113, 133, 0.35);
+            border-left: 3px solid var(--rose-accent); padding: 13px 15px;
+            font-size: 13px; color: #fecdd3; margin-bottom: 16px;
+        }
+        .rule-ok {
+            background: rgba(229, 199, 107, 0.07); border: 1px solid var(--border-gold);
+            border-left: 3px solid var(--gold-accent); padding: 13px 15px;
+            font-size: 13px; color: var(--text-primary); margin-bottom: 16px;
+        }
+        .msg-out {
+            background: rgba(7, 10, 18, 0.82); border: 1px solid var(--border-color);
+            padding: 15px; font-size: 13px; color: var(--text-primary);
+            white-space: pre-line; line-height: 1.6; margin-bottom: 12px;
+        }
+        .btn-gold {
+            background: rgba(229, 199, 107, 0.12); border: 1px solid var(--gold-accent);
+            color: var(--gold-accent); padding: 9px 16px; font-family: var(--font-core);
+            font-size: 12.5px; cursor: pointer; transition: var(--transition);
+        }
+        .btn-gold:hover { background: var(--gold-accent); color: #0b0f19; }
+        @media (max-width: 980px) { .calc-grid, .res-cards { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder"></div>
+        <div class="nav-links">
+            <a href="orders-standards.html" class="back-link">Приказы</a>
+            <a href="scripts-hub.html" class="back-link">Скрипты Radist</a>
+            <a href="logistic.html" class="back-link">Логистика ПЭК</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+
+    <main class="calc-wrap">
+        <h1 class="page-title">Калькулятор параметров сделки, сроков и КП</h1>
+        <p class="page-sub">Проверка приказов (28.08, 03.09, 01.10, 08.12.2026), расчёт габаритов короба, нормативных сроков производства и монтажа из Синкоры.</p>
+
+        <div class="calc-grid">
+            <section class="panel-box">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                    <div>
+                        <label class="f-lbl">Имя клиента (для КП)</label>
+                        <input type="text" id="cClientName" class="f-inp" placeholder="Например: Александр" oninput="recalcDeal()">
+                    </div>
+                    <div>
+                        <label class="f-lbl">Сумма по сделке / ДОПу (₽)</label>
+                        <input type="text" id="cDealPrice" class="f-inp" placeholder="Например: 385 000" oninput="recalcDeal()">
+                    </div>
+                </div>
+
+                <div class="f-group">
+                    <label class="f-lbl">Серия и конструктив купола</label>
+                    <select id="cModel" class="f-sel" onchange="recalcDeal()">
+                        <option value="half">Полноповоротный (1/2 открывания)</option>
+                        <option value="door3">С внутренней дверью (3 секции на всю высоту)</option>
+                        <option value="oval">Овальная конструкция</option>
+                        <option value="budget">Серия «Купол Бюджет» (Приказ 03.09)</option>
+                        <option value="found_summer">Каркасный фундамент (Лето / Зима)</option>
+                    </select>
+                </div>
+
+                <div class="f-group">
+                    <label class="f-lbl">Диаметр конструкции</label>
+                    <select id="cDiam" class="f-sel" onchange="recalcDeal()">
+                        <option value="3">3 метра</option>
+                        <option value="4">4 метра</option>
+                        <option value="4.5">4,5 метра</option>
+                        <option value="5" selected>5 метров</option>
+                        <option value="5.5">5,5 метра</option>
+                        <option value="6">6 метров</option>
+                        <option value="6.5">6,5 метра</option>
+                        <option value="7">7 метров</option>
+                        <option value="8">8 метров</option>
+                        <option value="10">10 метров (крупногабарит)</option>
+                    </select>
+                </div>
+
+                <div class="f-group">
+                    <label class="f-lbl">Регион доставки ТК ПЭК (Положение 08.12.2026)</label>
+                    <select id="cRegion" class="f-sel" onchange="recalcDeal()">
+                        <option value="mainland">Материковая РФ (до терминала ПЭК)</option>
+                        <option value="direct_city">Москва / МО, Новосибирск или Новокузнецк (адресная 30 000 / 35 000 ₽)</option>
+                        <option value="remote">Удалённый регион (Калининград, Крым, Сахалин, Якутия, Камчатка)</option>
+                    </select>
+                </div>
+
+                <div class="f-group">
+                    <label class="f-lbl">Дополнительные опции и проверка приказов</label>
+                    <label class="chk-line"><input type="checkbox" id="optGrill" onchange="recalcDeal()"> Узел под гриль / дымоход (+0,5 дня к монтажу)</label>
+                    <label class="chk-line"><input type="checkbox" id="optFound" onchange="recalcDeal()"> Каркасный фундамент к куполу (+1..2 р.д. к монтажу)</label>
+                    <label class="chk-line"><input type="checkbox" id="optMontage" onchange="recalcDeal()"> Выездной монтаж бригадой завода</label>
+                    <label class="chk-line"><input type="checkbox" id="optAddress" onchange="recalcDeal()"> Запрос на адресную доставку до участка</label>
+                    <label class="chk-line"><input type="checkbox" id="optHeight2" onchange="recalcDeal()"> Установка на возвышении более 2 м от земли (Приказ 01.10)</label>
+                </div>
+            </section>
+
+            <section class="panel-box">
+                <div id="ruleBanner"></div>
+
+                <div class="res-cards">
+                    <div class="stat-box">
+                        <div class="stat-lbl">Габариты и вес короба</div>
+                        <div class="stat-val" id="resDims">—</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Условия доставки ТК ПЭК</div>
+                        <div class="stat-val" id="resDelivery">—</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Бесплатное хранение в ПЭК</div>
+                        <div class="stat-val">2 дня (Положение 08.12.2026)</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Срок изготовления и монтажа (Синкора)</div>
+                        <div class="stat-val" id="resTiming">5 р.д. · монтаж 1–2 р.д.</div>
+                    </div>
+                </div>
+
+                <label class="f-lbl">Готовая сводка / расчёт КП для отправки в Radist.Online</label>
+                <div class="msg-out" id="resScript"></div>
+                <button class="btn-gold" onclick="copyCalcScript(this)">Скопировать расчёт в чат</button>
+            </section>
+        </div>
+    </main>
+    <script>
+        const boxSpecs = {
+            half: {
+                '3': '2,81 × 0,91 × 0,29 м · 294 кг',
+                '4': '3,05 × 0,98 × 0,30 м · 351 кг',
+                '4.5': '3,19 × 0,94 × 0,298 м · 403 кг',
+                '5': '3,68 × 0,96 × 0,348 м · 465 кг',
+                '5.5': '3,98 × 0,98 × 0,388 м · 541 кг',
+                '6': '4,24 × 1,10 × 0,348 м · 687 кг',
+                '6.5': '4,57 × 1,22 × 0,418 м · 783 кг',
+                '7': '4,79 × 1,22 × 0,468 м · 873 кг',
+                '8': '5,43 × 1,22 × 0,60 м · 1056 кг'
+            },
+            found_summer: {
+                '3': '1,40 × 0,80 × 0,40 м · 200 кг',
+                '4': '1,85 × 0,80 × 0,45 м · 250 кг',
+                '4.5': '2,20 × 0,80 × 0,45 м · 300 кг',
+                '5': '2,40 × 0,80 × 0,50 м · 350 кг',
+                '5.5': '2,60 × 0,80 × 0,55 м · 400 кг',
+                '6': '2,85 × 0,80 × 0,60 м · 450 кг'
+            }
+        };
+
+        function recalcDeal() {
+            const cName = (document.getElementById('cClientName').value || '').trim();
+            const dPrice = (document.getElementById('cDealPrice').value || '').trim();
+            const model = document.getElementById('cModel').value;
+            const diamStr = document.getElementById('cDiam').value;
+            const diam = parseFloat(diamStr);
+            const region = document.getElementById('cRegion').value;
+            const hasGrill = document.getElementById('optGrill').checked;
+            const hasFound = document.getElementById('optFound').checked;
+            const hasMontage = document.getElementById('optMontage').checked;
+            const hasAddress = document.getElementById('optAddress').checked;
+            const hasHeight2 = document.getElementById('optHeight2').checked;
+
+            const errors = [];
+            const warns = [];
+
+            if (model === 'door3' && diam > 6) {
+                errors.push('Приказ от 28.08: Дверь в 3 секции на всю высоту допускается ТОЛЬКО на купола до 6 метров включительно!');
+            }
+            if (model === 'door3' && hasGrill) {
+                errors.push('Приказ от 28.08: Установка узла под гриль в купола с дверью в 3 секции технически НЕВОЗМОЖНА!');
+            }
+            if (model === 'budget' && diam !== 3 && diam !== 4) {
+                errors.push('Приказ от 03.09: Линейка «Купол Бюджет» выпускается строго в диаметрах 3 м и 4 м!');
+            }
+            if (model === 'budget' && (hasGrill || hasFound || hasMontage || hasAddress)) {
+                errors.push('Приказ от 03.09: Для серии «Купол Бюджет» любые допы, фундамент, гриль, монтаж и адресная доставка КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНЫ (только до терминала ТК за 9 900 ₽)!');
+            }
+            if (hasHeight2) {
+                warns.push('Приказ от 01.10: Установка на возвышении > 2 м от земли требует обязательного личного согласования с В.В. Гутфройндом ДО подписания договора!');
+            }
+            if (hasAddress && model !== 'budget') {
+                const directTariff = model === 'oval' ? '35 000 ₽ (овальный)' : '30 000 ₽ (круглый)';
+                if (region === 'direct_city') {
+                    warns.push(`Положение 08.12.2026: Адресная доставка Купол365 (МСК/МО, НСК, НВКЗ) — ${directTariff}. Запрещено включать стоимость доставки в договор (исключение — риск потери сделки по согласованию с РОПом).`);
+                } else {
+                    warns.push('Положение 08.12.2026: Прямая адресная доставка Купол365 действует только в МСК/МО, Новосибирске и Новокузнецке. В остальные регионы клиент дооформляет её в ПЭК или через манипулятор (макс. вес элемента при разгрузке ≤ 30 кг).');
+                }
+            }
+            const banner = document.getElementById('ruleBanner');
+            if (errors.length) {
+                banner.innerHTML = `<div class="rule-alert"><strong>⛔ СТОП-СИГНАЛ ПО ПРИКАЗАМ КОМПАНИИ:</strong><br>${errors.join('<br>')}${warns.length ? '<br>' + warns.join('<br>') : ''}</div>`;
+            } else if (warns.length) {
+                banner.innerHTML = `<div class="rule-alert"><strong>⚠ ОСОБОЕ СОГЛАСОВАНИЕ:</strong><br>${warns.join('<br>')}</div>`;
+            } else {
+                banner.innerHTML = `<div class="rule-ok"><strong>✓ Параметры соответствуют приказам CUPOL365.</strong> Противоречий по комплектации и ограничениям не выявлено.</div>`;
+            }
+
+            let dims = 'Уточняется в КБ (нестандарт / овальный)';
+            if (model === 'half' && boxSpecs.half[diamStr]) dims = boxSpecs.half[diamStr];
+            if (model === 'budget' && boxSpecs.half[diamStr]) dims = boxSpecs.half[diamStr] + ' (серия Бюджет)';
+            if (model === 'found_summer') dims = boxSpecs.found_summer[diamStr] || 'Индивидуальный расчёт (7–10 м)';
+            document.getElementById('resDims').textContent = dims;
+
+            let deliv = 'По тарифу ТК ПЭК';
+            if (model === 'budget') {
+                deliv = 'Фикс. 9 900 ₽ до терминала ТК по РФ';
+            } else if (model === 'half') {
+                deliv = region === 'remote' ? '50% компенсация (удалённый регион)' : 'Бесплатно до терминала ТК ПЭК (РФ)';
+            } else if (region === 'remote') {
+                deliv = '50% компенсация в удалённый регион';
+            }
+            document.getElementById('resDelivery').textContent = deliv;
+
+            let prodDays = '5 рабочих дней';
+            if (model === 'budget') prodDays = '2 рабочих дня';
+            else if (diam > 8) prodDays = '18 рабочих дней';
+            else if (model === 'door3' || model === 'oval') prodDays = '10 рабочих дней';
+
+            let mntDays = diam <= 5.5 ? '1–2 р.д.' : (diam <= 8 ? '2–3 р.д.' : '3–5 р.д.');
+            if (model === 'oval') mntDays = diam <= 6 ? '2–4 р.д.' : '2–6 р.д.';
+            const extraNotes = [];
+            if (hasFound) extraNotes.push(diam <= 6 ? '+1 р.д. фундамент' : '+1–2 р.д. фундамент');
+            if (hasGrill) extraNotes.push('+0,5 дня гриль');
+            const mntFull = extraNotes.length ? `${mntDays} (${extraNotes.join(', ')})` : mntDays;
+            document.getElementById('resTiming').textContent = `${prodDays} · монтаж ${mntFull}`;
+
+            const modelNames = {
+                half: 'Полноповоротный купол (1/2 открывания)',
+                door3: 'Купол с внутренней дверью (3 секции)',
+                oval: 'Овальный купольный павильон',
+                budget: 'Купол серии «Бюджет»',
+                found_summer: 'Каркасный фундамент'
+            };
+
+            const greet = cName ? `${cName}, направляем расчёт` : 'Расчёт параметров';
+            const priceLine = dPrice ? `• Стоимость комплектации: ${dPrice} ₽\n` : '';
+            const mntLine = hasMontage ? `• Ориентировочный срок монтажа на объекте: ${mntFull}\n` : '';
+
+            document.getElementById('resScript').textContent =
+                `${greet} вашего заказа CUPOL365:\n` +
+                `• Конструктив: ${modelNames[model]}, размер ${diamStr} м\n` +
+                priceLine +
+                `• Срок изготовления на производстве: ${prodDays}\n` +
+                mntLine +
+                `• Габариты и вес транспортного короба: ${dims}\n` +
+                `• Условия доставки: ${deliv} (бесплатное хранение в терминале ПЭК — 2 дня с момента прибытия, макс. вес элемента при разгрузке ≤ 30 кг)\n` +
+                `• Требования к площадке: ровное твёрдое основание с перепадом не более 1 см; монтаж поликарбоната выполняется при температуре от +10°C.`;
+        }
+
+        function copyCalcScript(btn) {
+            const txt = document.getElementById('resScript').textContent;
+            navigator.clipboard.writeText(txt).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Скопировано в чат ✓';
+                setTimeout(() => btn.textContent = old, 1400);
+            });
+        }
+
+        try {
+            const dCtx = JSON.parse(sessionStorage.getItem('cupol_active_deal') || 'null');
+            if (dCtx) {
+                if (dCtx.client) document.getElementById('cClientName').value = dCtx.client;
+                if (dCtx.sum) document.getElementById('cDealPrice').value = dCtx.sum;
+                if (dCtx.diam) document.getElementById('cDiam').value = String(dCtx.diam);
+                if (dCtx.series === 'dver') document.getElementById('cModel').value = 'door3';
+            }
+        } catch (e) {}
+        recalcDeal();
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

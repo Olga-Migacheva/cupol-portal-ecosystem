@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Детальный чек-лист аттестации</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(168, 157, 139, 0.24);
+            --neon-cyan: #e5c76b;
+            --neon-rose: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', sans-serif;
+            --transition-smooth: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body { background-color: var(--bg-main); color: var(--text-primary); font-family: var(--font-core); font-weight: 300; line-height: 1.5; padding: 90px 24px 60px 24px; }
+        h1, h2, h3, b, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 70px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .logo-placeholder {
+            display: inline-flex; align-items: center; gap: 14px;
+            cursor: pointer; user-select: none; transition: 0.3s ease;
+            filter: drop-shadow(0 0 6px rgba(229, 199, 107, 0.2));
+        }
+        .cupol-word {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 18px; font-weight: 300; letter-spacing: 3.5px; line-height: 1;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .cupol-badge {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 11px; font-weight: 400; letter-spacing: 1.5px; line-height: 1;
+            color: #e5c76b; padding: 3px 7px; border-radius: 4px;
+            border: 1px solid rgba(229, 199, 107, 0.4); background: rgba(229, 199, 107, 0.1);
+        }
+        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; transition: var(--transition-smooth); }
+        .back-link:hover { color: var(--neon-rose); text-shadow: 0 0 8px var(--neon-rose); }
+        .check-container { max-width: 800px; margin: 0 auto; }
+        .page-title { font-size: 22px; margin-bottom: 8px; }
+        .page-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 30px; }
+        .check-list { display: flex; flex-direction: column; gap: 12px; }
+        .check-row { background: var(--bg-card); border: 1px solid var(--border-color); padding: 16px; display: flex; align-items: start; gap: 14px; transition: var(--transition-smooth); }
+        .check-row:hover { border-color: rgba(229, 199, 107, 0.35); }
+        .check-box { width: 18px; height: 18px; border: 1px solid var(--neon-cyan); margin-top: 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--neon-cyan); user-select: none; }
+        .check-text { font-size: 14px; color: var(--text-muted); }
+        .check-text strong { color: var(--text-primary); display: block; margin-bottom: 4px; }
+        .check-row.checked .check-text { color: rgba(241, 245, 249, 0.4); }
+        .check-row.checked .check-text strong { color: rgba(241, 245, 249, 0.3); text-decoration: line-through; }
+        .progress-bar-container { background: rgba(255,255,255,0.05); height: 6px; border-radius: 3px; margin-bottom: 25px; overflow: hidden; position: relative; }
+        .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--neon-rose), var(--neon-cyan)); transition: width 0.5s ease; }
+        .progress-text { font-size: 14px; color: var(--neon-cyan); margin-bottom: 10px; text-align: right; }
+        .check-list { gap: 16px; }
+        .check-row { flex-direction: column; align-items: stretch; gap: 8px; }
+        .check-main { display: flex; align-items: start; gap: 14px; }
+        .check-box { pointer-events: none; opacity: 0.4; }
+        .check-row.validated .check-box { opacity: 1; pointer-events: auto; }
+        .test-block { background: rgba(0,0,0,0.2); border: 1px solid rgba(229, 199, 107, 0.15); padding: 14px; margin-top: 10px; display: none; }
+        .check-row.active-test .test-block { display: block; }
+        .test-q { font-size: 13px; color: var(--text-primary); margin-bottom: 8px; }
+        .test-options { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+        .test-opt { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 8px; font-size: 12px; color: var(--text-muted); cursor: pointer; transition: var(--transition-smooth); }
+        .test-opt:hover { background: rgba(229, 199, 107, 0.08); border-color: rgba(229, 199, 107, 0.35); color: var(--text-primary); }
+        .test-opt.correct { background: rgba(229, 199, 107, 0.14); border-color: var(--neon-cyan); color: var(--neon-cyan); }
+        .test-opt.wrong { background: rgba(251, 113, 133, 0.14); border-color: var(--neon-rose); color: var(--neon-rose); }
+        .start-test-btn { background: transparent; border: 1px solid var(--neon-cyan); color: var(--neon-cyan); padding: 4px 10px; font-size: 11px; cursor: pointer; margin-top: 8px; display: inline-block; transition: var(--transition-smooth); }
+        .start-test-btn:hover { background: var(--neon-cyan); color: var(--bg-main); }
+        .check-row.validated .start-test-btn { display: none; }
+
+        .cert-unlock-box {
+            display: none; margin-top: 28px;
+            background: linear-gradient(135deg, rgba(229, 199, 107, 0.12), rgba(20, 28, 47, 0.85));
+            border: 1px solid var(--neon-cyan); padding: 24px;
+        }
+        .cert-unlock-box.visible { display: block; }
+        .cert-input-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 18px 0; }
+        .cert-inp {
+            flex: 1; min-width: 240px; background: #070a12; border: 1px solid var(--neon-cyan);
+            color: var(--text-primary); padding: 10px 14px; font-family: var(--font-core); font-size: 14px; outline: none;
+        }
+        .cert-btn {
+            background: var(--neon-cyan); color: #0b0f19; border: none; padding: 10px 20px;
+            font-family: var(--font-core); font-size: 13.5px; cursor: pointer; transition: 0.25s;
+        }
+        .cert-btn:hover { opacity: 0.9; }
+
+        .cert-sheet {
+            display: none; background: #0b0f19; border: 2px solid #e5c76b;
+            box-shadow: inset 0 0 0 6px #0b0f19, inset 0 0 0 7px rgba(229, 199, 107, 0.45);
+            padding: 38px 42px; margin-top: 20px; text-align: center; position: relative;
+        }
+        .cert-sheet.visible { display: block; }
+        @page { size: A4 landscape; margin: 0; }
+        @media print {
+            html, body { width: 297mm; height: 209mm; overflow: hidden; margin: 0 !important; padding: 0 !important; background: #0b0f19 !important; }
+            body * { visibility: hidden; }
+            #certSheet, #certSheet * { visibility: visible; }
+            #certSheet {
+                position: fixed; top: 8mm; left: 8mm; right: 8mm; bottom: 8mm; margin: 0;
+                display: flex !important; flex-direction: column; justify-content: center; align-items: center;
+                padding: 22mm 32mm;
+                border: 2px solid #e5c76b !important;
+                outline: 1px solid rgba(229, 199, 107, 0.45); outline-offset: -8px;
+                background: radial-gradient(circle at 50% 45%, #141d31 0%, #0b0f19 85%) !important;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder">CUPOL365 LOGO</div>
+        <div style="display:flex; gap:14px; align-items:center;">
+            <button type="button" onclick="previewAdminCert()" style="background:rgba(229,199,107,0.12); border:1px solid #e5c76b; color:#e5c76b; padding:5px 12px; font-size:12px; cursor:pointer; font-family:inherit;">👁 Предпросмотр Сертификата</button>
+            <a href="academy.html" class="back-link">← Назад в Академию</a>
+        </div>
+    </header>
+
+    <main class="check-container">
+        <h1 class="page-title">Чек-лист аттестации & Тестирование</h1>
+        <p class="page-subtitle">Пройдите мини-тесты под каждым разделом. После успешной сдачи система автоматически зачтет этап и обновит ваш академический прогресс.</p>
+        
+        <!-- Верхний индикатор общего прогресса стажера -->
+        <div class="progress-text">Общий прогресс аттестации: <span id="progressPercent">0%</span></div>
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+
+        <div class="check-list">
+            <div class="check-row" id="row1">
+                <div class="check-main">
+                    <div class="check-box" id="box1"></div>
+                    <div class="check-text">
+                        <strong>Проверка сделки, Спецификации и Запретов</strong>
+                        Сверка договора и чертежей в сделке, проверка запретов (серия «Бюджет», дверь 3 секции, высота > 2 м, электрика) и требований к площадке.
+                        <br><button class="start-test-btn" onclick="openTest(1)">Пройти тест раздела</button>
+                    </div>
+                </div>
+                <div class="test-block"></div>
+            </div>
+
+            <div class="check-row" id="row2">
+                <div class="check-main">
+                    <div class="check-box" id="box2"></div>
+                    <div class="check-text">
+                        <strong>Контроль логистики ТК ПЭК</strong>
+                        Понимание регламента вскрытия грузов на терминалах ПЭК и правил смены грузополучателя.
+                        <br><button class="start-test-btn" onclick="openTest(2)">Пройти тест раздела</button>
+                    </div>
+                </div>
+                <div class="test-block"></div>
+            </div>
+
+            <div class="check-row" id="row3">
+                <div class="check-main">
+                    <div class="check-box" id="box3"></div>
+                    <div class="check-text">
+                        <strong>Психология деэскалации и этика</strong>
+                        Изучение стоп-фраз, умение фиксировать рекламационный пакет в Синкоре без ответного негатива.
+                        <br><button class="start-test-btn" onclick="openTest(3)">Пройти тест раздела</button>
+                    </div>
+                </div>
+                <div class="test-block"></div>
+            </div>
+
+            <div class="check-row" id="row4">
+                <div class="check-main">
+                    <div class="check-box" id="box4"></div>
+                    <div class="check-text">
+                        <strong>Регламенты 08.12.2026, ДОП-продажи и ЭДО</strong>
+                        Положение о доставке и хранении в ПЭК (2 дня), конвейер оформления ДОПа (Подпислон / ЭДО), сертификаты Минцифры и контур ЛеманаПРО.
+                        <br><button class="start-test-btn" onclick="openTest(4)">Пройти тест раздела</button>
+                    </div>
+                </div>
+                <div class="test-block"></div>
+            </div>
+        </div>
+
+        <section class="cert-unlock-box" id="certUnlockBox">
+            <div style="font-size:11px; color:var(--neon-cyan); text-transform:uppercase; letter-spacing:1.2px; margin-bottom:4px;">Аттестация пройдена на 100%</div>
+            <h2 style="font-size:19px; margin-bottom:6px;">Выпуск именного Сертификата допуска CUPOL365</h2>
+            <p style="font-size:13px; color:var(--text-muted);">Введите фамилию и имя сотрудника для формирования официального сертификата о сдаче аттестации.</p>
+            <div class="cert-input-row">
+                <input type="text" id="certStaffName" class="cert-inp" placeholder="Например: Мигачева Ольга">
+                <button class="cert-btn" onclick="generateCertificate()">Сформировать Сертификат</button>
+            </div>
+
+            <div class="cert-sheet" id="certSheet">
+                <img src="media/LOGO.png" alt="CUPOL365" style="height:54px; width:auto; margin:0 auto 14px auto; display:block; filter:drop-shadow(0 0 12px rgba(229,199,107,0.35));">
+                <div style="font-size:11px; letter-spacing:3px; color:#a89d8b; text-transform:uppercase; margin-bottom:8px;">CUPOL 365 · АКАДЕМИЯ КЛИЕНТСКОГО СЕРВИСА</div>
+                <h2 style="font-size:28px; color:#e5c76b; letter-spacing:2px; text-transform:uppercase; margin-bottom:14px;">СЕРТИФИКАТ ДОПУСКА</h2>
+                <p style="font-size:13.5px; color:#94a3b8; margin-bottom:14px;">Настоящим подтверждается, что специалист</p>
+                <div id="certOutName" style="font-size:24px; color:#f1f5f9; border-bottom:1px solid rgba(229,199,107,0.45); display:inline-block; padding:4px 28px; margin-bottom:18px;">—</div>
+                <p style="font-size:13.5px; color:#cbd5e1; max-width:560px; margin:0 auto 20px auto; line-height:1.6;">
+                    успешно прошёл программу обучения и итоговую аттестацию по стандартам ведения сделок в Синкоре, техническому конструктиву купольных конструкций, логистике ТК ПЭК и протоколам деэскалации.
+                </p>
+                <div style="width:100%; max-width:620px; display:flex; justify-content:space-between; gap:24px; font-size:12px; color:#a89d8b; border-top:1px solid rgba(255,255,255,0.14); padding-top:14px; margin:18px auto 0 auto;">
+                    <span id="certRegNum">Рег. № C365-2026-001</span>
+                    <span id="certDateStr">Дата выдачи: 01.12.2026</span>
+                </div>
+                <div class="no-print" style="margin-top:20px;">
+                    <button class="cert-btn" onclick="window.print()">🖨️ Распечатать / Сохранить в PDF</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Управляющий JS-скрипт расчёта процентов -->
+        <script>
+        // База данных полноценного тестирования: по 5 вопросов на каждый раздел
+        const testDatabase = {
+            1: [
+                { q: "Какой максимально допустимый перепад площадки под установку купола по паспорту?", opts: ["Не более 1 см", "До 10 см без выравнивания", "Перепад не имеет значения"], correct: 0 },
+                { q: "С кем обязательно согласовывается установка купола на возвышении более 2 метров от земли (приказ 01.10)?", opts: ["Ни с кем не согласовывается", "Лично с В.В. Гутфройндом до подписания и запуска", "Только с транспортной компанией"], correct: 1 },
+                { q: "На какие купола разрешено ставить дверь в 3 секции на всю высоту (приказ 28.08)?", opts: ["На любые диаметры и с узлом под гриль", "Только до 6 м включительно и без узла под гриль", "Только на серию Купол Бюджет"], correct: 1 },
+                { q: "Какие позиции входят в линейку «Купол Бюджет» (приказ 03.09)?", opts: ["Купола 3м/4м, основания 3м/4м и доставка до терминала ТК за 9 900 ₽ (без допов и монтажа)", "Любой диаметр с грилем и адресной доставкой", "Только каркас без поликарбоната"], correct: 0 },
+                { q: "Кто выполняет электромонтажные работы (кабель, автоматы, подключение дымососа и освещения)?", opts: ["Бригада монтажников при сборке каркаса", "Квалифицированный электрик на усмотрение Заказчика", "Служба сервиса удалённо"], correct: 1 }
+            ],
+            2: [
+                { q: "Какое действие обязательно при перенаправлении груза юр. лица ООО «ЗКК» в ПЭК?", opts: ["Устное уведомление", "Запись в Радист.Онлайн", "Официальное письмо с синей печатью за подписью Муравлева Р.В."], correct: 2 },
+                { q: "Какова главная специфика терминальной обработки грузов в ТК «ПЭК»?", opts: ["Грузы никогда не задерживают", "Коробки практически всегда вскрываются для досмотра", "Доставка всегда идет до двери без актов"], correct: 1 },
+                { q: "Где расположен терминал ПЭК в г. Новокузнецк согласно распоряжению директора?", opts: ["ул. Рудокопровая, 30А", "пр-кт Курако, 51А", "ул. Заречная, 5"], correct: 0 },
+                { q: "Что делать, если при приемке ПЭК обнаружена деформация элементов каркаса?", opts: ["Забрать груз и чинить самим", "Строго запретить приемку до составления акта о повреждении/недостаче на терминале", "Подписать накладную без осмотра"], correct: 1 },
+                { q: "На кого перекладываются расходы за вынужденное хранение по накладной Прокопьева В.С.?", opts: ["На клиента", "На Грузоотправителя", "На ТК ПЭК"], correct: 1 }
+            ],
+            3: [
+                { q: "Что категорически запрещено сообщать клиенту при обсуждении задержек?", opts: ["Тайминг звонка", "Внутренние детали миграции платформ и интеграций", "Адрес терминала ТК"], correct: 1 },
+                { q: "Каков первый шаг в алгоритме деэскалации острого конфликта?", opts: ["Сбросить звонок", "Согласие с важностью ситуации и беспокойством клиента", "Доказывание правоты завода"], correct: 1 },
+                { q: "В какой системе фиксируется полный пакет по обращению клиента (фото, видео, переписка)?", opts: ["В Блокноте", "В Синкоре (в карточке сделки)", "В личном телефоне"], correct: 1 },
+                { q: "Через какой софт дублируется итоговый текстовый протокол разговора с клиентом?", opts: ["Через личный Telegram", "Через Radist.Online", "Не дублируется"], correct: 1 },
+                { q: "Какая стоп-фраза полностью запрещена регламентом клиентского сервиса?", opts: ["Я лично займусь вашим вопросом", "Это вина транспортной компании, а не наша", "Сообщу статус в течение получаса"], correct: 1 }
+            ],
+            4: [
+                { q: "Сколько дней составляет бесплатное хранение на терминале ТК ПЭК по Положению от 08.12.2026 и каков макс. вес элемента при разгрузке короба?", opts: ["4 дня и до 80 кг", "2 дня бесплатного хранения и вес самого крупного элемента ≤ 30 кг", "Бесплатного хранения нет"], correct: 1 },
+                { q: "В каких городах действует прямая адресная доставка Купол365 и каковы её тарифы (Положение 08.12.2026)?", opts: ["По всей РФ бесплатно", "МСК/МО, Новосибирск, Новокузнецк — 30 000 ₽ (круглые) / 35 000 ₽ (овальные)", "Только Москва — 15 000 ₽"], correct: 1 },
+                { q: "Допускается ли включать стоимость доставки в основной договор с клиентом (Положение 08.12.2026)?", opts: ["Да, всегда по умолчанию", "Запрещено (исключение — только риск потери сделки по согласованию с РОПом)", "Только для серии Купол Бюджет"], correct: 1 },
+                { q: "В течение какого срока сотрудники обязаны ознакомиться с опубликованными приказами и ЛНА (Положение 08.12.2026)?", opts: ["В течение 1 рабочего дня с момента публикации (для новых сотрудников — 1 месяц)", "В течение 14 календарных дней", "Ознакомление добровольное"], correct: 0 },
+                { q: "Когда в Синкоре нужно нажать «Изменить цены» при ручной цене ДОПа и через какой сервис подписывается ДОП с физ. лицом?", opts: ["После скачивания договора; через факсимиле", "ДО скачивания договора из Базы заказов (срок строго в рабочих днях); подписание с физ. лицом через Подпислон", "Цена не меняется; подпись не требуется"], correct: 1 }
+            ]
+        };
+
+        let currentQuestionIdx = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        let completedSections = new Set();
+
+        function openTest(id) {
+            const row = document.getElementById('row' + id);
+            if (!row || row.classList.contains('validated')) return;
+            
+            if (!row.classList.contains('active-test')) {
+                row.classList.add('active-test');
+                renderQuestion(id);
+            } else {
+                row.classList.remove('active-test');
+            }
+        }
+
+        function renderQuestion(id) {
+            const row = document.getElementById('row' + id);
+            const block = row.querySelector('.test-block');
+            const questions = testDatabase[id];
+            const idx = currentQuestionIdx[id];
+
+            if (idx >= questions.length) {
+                // Если все 5 вопросов отвечены правильно — закрываем раздел
+                const box = document.getElementById('box' + id);
+                row.classList.remove('active-test');
+                row.classList.add('validated', 'checked');
+                if (box) box.textContent = '✓';
+                completedSections.add(id);
+                updateProgress();
+                return;
+            }
+
+            const currentQ = questions[idx];
+            let optionsHTML = '';
+            currentQ.opts.forEach((opt, oIdx) => {
+                optionsHTML += `<div class="test-opt" onclick="checkAns(this, ${oIdx === currentQ.correct}, ${id})">${opt}</div>`;
+            });
+
+            block.innerHTML = `
+                <div class="test-q" style="color: var(--neon-cyan)">Вопрос ${idx + 1} из 5:</div>
+                <div class="test-q">${currentQ.q}</div>
+                <div class="test-options">${optionsHTML}</div>
+            `;
+        }
+
+        function checkAns(opt, isCorrect, id) {
+            const options = opt.parentNode.querySelectorAll('.test-opt');
+            options.forEach(o => o.classList.remove('correct', 'wrong'));
+
+            if (isCorrect) {
+                opt.classList.add('correct');
+                setTimeout(() => {
+                    currentQuestionIdx[id]++;
+                    renderQuestion(id);
+                }, 500);
+            } else {
+                opt.classList.add('wrong');
+            }
+        }
+
+        function saveUserExamProgress(patch) {
+            try {
+                const u = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+                const uid = u ? u.id : 'guest';
+                const all = JSON.parse(localStorage.getItem('cupol_staff_progress') || '{}');
+                all[uid] = Object.assign({}, all[uid] || {}, patch);
+                localStorage.setItem('cupol_staff_progress', JSON.stringify(all));
+            } catch (e) {}
+        }
+
+        function updateProgress() {
+            const progressPercent = document.getElementById('progressPercent');
+            const progressBar = document.getElementById('progressBar');
+            if (progressPercent && progressBar) {
+                const pct = Math.round((completedSections.size / 4) * 100);
+                progressPercent.textContent = pct + '%';
+                progressBar.style.width = pct + '%';
+                if (pct === 100) {
+                    localStorage.setItem('cupol_exam_passed', '1');
+                    saveUserExamProgress({ examPassed: true, examDate: new Date().toLocaleDateString('ru-RU') });
+                    const box = document.getElementById('certUnlockBox');
+                    if (box) box.classList.add('visible');
+                    const u = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+                    const inp = document.getElementById('certStaffName');
+                    if (u && inp && !inp.value) inp.value = u.fullName;
+                }
+            }
+        }
+
+        function generateCertificate() {
+            const name = document.getElementById('certStaffName').value.trim();
+            if (!name) {
+                alert('Введите фамилию и имя сотрудника.');
+                return;
+            }
+            const today = new Date();
+            const dStr = today.toLocaleDateString('ru-RU');
+            const reg = 'Рег. № C365-' + today.getFullYear() + '-' + String(Math.floor(100 + Math.random() * 899));
+            document.getElementById('certOutName').textContent = name;
+            document.getElementById('certDateStr').textContent = 'Дата выдачи: ' + dStr;
+            document.getElementById('certRegNum').textContent = reg;
+            document.getElementById('certSheet').classList.add('visible');
+            const certObj = { name, date: dStr, reg };
+            localStorage.setItem('cupol_cert_holder', JSON.stringify(certObj));
+            saveUserExamProgress({ cert: certObj });
+        }
+
+        function previewAdminCert() {
+            [1, 2, 3, 4].forEach(id => {
+                completedSections.add(id);
+                const row = document.getElementById('row' + id);
+                const box = document.getElementById('box' + id);
+                if (row) row.classList.add('validated', 'checked');
+                if (box) box.textContent = '✓';
+            });
+            updateProgress();
+            const inp = document.getElementById('certStaffName');
+            if (inp && !inp.value) inp.value = 'Мигачева Ольга';
+            generateCertificate();
+            const sheet = document.getElementById('certSheet');
+            if (sheet) sheet.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    </script>
+    <script src="app.js"></script></body>
+</html>

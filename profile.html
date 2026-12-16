@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Личный кабинет сотрудника</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-gold: rgba(229, 199, 107, 0.38);
+            --gold-accent: #e5c76b;
+            --bronze-accent: #a89d8b;
+            --rose-accent: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', -apple-system, sans-serif;
+            --transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 10%, rgba(229, 199, 107, 0.05), transparent 42%),
+                              radial-gradient(circle at 15% 85%, rgba(251, 113, 133, 0.04), transparent 42%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 104px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 80px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .back-link { font-size: 13px; color: var(--gold-accent); text-decoration: none; transition: var(--transition); }
+        .back-link:hover { color: var(--rose-accent); }
+
+        .prof-wrap { max-width: 1360px; margin: 0 auto; }
+        .login-card {
+            max-width: 460px; margin: 40px auto; background: var(--bg-card);
+            border: 1px solid var(--border-gold); padding: 30px;
+        }
+        .f-lbl { display: block; font-size: 11px; color: var(--gold-accent); text-transform: uppercase; letter-spacing: 0.9px; margin-bottom: 6px; }
+        .f-sel, .f-inp {
+            width: 100%; background: rgba(7, 10, 18, 0.85); border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 11px 13px; font-family: var(--font-core);
+            font-size: 13.5px; outline: none; margin-bottom: 14px;
+        }
+        .f-sel:focus, .f-inp:focus { border-color: var(--gold-accent); }
+        .btn-gold {
+            background: rgba(229, 199, 107, 0.14); border: 1px solid var(--gold-accent);
+            color: var(--gold-accent); padding: 10px 18px; font-family: var(--font-core);
+            font-size: 13px; cursor: pointer; transition: var(--transition);
+        }
+        .btn-gold:hover { background: var(--gold-accent); color: #0b0f19; }
+        .btn-out {
+            background: transparent; border: 1px solid rgba(251, 113, 133, 0.4);
+            color: var(--rose-accent); padding: 8px 14px; font-family: var(--font-core);
+            font-size: 12.5px; cursor: pointer;
+        }
+
+        .cab-head {
+            background: var(--bg-card); border: 1px solid var(--border-gold);
+            padding: 24px 28px; margin-bottom: 22px; display: flex;
+            justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+        }
+        .cab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 24px; }
+        .mod-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .mod-card.done { border-left: 3px solid var(--gold-accent); }
+        .st-tbl { width: 100%; border-collapse: collapse; background: var(--bg-card); font-size: 13px; }
+        .st-tbl th, .st-tbl td { border: 1px solid var(--border-color); padding: 12px 14px; text-align: left; }
+        .st-tbl th { color: var(--gold-accent); font-size: 11px; text-transform: uppercase; background: rgba(229, 199, 107, 0.06); }
+        @media (max-width: 980px) { .cab-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder"></div>
+        <div class="nav-links">
+            <a href="academy.html" class="back-link">Академия</a>
+            <a href="checklist-detail.html" class="back-link">Аттестация</a>
+            <a href="scripts-hub.html" class="back-link">Скрипты Radist</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+
+    <main class="prof-wrap">
+        <!-- ЭКРАН ВХОДА -->
+        <section class="login-card" id="loginView">
+            <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.2px; margin-bottom:6px;">Персональный контур CUPOL365</div>
+            <h1 style="font-size:21px; margin-bottom:8px;">Вход в Личный кабинет</h1>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">Выберите вашу фамилию из реестра кадров и введите персональный PIN-код (создаётся руководителем или старшим специалистом в Пульте управления).</p>
+
+            <label class="f-lbl">Сотрудник</label>
+            <select id="loginUserSelect" class="f-sel"></select>
+
+            <label class="f-lbl">Персональный PIN-код (4 цифры)</label>
+            <input type="password" id="loginPinInput" class="f-inp" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter') doStaffLogin()">
+
+            <button class="btn-gold" style="width:100%;" onclick="doStaffLogin()">Войти в Личный кабинет</button>
+            <div id="loginErr" style="font-size:12.5px; color:var(--rose-accent); margin-top:10px;"></div>
+        </section>
+
+        <!-- ЭКРАН ЛИЧНОГО КАБИНЕТА -->
+        <section id="cabinetView" style="display:none;">
+            <div class="cab-head">
+                <div>
+                    <div id="cabDeptRole" style="font-size:11.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">—</div>
+                    <h1 id="cabFullName" style="font-size:24px; margin-bottom:4px;">—</h1>
+                    <div id="cabStatusText" style="font-size:13px; color:var(--text-muted);">—</div>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="btn-gold" onclick="exportMyStaffReport(this)">📤 Отчёт руководителю</button>
+                    <a href="scripts-hub.html" class="btn-gold" style="text-decoration:none;">Открыть мои скрипты Radist</a>
+                    <button class="btn-out" onclick="doStaffLogout()">Выйти из кабинета</button>
+                </div>
+            </div>
+
+            <div style="font-size:12px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.1px; margin-bottom:12px;">Трекер обучения и допуска к самостоятельной работе</div>
+            <div class="cab-grid" id="progressCards"></div>
+
+            <div id="leadJournalBlock" style="display:none; margin-top:28px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <div style="font-size:12px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.1px;">Сводка для ВКС · Журнал сотрудников и допусков</div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn-gold" style="padding:6px 12px; font-size:12px;" onclick="importColleagueReport()">📥 Принять отчёт сотрудника</button>
+                        <button type="button" class="btn-gold" style="padding:6px 12px; font-size:12px; background:transparent;" onclick="if(typeof window.exportCupolVault==='function') window.exportCupolVault()">⬇ Выгрузить data-vault.js</button>
+                        <button type="button" class="btn-out" style="padding:6px 12px; font-size:12px;" onclick="resetAllTestProgress()">🧹 Обнулить прогресс и подписи</button>
+                    </div>
+                </div>
+                <div id="vksKpiGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin-bottom:18px;"></div>
+                <table class="st-tbl">
+                    <thead>
+                        <tr>
+                            <th>Сотрудник</th>
+                            <th>Подразделение</th>
+                            <th>Роль</th>
+                            <th>Положения 08.12.2026</th>
+                            <th>Аттестация / Сертификат</th>
+                            <th>Тренажёры и Кейсы</th>
+                            <th>PIN входа</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staffJournalBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="data-vault.js"></script>
+    <script>
+        const fallbackStaff = [
+            { id: 'dir_1', fullName: 'Косинов Дмитрий Анатольевич', firstName: 'Дмитрий', dept: 'Директорский корпус', role: 'lead', pin: '0000', created: '15.12.2026' },
+            { id: 'dir_2', fullName: 'Гутфройнд Виктор Владимирович', firstName: 'Виктор', dept: 'Директорский корпус · ИП', role: 'lead', pin: '0000', created: '15.12.2026' },
+            { id: 'dir_3', fullName: 'Муравлев Родион Вадимович', firstName: 'Родион', dept: 'Директорский корпус · ООО «ЗКК»', role: 'lead', pin: '0000', created: '15.12.2026' },
+            { id: 'dir_4', fullName: 'Прокопьев Максим Сергеевич', firstName: 'Максим', dept: 'Директорский корпус', role: 'lead', pin: '0000', created: '15.12.2026' },
+            { id: 'lead_1', fullName: 'Супрун Никита', firstName: 'Никита', dept: 'Развитие и CRM (Синкора / Битрикс)', role: 'lead', pin: '0000', created: '15.12.2026' },
+            { id: 'st_1', fullName: 'Головачева Анастасия', firstName: 'Анастасия', dept: 'Клиентский Сервис', role: 'lead', pin: '0000', created: '02.12.2026' },
+            { id: 'st_2', fullName: 'Ширяева Елизавета', firstName: 'Елизавета', dept: 'Клиентский Сервис', role: 'specialist', pin: '0000', created: '02.12.2026' },
+            { id: 'st_3', fullName: 'Мигачева Ольга', firstName: 'Ольга', dept: 'Клиентский Сервис', role: 'sysadmin', pin: '0000', created: '02.12.2026' },
+            { id: 'st_4', fullName: 'Проскурина Юлия', firstName: 'Юлия', dept: 'Логистика и Производство', role: 'specialist', pin: '0000', created: '02.12.2026' }
+        ];
+        function loadStaffRegistry() {
+            const vStaff = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.staffAccounts) ? window.CUPOL_VAULT_DEFAULT.staffAccounts : fallbackStaff;
+            const lStaff = JSON.parse(localStorage.getItem('cupol_staff_accounts') || 'null');
+            return lStaff || vStaff;
+        }
+
+        function initLoginSelect() {
+            const list = loadStaffRegistry();
+            const sel = document.getElementById('loginUserSelect');
+            sel.innerHTML = list.map(s => `<option value="${s.id}">${s.fullName} (${s.dept})</option>`).join('');
+        }
+
+        function doStaffLogin() {
+            const id = document.getElementById('loginUserSelect').value;
+            const pin = document.getElementById('loginPinInput').value.trim();
+            const user = loadStaffRegistry().find(s => s.id === id);
+            if (!user || user.pin !== pin) {
+                document.getElementById('loginErr').textContent = 'Неверный персональный PIN-код.';
+                return;
+            }
+            localStorage.setItem('cupol_active_user', JSON.stringify(user));
+            renderCabinet(user);
+        }
+
+        function doStaffLogout() {
+            localStorage.removeItem('cupol_active_user');
+            document.getElementById('cabinetView').style.display = 'none';
+            document.getElementById('loginView').style.display = 'block';
+            document.getElementById('loginPinInput').value = '';
+            document.getElementById('loginErr').textContent = '';
+        }
+
+        function getAllProgressMap() {
+            try {
+                const vProg = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.staffProgress) ? window.CUPOL_VAULT_DEFAULT.staffProgress : {};
+                const lProg = JSON.parse(localStorage.getItem('cupol_staff_progress') || '{}');
+                return Object.assign({}, vProg, lProg);
+            } catch (e) { return {}; }
+        }
+
+        function renderCabinet(user) {
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('cabinetView').style.display = 'block';
+
+            const roleLabels = { trainee: 'Стажёр', specialist: 'Действующий специалист', lead: 'Руководитель / Наставник', sysadmin: 'Специалист · Администратор базы знаний' };
+            document.getElementById('cabDeptRole').textContent = `${user.dept} · ${roleLabels[user.role] || user.role}`;
+            document.getElementById('cabFullName').textContent = user.fullName;
+
+            const progMap = getAllProgressMap();
+            const uProg = progMap[user.id] || {};
+            const examDone = Boolean(uProg.examPassed);
+            const certData = uProg.cert || null;
+            const confDone = Boolean(uProg.conflictPassed);
+            const case1Done = Boolean(uProg.case1Passed);
+
+            document.getElementById('cabStatusText').innerHTML = examDone
+                ? `Статус аттестации: <strong style="color:var(--gold-accent);">Сдана (${uProg.examDate || '✓'}) · Допущен к самостоятельной работе</strong>`
+                : `Статус аттестации: <span style="color:var(--rose-accent);">Требуется сдача контрольного экзамена в Академии</span>`;
+
+            document.getElementById('progressCards').innerHTML = `
+                <div class="mod-card ${examDone ? 'done' : ''}">
+                    <div>
+                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Модуль · База знаний</div>
+                        <h3 style="font-size:16px; margin-bottom:6px;">Контрольная аттестация (3 раздела)</h3>
+                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Синкора, конструктив купола, логистика ПЭК и психология деэскалации.</p>
+                    </div>
+                    <div>
+                        <div style="font-size:12px; margin-bottom:10px; color:${examDone ? 'var(--gold-accent)' : 'var(--rose-accent)'};">${examDone ? `✓ Аттестация пройдена (${uProg.examDate || '100%'})` : '● Ожидает прохождения'}</div>
+                        <a href="checklist-detail.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Перейти к аттестации</a>
+                    </div>
+                </div>
+
+                <div class="mod-card ${certData ? 'done' : ''}">
+                    <div>
+                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Модуль · Допуск</div>
+                        <h3 style="font-size:16px; margin-bottom:6px;">Именной Сертификат CUPOL365</h3>
+                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">${certData ? `Выдан: ${certData.date} (${certData.reg})` : 'Открывается автоматически после сдачи контрольной аттестации на 100%.'}</p>
+                    </div>
+                    <div>
+                        <a href="checklist-detail.html" class="btn-gold" style="text-decoration:none; display:inline-block;">${certData ? 'Открыть / Распечатать Сертификат' : 'Сдать экзамен для выпуска'}</a>
+                    </div>
+                </div>
+
+                <div class="mod-card ${confDone ? 'done' : ''}">
+                    <div>
+                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Спец-курс · Этика и споры</div>
+                        <h3 style="font-size:16px; margin-bottom:6px;">Конфликтология и Деэскалация</h3>
+                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Формула 3 тактов, стоп-фразы Radist.Online и итоговый зачёт из 12 вопросов.</p>
+                    </div>
+                    <div>
+                        <div style="font-size:12px; margin-bottom:10px; color:${confDone ? 'var(--gold-accent)' : 'var(--rose-accent)'};">${confDone ? `✓ Зачёт 12/12 сдан (${uProg.conflictDate || '✓'})` : '● Ожидает сдачи зачёта'}</div>
+                        <a href="conflictology.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Открыть Конфликтологию</a>
+                    </div>
+                </div>
+
+                <div class="mod-card ${case1Done ? 'done' : ''}">
+                    <div>
+                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Видео-студия · Практика</div>
+                        <h3 style="font-size:16px; margin-bottom:6px;">Кейс №1: Овальный купол (Владимир)</h3>
+                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Разбор 5 актов претензий с объекта: притвор двери, поликарбонат и узел «Солнышко».</p>
+                    </div>
+                    <div>
+                        <div style="font-size:12px; margin-bottom:10px; color:${case1Done ? 'var(--gold-accent)' : 'var(--rose-accent)'};">${case1Done ? `✓ Все 5 актов разобраны (${uProg.case1Date || '✓'})` : '● Ожидает разбора'}</div>
+                        <a href="case-studio.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Открыть Видео-студию</a>
+                    </div>
+                </div>
+
+                <div class="mod-card done">
+                    <div>
+                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Рабочий инструмент</div>
+                        <h3 style="font-size:16px; margin-bottom:6px;">Автоподстановка в скрипты Radist</h3>
+                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Ваше имя (<strong>${user.firstName}</strong>) автоматически подставляется в шаблоны при открытии книги скриптов.</p>
+                    </div>
+                    <div>
+                        <a href="scripts-hub.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Открыть скрипты Radist</a>
+                    </div>
+                </div>
+            `;
+
+            const journalBlock = document.getElementById('leadJournalBlock');
+            if (user.role === 'lead' || user.role === 'sysadmin') {
+                journalBlock.style.display = 'block';
+                const allStaff = loadStaffRegistry();
+                const vAcks = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.orderAcks) ? window.CUPOL_VAULT_DEFAULT.orderAcks : {};
+                const lAcks = JSON.parse(localStorage.getItem('cupol_order_acks') || '{}');
+                const k1 = [...(vAcks['polozhenie_oznak_2026_12_08'] || []), ...(lAcks['polozhenie_oznak_2026_12_08'] || [])];
+                const k2 = [...(vAcks['polozhenie_deliv_2026_12_08'] || []), ...(lAcks['polozhenie_deliv_2026_12_08'] || [])];
+
+                let ackCount = 0;
+                let examCount = 0;
+                allStaff.forEach(s => {
+                    const fLow = s.fullName.toLowerCase();
+                    if (k1.some(r => r.fio.toLowerCase() === fLow) && k2.some(r => r.fio.toLowerCase() === fLow)) ackCount++;
+                    if ((progMap[s.id] || {}).examPassed) examCount++;
+                });
+                const vKb = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.customKb) ? window.CUPOL_VAULT_DEFAULT.customKb : [];
+                const lKb = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]');
+                const kbTotal = [...lKb, ...vKb.filter(vk => !lKb.some(lk => lk.id === vk.id))].length;
+
+                const kpiHost = document.getElementById('vksKpiGrid');
+                if (kpiHost) {
+                    kpiHost.innerHTML = `
+                        <div style="background:rgba(20,28,47,0.72); border:1px solid var(--border-gold); padding:16px 18px;">
+                            <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:0.9px; margin-bottom:4px;">Листы ознакомления 08.12</div>
+                            <div style="font-size:22px; color:var(--text-primary);">${ackCount} из ${allStaff.length} <span style="font-size:12px; color:var(--text-muted);">сотрудников</span></div>
+                        </div>
+                        <div style="background:rgba(20,28,47,0.72); border:1px solid var(--border-gold); padding:16px 18px;">
+                            <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:0.9px; margin-bottom:4px;">Аттестация допуска</div>
+                            <div style="font-size:22px; color:var(--text-primary);">${examCount} из ${allStaff.length} <span style="font-size:12px; color:var(--text-muted);">допущено</span></div>
+                        </div>
+                        <div style="background:rgba(20,28,47,0.72); border:1px solid var(--border-color); padding:16px 18px;">
+                            <div style="font-size:10.5px; color:var(--bronze-accent); text-transform:uppercase; letter-spacing:0.9px; margin-bottom:4px;">Добавлено в базу знаний</div>
+                            <div style="font-size:22px; color:var(--text-primary);">${kbTotal} <span style="font-size:12px; color:var(--text-muted);">регламентов / кейсов</span></div>
+                        </div>
+                        <div style="background:rgba(20,28,47,0.72); border:1px solid var(--border-color); padding:16px 18px;">
+                            <div style="font-size:10.5px; color:var(--bronze-accent); text-transform:uppercase; letter-spacing:0.9px; margin-bottom:4px;">Контуры портала</div>
+                            <div style="font-size:22px; color:var(--gold-accent);">4 из 4 <span style="font-size:12px; color:var(--text-muted);">активны</span></div>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('staffJournalBody').innerHTML = allStaff.map(s => {
+                    const sp = progMap[s.id] || {};
+                    const fLow = s.fullName.toLowerCase();
+                    const signed1 = k1.find(r => r.fio.toLowerCase() === fLow);
+                    const signed2 = k2.find(r => r.fio.toLowerCase() === fLow);
+                    const ackTxt = (signed1 && signed2)
+                        ? `<span style="color:var(--gold-accent);">✓ Подписаны оба (${signed1.time.split(',')[0]})</span>`
+                        : `<span style="color:var(--rose-accent);">● Ожидает подписи</span>`;
+                    const examTxt = sp.examPassed
+                        ? `<span style="color:var(--gold-accent);">✓ Сдана (${sp.examDate || '100%'})</span>${sp.cert ? `<br><small style="color:var(--text-muted);">${sp.cert.reg}</small>` : ''}`
+                        : `<span style="color:var(--text-muted);">Не сдана</span>`;
+                    const extraTxt = [
+                        sp.conflictPassed ? '✓ Конфликтология (12/12)' : '— Конфликтология',
+                        sp.case1Passed ? '✓ Кейс №1' : '— Кейс №1',
+                        sp.dispatchPassed ? '✓ Симулятор отгрузок' : '— Симулятор отгрузок'
+                    ].join('<br>');
+                    return `
+                        <tr>
+                            <td><strong>${s.fullName}</strong><br><small style="color:var(--text-muted);">Создан: ${s.created || '—'}</small></td>
+                            <td>${s.dept}</td>
+                            <td>${roleLabels[s.role] || s.role}</td>
+                            <td style="font-size:12px;">${ackTxt}</td>
+                            <td>${examTxt}</td>
+                            <td style="font-size:12px;">${extraTxt}</td>
+                            <td><code>${s.pin}</code></td>
+                        </tr>
+                    `;
+                }).join('');
+            } else {
+                journalBlock.style.display = 'none';
+            }
+        }
+
+        function exportMyStaffReport(btn) {
+            const u = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+            if (!u) return;
+            const prog = (JSON.parse(localStorage.getItem('cupol_staff_progress') || '{}'))[u.id] || {};
+            const allAcks = JSON.parse(localStorage.getItem('cupol_order_acks') || '{}');
+            const myAcks = {};
+            Object.keys(allAcks).forEach(k => {
+                const hit = (allAcks[k] || []).find(r => r.fio.toLowerCase() === u.fullName.toLowerCase());
+                if (hit) myAcks[k] = hit;
+            });
+            const packet = 'CUPOL_REPORT::' + btoa(unescape(encodeURIComponent(JSON.stringify({ user: u, progress: prog, acks: myAcks }))));
+            navigator.clipboard.writeText(packet).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Отчёт скопирован ✓ (отправьте в чат)';
+                setTimeout(() => btn.textContent = old, 2200);
+            });
+        }
+
+        function importColleagueReport() {
+            const raw = prompt('Вставьте строку отчёта сотрудника (начинается с CUPOL_REPORT::):');
+            if (!raw || !raw.includes('CUPOL_REPORT::')) return;
+            try {
+                const b64 = raw.split('CUPOL_REPORT::')[1].trim();
+                const data = JSON.parse(decodeURIComponent(escape(atob(b64))));
+                if (data.user && data.user.id) {
+                    const allProg = JSON.parse(localStorage.getItem('cupol_staff_progress') || '{}');
+                    allProg[data.user.id] = Object.assign({}, allProg[data.user.id] || {}, data.progress || {});
+                    localStorage.setItem('cupol_staff_progress', JSON.stringify(allProg));
+                }
+                if (data.acks) {
+                    const store = JSON.parse(localStorage.getItem('cupol_order_acks') || '{}');
+                    Object.keys(data.acks).forEach(k => {
+                        if (!store[k]) store[k] = [];
+                        const rec = data.acks[k];
+                        if (!store[k].some(r => r.fio.toLowerCase() === rec.fio.toLowerCase())) store[k].push(rec);
+                    });
+                    localStorage.setItem('cupol_order_acks', JSON.stringify(store));
+                }
+                const curU = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+                if (curU) renderCabinet(curU);
+                alert(`✓ Отчёт сотрудника «${data.user.fullName}» успешно загружен в Журнал! Нажмите «Выгрузить data-vault.js», чтобы сохранить в файл.`);
+            } catch (e) {
+                alert('Не удалось прочитать строку отчёта. Проверьте, что она скопирована полностью.');
+            }
+        }
+
+        function resetAllTestProgress() {
+            if (!confirm('Обнулить весь тестовый прогресс обучения и все подписи в Листах ознакомления для чистого старта?')) return;
+            localStorage.removeItem('cupol_staff_progress');
+            localStorage.removeItem('cupol_order_acks');
+            localStorage.removeItem('cupol_urgent_2026_12_08_polozheniya');
+            localStorage.setItem('cupol_staff_accounts', JSON.stringify(fallbackStaff));
+            if (window.CUPOL_VAULT_DEFAULT) {
+                window.CUPOL_VAULT_DEFAULT.staffProgress = {};
+                window.CUPOL_VAULT_DEFAULT.orderAcks = {};
+                window.CUPOL_VAULT_DEFAULT.staffAccounts = fallbackStaff;
+            }
+            alert('✓ Весь прогресс и подписи обнулены, аккаунты директоров добавлены! Нажмите «⬇ Выгрузить data-vault.js» и замените файл в папке портала, чтобы зафиксировать чистый старт.');
+            location.reload();
+        }
+
+        initLoginSelect();
+        const activeUser = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+        if (activeUser) renderCabinet(activeUser);
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

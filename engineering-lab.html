@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Инженерная Лаборатория & Атлас Монтажа</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-hover: rgba(251, 113, 133, 0.4);
+            --neon-cyan: #e5c76b;
+            --neon-rose: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', sans-serif;
+            --transition-smooth: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 12%, rgba(229, 199, 107, 0.05), transparent 38%),
+                              radial-gradient(circle at 12% 88%, rgba(251, 113, 133, 0.05), transparent 38%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 84px 24px 60px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, h4, b, strong, th { font-weight: 400; letter-spacing: 0.35px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 70px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .logo-placeholder {
+            display: inline-flex; align-items: center; gap: 14px;
+            cursor: pointer; user-select: none; transition: 0.3s ease;
+            filter: drop-shadow(0 0 6px rgba(229, 199, 107, 0.2));
+        }
+        .cupol-word {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 18px; font-weight: 300; letter-spacing: 3.5px; line-height: 1;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .cupol-badge {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 11px; font-weight: 400; letter-spacing: 1.5px; line-height: 1;
+            color: #e5c76b; padding: 3px 7px; border-radius: 4px;
+            border: 1px solid rgba(229, 199, 107, 0.4); background: rgba(229, 199, 107, 0.1);
+        }
+        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; transition: var(--transition-smooth); }
+        .back-link:hover { color: var(--neon-rose); text-shadow: 0 0 8px var(--neon-rose); }
+
+        .lab-wrap { max-width: 1400px; margin: 0 auto; }
+        .lab-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 22px; }
+        .page-title { font-size: 25px; margin-bottom: 5px; }
+        .page-subtitle { font-size: 13px; color: var(--text-muted); }
+
+        .mode-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+        .mode-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted);
+            padding: 10px 18px; font-family: var(--font-core); font-size: 13px; cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .mode-btn:hover { border-color: var(--neon-cyan); color: var(--text-primary); }
+        .mode-btn.active {
+            border-color: var(--neon-cyan); color: var(--neon-cyan);
+            background: rgba(229, 199, 107, 0.08); box-shadow: 0 0 18px rgba(229, 199, 107, 0.14);
+        }
+        .lab-view { display: none; }
+        .lab-view.active { display: block; }
+
+        /* Сетка Атласа деталей */
+        .atlas-grid { display: grid; grid-template-columns: 280px 1fr 350px; gap: 20px; align-items: start; }
+        .node-menu { display: flex; flex-direction: column; gap: 10px; }
+        .node-tab {
+            background: var(--bg-card); border: 1px solid var(--border-color); padding: 14px 16px;
+            text-align: left; color: var(--text-muted); font-family: var(--font-core); font-size: 13px;
+            cursor: pointer; transition: var(--transition-smooth);
+        }
+        .node-tab small { display: block; font-size: 10px; color: var(--neon-cyan); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 3px; }
+        .node-tab:hover, .node-tab.active { border-color: var(--neon-cyan); color: var(--text-primary); transform: translateX(4px); background: rgba(229, 199, 107, 0.05); }
+        .node-tab.active { border-left: 3px solid var(--neon-rose); }
+        /* Сцена 3D/SVG Атласа */
+        .stage-box {
+            background: rgba(7, 10, 18, 0.85); border: 1px solid var(--border-color);
+            padding: 20px; position: relative; min-height: 460px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            box-shadow: inset 0 0 40px rgba(229, 199, 107, 0.04);
+        }
+        .stage-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .stage-tag { font-size: 11px; color: var(--neon-cyan); letter-spacing: 1.5px; text-transform: uppercase; }
+        .fx-btns { display: flex; gap: 8px; }
+        .fx-btn {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color);
+            color: var(--text-muted); padding: 7px 14px; font-family: var(--font-core);
+            font-size: 12px; cursor: pointer; transition: var(--transition-smooth);
+        }
+        .fx-btn:hover, .fx-btn.active { border-color: var(--neon-rose); color: var(--neon-rose); background: rgba(251, 113, 133, 0.1); box-shadow: 0 0 15px rgba(251, 113, 133, 0.18); }
+
+        .svg-viewport {
+            flex: 1; display: flex; align-items: center; justify-content: center; position: relative;
+            background: radial-gradient(circle at 50% 50%, rgba(229, 199, 107, 0.07) 0%, rgba(7, 10, 18, 0.96) 72%),
+                        linear-gradient(rgba(229, 199, 107, 0.035) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(229, 199, 107, 0.035) 1px, transparent 1px);
+            background-size: 100% 100%, 32px 32px, 32px 32px;
+            border: 1px solid rgba(229, 199, 107, 0.18); padding: 20px; overflow: hidden;
+        }
+        .svg-viewport::after {
+            content: ""; position: absolute; left: 0; right: 0; top: -10%; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon-rose), var(--neon-cyan), transparent);
+            box-shadow: 0 0 18px var(--neon-rose); opacity: 0; pointer-events: none;
+        }
+        .xray-mode.svg-viewport::after { opacity: 0.9; animation: xrayScan 2.8s ease-in-out infinite; }
+        @keyframes xrayScan { 0% { top: 4%; } 50% { top: 94%; } 100% { top: 4%; } }
+
+        .svg-viewport svg { width: 100%; max-width: 600px; height: 350px; overflow: visible; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.65)); }
+        .exp-layer { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease; }
+        .exploded .exp-up-2 { transform: translateY(-52px); }
+        .exploded .exp-up-1 { transform: translateY(-26px); }
+        .exploded .exp-down-1 { transform: translateY(26px); }
+        .exploded .exp-down-2 { transform: translateY(52px); }
+
+        .xray-shell { transition: opacity 0.45s ease, filter 0.45s ease; }
+        .xray-core { opacity: 0.35; transition: all 0.45s ease; }
+        .xray-mode .xray-shell { opacity: 0.16; filter: blur(0.4px); }
+        .xray-mode .xray-core { opacity: 1; filter: drop-shadow(0 0 8px #fb7185); }
+
+        .pulse-pin { animation: pinPulse 2s infinite; transform-origin: center; }
+        @keyframes pinPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+        /* Карточка инженерного досье */
+        .dossier-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; }
+        .dossier-code { font-size: 11px; color: var(--neon-rose); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+        .dossier-title { font-size: 17px; margin-bottom: 12px; color: var(--text-primary); }
+        .dossier-row { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+        .dossier-row strong { color: var(--text-primary); }
+        .alert-strip {
+            background: rgba(251, 113, 133, 0.07); border-left: 3px solid var(--neon-rose);
+            padding: 12px; font-size: 12px; color: var(--text-primary); margin-top: 14px;
+        }
+        .tip-strip {
+            background: rgba(229, 199, 107, 0.05); border-left: 3px solid var(--neon-cyan);
+            padding: 12px; font-size: 12px; color: var(--text-primary); margin-top: 10px;
+        }
+
+        /* Режим 2: Конвейер монтажа */
+        .model-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+        .m-pill {
+            background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color);
+            color: var(--text-muted); padding: 8px 14px; font-size: 12px; cursor: pointer;
+            font-family: var(--font-core); transition: var(--transition-smooth);
+        }
+        .m-pill:hover, .m-pill.active { border-color: var(--neon-rose); color: var(--neon-rose); background: rgba(251, 113, 133, 0.07); }
+        .conveyor-grid { display: grid; grid-template-columns: 310px 1fr; gap: 20px; align-items: start; }
+        .step-list { display: flex; flex-direction: column; gap: 8px; }
+        .step-card-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color); padding: 12px 14px;
+            text-align: left; color: var(--text-muted); font-family: var(--font-core); font-size: 12px;
+            cursor: pointer; transition: var(--transition-smooth);
+        }
+        .step-card-btn.active { border-color: var(--neon-cyan); color: var(--text-primary); background: rgba(229, 199, 107, 0.06); }
+        .step-detail-box { background: var(--bg-card); border: 1px solid var(--border-color); padding: 24px; }
+        .hardware-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+        .hw-chip {
+            font-size: 11px; padding: 5px 11px; border: 1px solid rgba(229, 199, 107, 0.32);
+            color: var(--neon-cyan); background: rgba(229, 199, 107, 0.05);
+            cursor: pointer; transition: var(--transition-smooth); display: inline-flex; align-items: center; gap: 6px;
+        }
+        .hw-chip:hover, .hw-chip.active {
+            border-color: var(--neon-rose); color: var(--neon-rose);
+            background: rgba(251, 113, 133, 0.1); box-shadow: 0 0 12px rgba(251, 113, 133, 0.2);
+        }
+        .hw-preview-drawer {
+            display: none; grid-template-columns: 190px 1fr; gap: 16px; align-items: center;
+            background: rgba(7, 10, 18, 0.92); border: 1px solid var(--neon-cyan);
+            padding: 14px 16px; margin: 12px 0 16px 0;
+            box-shadow: inset 0 0 24px rgba(229, 199, 107, 0.06);
+        }
+        .hw-preview-drawer.open { display: grid; }
+        .hw-svg-box {
+            height: 110px; border: 1px solid rgba(229, 199, 107, 0.18);
+            background: radial-gradient(circle, rgba(229, 199, 107, 0.08), rgba(11, 15, 25, 0.95));
+            display: flex; align-items: center; justify-content: center; padding: 8px;
+        }
+        .hw-svg-box svg { width: 100%; height: 100%; }
+        .quiz-check-btn {
+            background: transparent; border: 1px solid var(--neon-cyan); color: var(--neon-cyan);
+            padding: 9px 14px; font-family: var(--font-core); font-size: 12px; cursor: pointer;
+            margin: 6px 8px 0 0; transition: 0.3s;
+        }
+        .quiz-check-btn:hover { background: var(--neon-cyan); color: var(--bg-main); }
+
+        /* Режим 3: Калькулятор спецификаций */
+        .calc-controls { display: flex; flex-wrap: wrap; gap: 14px; background: var(--bg-card); border: 1px solid var(--border-color); padding: 18px; margin-bottom: 20px; }
+        .calc-select { background: #070a12; border: 1px solid var(--border-color); color: var(--text-primary); padding: 9px 14px; font-family: var(--font-core); font-size: 13px; outline: none; }
+        .spec-table { width: 100%; border-collapse: collapse; background: var(--bg-card); font-size: 13px; }
+        .spec-table th, .spec-table td { border: 1px solid var(--border-color); padding: 11px 14px; text-align: left; }
+        .spec-table th { color: var(--neon-cyan); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; background: rgba(229, 199, 107, 0.04); }
+        @media (max-width: 1100px) { .atlas-grid, .conveyor-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder">CUPOL365 // ENGINEERING LAB</div>
+        <a href="academy.html" class="back-link">← Вернуться в Академию</a>
+    </header>
+
+    <main class="lab-wrap">
+        <div class="lab-head">
+            <div>
+                <h1 class="page-title">Инженерная Лаборатория / Конструктив CUPOL365</h1>
+                <p class="page-subtitle">Оцифрованные инструкции завода: взрыв-схемы узлов, пошаговый конвейер сборки и таблицы комплектации (3м — 8м).</p>
+            </div>
+            <div class="mode-bar">
+                <button class="mode-btn active" onclick="switchLabMode('atlas', this)">Атлас узлов (Взрыв-схема и X-Ray)</button>
+                <button class="mode-btn" onclick="switchLabMode('conveyor', this)">Пошаговый конвейер сборки</button>
+                <button class="mode-btn" onclick="switchLabMode('specs', this)">Калькулятор спецификаций (3–8 м)</button>
+            </div>
+        </div>
+
+        <!-- РЕЖИМ 1: АТЛАС ДЕТАЛЕЙ И ВЗРЫВ-СХЕМА -->
+        <section class="lab-view active" id="view-atlas">
+            <div class="atlas-grid">
+                <div class="node-menu" id="atlasNodeMenu"></div>
+
+                <div class="stage-box">
+                    <div class="stage-toolbar">
+                        <span class="stage-tag" id="stageCaption">ИНТЕРАКТИВНЫЙ ЧЕРТЁЖ УЗЛА</span>
+                        <div class="fx-btns">
+                            <button class="fx-btn active" id="btnExplode" onclick="toggleExplode()">💥 Взрыв-схема (Слои)</button>
+                            <button class="fx-btn" id="btnXray" onclick="toggleXray()">🔬 Рентген (X-Ray)</button>
+                        </div>
+                    </div>
+                    <div class="svg-viewport" id="svgViewport"></div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 10px; display: flex; justify-content: space-between;">
+                        <span>Кликайте по пульсирующим маркерам на схеме для осмотра узлов</span>
+                        <span style="color: var(--neon-cyan);">ТУ CUPOL365 // ВЕРСИЯ 2026</span>
+                    </div>
+                </div>
+
+                <aside class="dossier-card" id="nodeDossier"></aside>
+            </div>
+        </section>
+
+        <!-- РЕЖИМ 2: КОНВЕЙЕР МОНТАЖА ПО ВСЕМ ИНСТРУКЦИЯМ -->
+        <section class="lab-view" id="view-conveyor">
+            <div class="model-pills" id="modelPills">
+                <button class="m-pill active" onclick="selectAssemblyModel('door3', this)">1. Беседка (Дверь 3 сегмента)</button>
+                <button class="m-pill" onclick="selectAssemblyModel('half', this)">2. Полноповоротная (1/2 открывания)</button>
+                <button class="m-pill" onclick="selectAssemblyModel('grill_dome', this)">3. Модификация под Гриль</button>
+                <button class="m-pill" onclick="selectAssemblyModel('foundation', this)">4. Каркасный фундамент (Лето / Зима)</button>
+                <button class="m-pill" onclick="selectAssemblyModel('grill_table', this)">5. Гриль-стол & Дымоход</button>
+                <button class="m-pill" onclick="selectAssemblyModel('sotovaya', this)">6. Сотовый купол (разборная дверь)</button>
+            </div>
+
+            <div class="conveyor-grid">
+                <div class="step-list" id="assemblyStepList"></div>
+                <div class="step-detail-box" id="assemblyStepDetail"></div>
+            </div>
+        </section>
+
+        <!-- РЕЖИМ 3: КАЛЬКУЛЯТОР СПЕЦИФИКАЦИЙ -->
+        <section class="lab-view" id="view-specs">
+            <div class="calc-controls">
+                <div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Конструктив изделия</div>
+                    <select class="calc-select" id="specModelSelect" onchange="renderSpecTable()">
+                        <option value="door3">Купольная беседка с внутренней дверью (3 сегмента)</option>
+                        <option value="half">Полноповоротная беседка с половиной открывания</option>
+                        <option value="foundation">Каркасный фундамент (Лето / Зима)</option>
+                    </select>
+                </div>
+                <div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Диаметр купола</div>
+                    <select class="calc-select" id="specSizeSelect" onchange="renderSpecTable()"></select>
+                </div>
+            </div>
+
+            <table class="spec-table">
+                <thead>
+                    <tr>
+                        <th style="width: 90px;">Артикул</th>
+                        <th style="width: 150px;">Группа</th>
+                        <th>Наименование элемента</th>
+                        <th style="width: 240px;">Параметры / Количество</th>
+                    </tr>
+                </thead>
+                <tbody id="specTableBody"></tbody>
+            </table>
+        </section>
+    </main>
+    <script>
+        const atlasNodes = [
+            {
+                id: 'sun', code: 'К.6 / К.8 + К.9', name: 'Верхний узел «Солнышко»',
+                sub: 'Поворотный механизм и стяжка',
+                material: 'Конструкционная сталь с порошковым покрытием + опорный подшипник Ф.1',
+                purpose: 'Связывает верхние концы стационарных и поворотных дуг, обеспечивает плавное вращение сдвижной секции и герметизацию купола.',
+                warning: 'КРИТИЧНО: Опорный подшипник (Ф.1) ставится БЕЗ верхней обоймы! Центральную гайку М10 с нейлоном (Ф.18) НЕ затягивать до упора — иначе заклинит вращение. 4 монтажных болта М8х140 (Ф.13) ставятся только на время обтяжки МПК и потом ОБЯЗАТЕЛЬНО выкручиваются!',
+                tip: 'В модификации под гриль через «Солнышко» проходит труба дымохода с металлическим диском-уплотнителем, а фиксация идёт через предусмотренные отверстия нижней части.',
+                svg: `<svg viewBox="0 0 560 280">
+                    <defs>
+                        <linearGradient id="gCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e5c76b" stop-opacity="0.35"/><stop offset="100%" stop-color="#0b0f19" stop-opacity="0.85"/></linearGradient>
+                        <linearGradient id="gRose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185" stop-opacity="0.35"/><stop offset="100%" stop-color="#0b0f19" stop-opacity="0.85"/></linearGradient>
+                    </defs>
+                    <g class="exp-layer exp-up-2 xray-shell">
+                        <ellipse cx="200" cy="48" rx="92" ry="18" fill="url(#gCyan)" stroke="#e5c76b" stroke-width="1.6"/>
+                        <polyline points="292,48 320,38 345,38" fill="none" stroke="#e5c76b" stroke-width="1"/>
+                        <circle cx="292" cy="48" r="3" fill="#e5c76b" class="pulse-pin"/>
+                        <text x="352" y="42" fill="#e5c76b" font-size="11">М.3 Диск МПК (сверление Ф8мм)</text>
+                    </g>
+                    <g class="exp-layer exp-up-1 xray-shell">
+                        <ellipse cx="200" cy="96" rx="74" ry="17" fill="url(#gRose)" stroke="#fb7185" stroke-width="1.6"/>
+                        <path d="M126 96 L104 103 M274 96 L296 103 M148 110 L132 119 M252 110 L268 119" stroke="#fb7185" stroke-width="2.2"/>
+                        <polyline points="274,96 315,84 345,84" fill="none" stroke="#fb7185" stroke-width="1"/>
+                        <text x="352" y="88" fill="#fb7185" font-size="11">К.8 Верхняя (поворотная) часть</text>
+                    </g>
+                    <g class="exp-layer xray-core">
+                        <ellipse cx="200" cy="134" rx="28" ry="8" fill="rgba(0,242,254,0.2)" stroke="#e5c76b" stroke-width="2.5" stroke-dasharray="5 3"/>
+                        <line x1="200" y1="115" x2="200" y2="155" stroke="#fb7185" stroke-width="2"/>
+                        <polyline points="228,134 315,134 345,134" fill="none" stroke="#e5c76b" stroke-width="1"/>
+                        <text x="352" y="138" fill="#f1f5f9" font-size="11">Ф.1 Подшипник (без верхней обоймы)</text>
+                    </g>
+                    <g class="exp-layer exp-down-1">
+                        <ellipse class="xray-shell" cx="200" cy="174" rx="84" ry="20" fill="rgba(255,255,255,0.06)" stroke="#e2e8f0" stroke-width="1.6"/>
+                        <g class="xray-core">
+                            <line x1="145" y1="148" x2="145" y2="202" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 2"/>
+                            <line x1="255" y1="148" x2="255" y2="202" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 2"/>
+                            <circle cx="145" cy="174" r="4" fill="#fb7185" class="pulse-pin"/>
+                            <polyline points="145,174 95,186 15,186" fill="none" stroke="#fb7185" stroke-width="1"/>
+                            <text x="15" y="180" fill="#fb7185" font-size="10">Ф.13 Болты М8х140 (4 шт.)</text>
+                        </g>
+                        <polyline points="284,174 318,174 345,174" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                        <text x="352" y="178" fill="#e2e8f0" font-size="11">К.9 Нижняя (стационарная) часть</text>
+                    </g>
+                    <g class="exp-layer exp-down-2 xray-shell">
+                        <ellipse cx="200" cy="222" rx="68" ry="14" fill="url(#gCyan)" stroke="#e5c76b" stroke-width="1.3"/>
+                        <polyline points="268,222 315,222 345,222" fill="none" stroke="#e5c76b" stroke-width="1"/>
+                        <text x="352" y="226" fill="#e5c76b" font-size="11">Ф.21 Диск подшивки снизу</text>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 'base_rail', code: 'К.4 + Ф.2 + Ф.25', name: 'Основание «Сабля» и контур',
+                sub: 'Рельсовый путь и выравнивание 0-уровня',
+                material: 'Листовая сталь с направляющим рельсом + профильная труба 50х25 (К.6/К.7)',
+                purpose: 'Формирует идеальную окружность по диаметру договора и служит рельсом для откатной/поворотной секции.',
+                warning: 'КРИТИЧНО: Допустимый перепад площадки НЕ БОЛЕЕ 1 см! Выравнивать строго подкладками из АКП (Ф.25) под стыками и точками крепления. Погрешность диагоналей диаметра — не более 2–4 мм, иначе дверь заклинит!',
+                tip: 'В полноповоротных куполах стыкуются 4 вида оснований: Тройное (стационар, 3 полосы), 2 Смежных (переходных) и Двойное (поворотная зона). Обязательно нанести герметик (Ф.24) на стык рельса с плоскостью.',
+                svg: `<svg viewBox="0 0 560 280">
+                    <g class="exp-layer exp-up-1 xray-shell">
+                        <path d="M55 110 Q190 52 325 110" fill="none" stroke="#e5c76b" stroke-width="6"/>
+                        <polyline points="275,85 320,66 348,66" fill="none" stroke="#e5c76b" stroke-width="1"/>
+                        <text x="354" y="70" fill="#e5c76b" font-size="11">К.4 Листовое основание («Сабля»)</text>
+                    </g>
+                    <g class="exp-layer xray-core">
+                        <rect x="172" y="74" width="36" height="15" fill="rgba(251,113,133,0.3)" stroke="#fb7185" stroke-width="1.6"/>
+                        <circle cx="190" cy="81" r="3" fill="#fb7185" class="pulse-pin"/>
+                        <polyline points="208,81 315,112 348,112" fill="none" stroke="#fb7185" stroke-width="1"/>
+                        <text x="354" y="116" fill="#fb7185" font-size="11">Ф.2 Замок стыка + винты М5х12 (Ф.3)</text>
+                    </g>
+                    <g class="exp-layer exp-down-1 xray-core">
+                        <path d="M55 154 Q190 96 325 154" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-dasharray="8 4"/>
+                        <polyline points="285,138 320,158 348,158" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                        <text x="354" y="162" fill="#e2e8f0" font-size="11">Ф.24 Герметик по стыку рельса</text>
+                    </g>
+                    <g class="exp-layer exp-down-2">
+                        <rect x="75" y="188" width="30" height="8" fill="#fb7185"/>
+                        <rect x="175" y="172" width="30" height="8" fill="#fb7185"/>
+                        <rect x="275" y="188" width="30" height="8" fill="#fb7185"/>
+                        <polyline points="305,192 330,206 348,206" fill="none" stroke="#fb7185" stroke-width="1"/>
+                        <text x="354" y="210" fill="#fb7185" font-size="11">Ф.25 Подкладки АКП (горизонт <= 10 мм)</text>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 'train', code: 'К.5 + Ф.7 + Г.1/Г.3', name: 'Узел «Паровоз» и герметизация',
+                sub: 'Подвижная каретка, ролики и щётки',
+                material: 'Профильная труба с пазами + металлические колёса Ф52 (Ф.7/Ф.10) + щётки F/H',
+                purpose: 'Несёт дуги двери/поворотной части по рельсу «Сабли» и перекрывает зазоры от ветра и осадков.',
+                warning: 'КРИТИЧНО: Болт колеса М8х35 (Ф.8/Ф.11) ставится головкой НАРУЖУ купола, гайкой М8 с нейлоном ВНУТРЬ (сверху пластиковый колпачок). При прикручивании нащельников А.3 на «Паровоз» следить, чтобы саморезы НЕ попали в колёса!',
+                tip: 'Морозостойкая ПВХ-лента (Г.1) должна заходить на 3 мм на горизонтальное основание. F-образная щетка (Г.3) ставится по внутренней стороне крайней поворотной дуги (К.3) так, чтобы снаружи прижимать доп. трубу 15х15/20х20 дуги К.2!',
+                svg: `<svg viewBox="0 0 560 280">
+                    <g class="exp-layer exp-up-1 xray-shell">
+                        <rect x="65" y="74" width="245" height="28" rx="3" fill="rgba(0,242,254,0.14)" stroke="#e5c76b" stroke-width="1.6"/>
+                        <polyline points="310,88 335,76 354,76" fill="none" stroke="#e5c76b" stroke-width="1"/>
+                        <text x="360" y="80" fill="#e5c76b" font-size="11">К.5 «Паровоз» (профиль с пазами)</text>
+                    </g>
+                    <g class="exp-layer xray-core">
+                        <circle cx="125" cy="128" r="17" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="2"/>
+                        <circle cx="125" cy="128" r="4" fill="#fb7185" class="pulse-pin"/>
+                        <circle cx="255" cy="128" r="17" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="2"/>
+                        <circle cx="255" cy="128" r="4" fill="#fb7185" class="pulse-pin"/>
+                        <polyline points="272,128 325,128 354,128" fill="none" stroke="#fb7185" stroke-width="1"/>
+                        <text x="360" y="132" fill="#fb7185" font-size="11">Ф.7/Ф.10 Колёса (болт головкой наружу)</text>
+                    </g>
+                    <g class="exp-layer exp-down-1">
+                        <rect x="60" y="164" width="255" height="10" fill="rgba(0,242,254,0.24)" stroke="#e5c76b" stroke-dasharray="4 2"/>
+                        <text x="360" y="180" fill="#e5c76b" font-size="11">Г.1 ПВХ-лента (нахлёст 3 мм на рельс)</text>
+                    </g>
+                    <g class="exp-layer exp-down-2 xray-shell">
+                        <path d="M50 212 L325 212" stroke="#e2e8f0" stroke-width="4.5"/>
+                        <polyline points="325,212 342,220 354,220" fill="none" stroke="#94a3b8" stroke-width="1"/>
+                        <text x="360" y="224" fill="#94a3b8" font-size="11">К.4 Рельс основания</text>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 'foundation',
+                code: 'К.1–К.12 + Ф.7 + Ф.17',
+                name: 'Каркасный фундамент (Лето / Зима)',
+                sub: 'Регулируемые опоры М16 и пирог утепления',
+                material: 'Профтруба 50х50 / 60х60, фанера 2 слоя, Пеноплекс Ф.17, подшивка нерж. К.12',
+                purpose: 'Создаёт горизонтальную платформу и защищает от промерзания в зимней комплектации.',
+                warning: 'КРИТИЧНО ДЛЯ «ЗИМЫ»: Каркас стационарной части купола собирается ДО укладки утеплителя Ф.17 и 2-го слоя фанеры М.2, иначе перекроются установочные отверстия дуг! Между лепестками фанеры ставить пластины 1 мм (Ф.7) и вынуть их после закрутки!',
+                tip: 'Высоту выставлять гайкой М16 на опорах К.10 по лазеру. Выступающие концы опор обрезать заподлицо с лучом К.3.',
+                svg: `<svg viewBox="0 0 560 280">
+                    <g class="exp-layer exp-up-2 xray-shell">
+                        <ellipse cx="190" cy="48" rx="135" ry="17" fill="rgba(0,242,254,0.16)" stroke="#e5c76b" stroke-width="1.5"/>
+                        <polyline points="325,48 345,42 360,42" fill="none" stroke="#e5c76b" stroke-width="1"/>
+                        <text x="366" y="46" fill="#e5c76b" font-size="11">М.2 Фанера 2 слой (Зима)</text>
+                    </g>
+                    <g class="exp-layer exp-up-1 xray-core">
+                        <ellipse cx="190" cy="88" rx="130" ry="15" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-dasharray="5 3" stroke-width="1.5"/>
+                        <polyline points="320,88 345,88 360,88" fill="none" stroke="#fb7185" stroke-width="1"/>
+                        <text x="366" y="92" fill="#fb7185" font-size="11">Ф.17 Пеноплекс (утеплитель)</text>
+                    </g>
+                    <g class="exp-layer xray-shell">
+                        <ellipse cx="190" cy="128" rx="135" ry="17" fill="rgba(255,255,255,0.07)" stroke="#e2e8f0" stroke-width="1.5"/>
+                        <polyline points="325,128 345,134 360,134" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                        <text x="366" y="138" fill="#e2e8f0" font-size="11">М.1 Фанера 1 слой + Ф.7 (1 мм)</text>
+                    </g>
+                    <g class="exp-layer exp-down-1 xray-core">
+                        <line x1="60" y1="168" x2="320" y2="168" stroke="#e5c76b" stroke-width="4"/>
+                        <circle cx="190" cy="168" r="14" fill="#0b0f19" stroke="#e5c76b" stroke-width="2"/>
+                        <polyline points="320,168 345,178 360,178" fill="none" stroke="#e5c76b" stroke-width="1"/>
+                        <text x="366" y="182" fill="#e5c76b" font-size="11">К.2 Диск + К.3 Лучи + Перемычки</text>
+                    </g>
+                    <g class="exp-layer exp-down-2">
+                        <line x1="90" y1="168" x2="90" y2="222" stroke="#fb7185" stroke-width="3"/>
+                        <ellipse cx="90" cy="222" rx="18" ry="5" fill="#fb7185"/>
+                        <line x1="290" y1="168" x2="290" y2="222" stroke="#fb7185" stroke-width="3"/>
+                        <ellipse cx="290" cy="222" rx="18" ry="5" fill="#fb7185"/>
+                        <polyline points="308,222 345,222 360,222" fill="none" stroke="#fb7185" stroke-width="1"/>
+                        <text x="366" y="226" fill="#fb7185" font-size="11">К.10 Опоры М16 (обрезка в луч)</text>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 'grill_system',
+                code: 'Дымоход + Гриль-стол Ø1460',
+                name: 'Вытяжной зонт, дымоход и Гриль-стол',
+                sub: 'Модификация полноповоротного купола под гриль',
+                material: 'Термостойкая сталь, шиберная задвижка, дымосос, уплотнитель и юбка водоотвода',
+                purpose: 'Отводит дым из центра купола через «Солнышко» без потери поворотной функции беседки.',
+                warning: 'КРИТИЧНО: 1) В куполе под гриль ПОВОРОТНАЯ часть собирается ПЕРВОЙ, стационарная — ПОСЛЕ неё! 2) Положение шиберной заглушки выставляется ДО фиксации дымохода в «Солнышке» — после фиксации повернуть её будет невозможно!',
+                tip: 'Сборка трубы снизу вверх: Вытяжной зонт -> Переходник к шиберу -> Шиберная задвижка -> Дымоход 1.25м -> Дымоход 0.625м -> Переходник к дымососу -> Дымосос.',
+                svg: `<svg viewBox="0 0 560 280">
+                    <g class="exp-layer exp-up-2 xray-shell">
+                        <polygon points="165,36 215,36 205,18 175,18" fill="rgba(0,242,254,0.22)" stroke="#e5c76b" stroke-width="1.6"/>
+                        <polyline points="215,28 320,28 350,28" fill="none" stroke="#e5c76b" stroke-width="1"/>
+                        <text x="356" y="32" fill="#e5c76b" font-size="11">Дымосос + Переходник</text>
+                    </g>
+                    <g class="exp-layer exp-up-1 xray-shell">
+                        <rect x="176" y="48" width="28" height="60" fill="rgba(255,255,255,0.07)" stroke="#e2e8f0" stroke-width="1.5"/>
+                        <polygon points="154,94 226,94 214,80 166,80" fill="rgba(251,113,133,0.24)" stroke="#fb7185"/>
+                        <polyline points="226,86 320,76 350,76" fill="none" stroke="#fb7185" stroke-width="1"/>
+                        <text x="356" y="80" fill="#fb7185" font-size="11">Юбка водоотвода + Диск-уплотнитель</text>
+                    </g>
+                    <g class="exp-layer xray-core">
+                        <rect x="174" y="118" width="32" height="18" fill="rgba(251,113,133,0.28)" stroke="#fb7185" stroke-width="1.6"/>
+                        <line x1="206" y1="127" x2="228" y2="127" stroke="#fb7185" stroke-width="2.5"/>
+                        <circle cx="228" cy="127" r="3.5" fill="#fb7185" class="pulse-pin"/>
+                        <polyline points="232,127 320,127 350,127" fill="none" stroke="#fb7185" stroke-width="1"/>
+                        <text x="356" y="131" fill="#fb7185" font-size="11">Шибер (выставить ДО фиксации!)</text>
+                    </g>
+                    <g class="exp-layer exp-down-1 xray-shell">
+                        <polygon points="174,144 206,144 240,184 140,184" fill="rgba(0,242,254,0.12)" stroke="#e5c76b" stroke-width="1.6"/>
+                        <polyline points="230,172 320,176 350,176" fill="none" stroke="#e5c76b" stroke-width="1"/>
+                        <text x="356" y="180" fill="#e5c76b" font-size="11">Вытяжной зонт дымохода</text>
+                    </g>
+                    <g class="exp-layer exp-down-2">
+                        <ellipse cx="190" cy="216" rx="68" ry="12" fill="rgba(255,255,255,0.08)" stroke="#94a3b8"/>
+                        <rect x="172" y="216" width="36" height="28" fill="rgba(255,255,255,0.05)" stroke="#94a3b8"/>
+                        <polyline points="258,218 320,224 350,224" fill="none" stroke="#94a3b8" stroke-width="1"/>
+                        <text x="356" y="228" fill="#94a3b8" font-size="11">Гриль-стол Ø1460 (H=860 мм)</text>
+                    </g>
+                </svg>`
+            }
+        ];
+
+        const assemblyDB = {
+            door3: [
+                { step: 'Этап 1. Основание и Сабля', title: 'Сборка контура 50х25 и «Сабли» (К.4)', desc: 'Выложить Саблю (широкая + узкая части), крайние (К.7, длиннее рядовых на 25–30 мм) и рядовые (К.6) основания. Скрепить замком Ф.2 на винты М5х12 (Ф.3), стыки труб — Т-образной пластиной Ф.5. Промазать стык рельса герметиком Ф.26.', hw: ['К.4 Сабля', 'К.6/К.7 50х25', 'Ф.2 Замок', 'Ф.5 Т-пластина', 'Ф.26 Герметик'], warn: 'Перед креплением к площадке (шаг 1 м) проверить горизонт нивелиром (перепад <= 1 см) и диагонали диаметра (допуск ±2–4 мм)!', q: 'На сколько крайнее основание К.7 длиннее рядового К.6?', opts: ['На 25–30 мм', 'Одинаковой длины'], ok: 0 },
+                { step: 'Этап 2. Паровоз и Каркас', title: 'Сборка каретки двери (К.5) и дуг каркаса', desc: 'Вставить 3 колеса Ф52 (Ф.10) в «Паровоз» К.5 болтами М8х35 головкой наружу, гайкой с колпачком внутрь. Установить 3 стартовые дуги К.1 к верхнему узлу К.8 на болты М6х16 (Ф.9), затем остальные дуги.', hw: ['К.5 Паровоз', 'Ф.10 Колёса Ф52', 'К.1 Дуги', 'К.8 Верхний узел'], warn: 'Запрещено сверлить дополнительные сквозные отверстия в дугах и ставить купол на мерзлый грунт или площадки выше 2.4 м!', q: 'Куда должна смотреть головка болта М8х35 при креплении колёс «Паровоза»?', opts: ['Внутрь купола', 'Наружу купола'], ok: 1 },
+                { step: 'Этап 3. Обшивка МПК 2мм', title: 'Монтаж лепестков М.1 и нащельников А.2', desc: 'Глянцевой стороной с текстом внутрь, матовой наружу (снять плёнку по краям на 5 см). Зазор между лепестками 5 мм. Стык проклеить армированным скотчем Г.5, сверху — Е-уплотнитель Г.2, затем нащельник А.2. Последний пролёт оставить открытым для монтажа двери!', hw: ['М.1 Лепестки МПК', 'Ф.17 Саморез 3.9х16', 'Г.5 Скотч', 'А.2 Нащельник'], warn: 'При сверлении саморезов помощник изнутри купола обязан упираться в дугу, чтобы компенсировать давление шуруповёрта!', q: 'Какой стороной рекомендовано ставить лепестки МПК внутрь купола?', opts: ['Глянцевой с текстом', 'Матовой'], ok: 0 },
+                { step: 'Этап 4. Дверь и Щётки', title: 'Подшипник верхнего узла, дверь и герметизация', desc: 'Уложить подшипник Ф.1 в нижнюю часть К.9, стянуть с К.8 гайкой М10 (Ф.20) без перетяжки. Поставить крайние дуги двери К.3 (доп. трубой наружу от проёма), 2 дуги К.2, ПВХ-ленту Г.1 внизу и F-щётку Г.3 по внутренней стороне дуги К.1.', hw: ['Ф.1 Подшипник', 'К.3 Дуги с доп.трубой', 'Г.3 Щётка F', 'Г.4 Щётка H'], warn: 'Уголки ручки (Ф.21) крепятся на торец дуги двери ДО установки лепестков МПК на дверь!', q: 'Когда устанавливаются уголки крепления ручки на торце дуги двери?', opts: ['До обшивки двери лепестками МПК', 'После установки нащельников'], ok: 0 }
+            ],
+            half: [
+                { step: 'Этап 1. Контур 4 типов', title: 'Сборка основания и выравнивание АКП (Ф.25)', desc: 'Выложить 4 типа оснований К.4: Тройное (стационар, 3 полосы), 2 Смежных и Двойное (поворотная зона). Вывести 0-уровень подкладками из АКП (Ф.25) под стыками и точками крепежа, проверить внутренний диаметр (погрешность <= 2–4 мм).', hw: ['К.4 Основания (4 вида)', 'Ф.2 Замки', 'Ф.25 Подкладки АКП'], warn: 'Если внутренний диаметр ушёл больше чем на 4 мм (например 3930 на 3970 вместо 3950), поворотная половина будет закусывать!', q: 'В какой зоне располагается Тройное основание (3 полосы)?', opts: ['В стационарной (неподвижной) части', 'В поворотной части'], ok: 0 },
+                { step: 'Этап 2. Солнышко и Стационар', title: 'Сборка верхнего узла и 3 опорных дуг', desc: 'Собрать верхний узел К.6 с подшипником Ф.1 (без верхней обоймы, гайку М10 не перетягивать). Поставить 2 крайние стационарные дуги с доп. трубой (К.2, доп. трубой в сторону поворотной части) и 1 центральную К.1, затем остальные дуги К.1 и герметик Ф.24.', hw: ['К.6 Солнышко', 'Ф.1 Подшипник', 'К.2 Дуги с доп.трубой', 'Ф.24 Герметик'], warn: 'На поворотных дугах К.3 на нелицевой стороне завода стоит пометка «Х» — не перепутайте со стационарными К.1!', q: 'Какая заводская маркировка нанесена на поворотные дуги К.3?', opts: ['Пометка «Х» на нелицевой стороне', 'Синяя полоса'], ok: 0 },
+                { step: 'Этап 3. Поворотная часть', title: 'Монтажные болты Ф.13 и тестовый прокрут', desc: 'Установить крайние поворотные дуги К.3 на «Паровоз» К.5, выставить одинаковые зазоры со стационаром и зафиксировать «Солнышко» 4 монтажными болтами М8х140 (Ф.13). После сборки всех дуг выкрутить Ф.13, сделать тестовый прокрут и вернуть болты на место!', hw: ['К.5 Паровоз', 'К.3 Дуги («Х»)', 'Ф.13 Болты М8х140'], warn: 'Никогда не обтягивайте купол поликарбонатом без закрученных 4 монтажных болтов М8х140 — уйдёт геометрия «Солнышка»!', q: 'Зачем выкручивать монтажные болты Ф.13 после сборки каркаса до обшивки МПК?', opts: ['Чтобы сделать контрольный прокрут поворотной части', 'Их больше не нужно ставить обратно'], ok: 0 },
+                { step: 'Этап 4. Обшивка и Финиш', title: 'Поворотная -> Стационар -> Крайние пролёты', desc: 'Сначала полностью обшить поворотную часть (лепестки М.2 шире стационарных М.1!), затем стационарную часть КРОМЕ 2 крайних пролётов. Выкрутить болты Ф.13, закрыть купол, выровнять крайние дуги и зашить 2 крайних пролёта.', hw: ['М.2 Лепестки поворотные', 'М.1 Стационарные', 'Г.3/Г.4 Щётки', 'М.3 Диск МПК'], warn: 'Если зашить сразу все секции подряд без пошаговой герметизации и нащельников, вы потеряете физический доступ к стыкам!', q: 'Какие лепестки поликарбоната шире: поворотные (М.2) или стационарные (М.1)?', opts: ['Поворотные (М.2)', 'Стационарные (М.1)'], ok: 0 }
+            ],
+            grill_dome: [
+                { step: 'Этап 1. Обратный порядок!', title: 'Сначала Поворотная часть на «Паровоз»', desc: 'ГЛАВНОЕ ОТЛИЧИЕ МОДИФИКАЦИИ ПОД ГРИЛЬ: после установки основания первой собирается ПОВОРОТНАЯ часть (верхняя синяя часть узла + «Паровоз» + 3 поворотные дуги для устойчивости, затем все поворотные дуги).', hw: ['Верхняя часть узла', 'Паровоз', 'Поворотные дуги'], warn: 'Если собрать сначала стационарную часть, как в обычном куполе, вы не сможете смонтировать гриль-узел сверху!', q: 'Какая часть каркаса собирается ПЕРВОЙ в куполе с модификацией под гриль?', opts: ['Поворотная (подвижная) часть', 'Стационарная часть'], ok: 0 },
+                { step: 'Этап 2. Стационар на М8х140', title: 'Подвес нижней части и стационарные дуги', desc: 'Нижняя (стационарная) часть верхнего узла притягивается снизу к уже собранной поворотной части на 4 монтажных болта М8х140 с гайками М8. После этого устанавливаются 3 опорные и все остальные стационарные дуги.', hw: ['Нижняя часть узла', 'Болт М8х140 (4 шт.)', 'Гайка М8'], warn: 'После обшивки МПК и установки нащельников не забудьте выкрутить монтажные болты М8х140!', q: 'Какими болтами стягиваются верхняя и нижняя части узла при сборке гриль-купола?', opts: ['Монтажными болтами М8х140', 'Винтами М5х12'], ok: 0 },
+                { step: 'Этап 3. Проход дымохода', title: 'Зонт + Шибер + Труба через верхний узел', desc: 'На вытяжной зонт ставится шиберная заглушка и основная труба. На трубу надевается металлический диск с уплотнителем, вся сборка проталкивается снизу вверх через верхний узел, сверху ставится зонтик, выставляется высота от пола и фиксируется через отверстия нижней части узла.', hw: ['Вытяжной зонт', 'Шиберная заглушка', 'Диск с уплотнителем', 'Юбка водоотвода'], warn: 'КРИТИЧНО: Выставить нужное положение шиберной заглушки ДО фиксации дымохода — после фиксации повернуть её будет невозможно!', q: 'Когда необходимо выставить рабочее положение шиберной заглушки?', opts: ['До фиксации дымохода в верхнем узле', 'После установки юбки водоотвода'], ok: 0 }
+            ],
+            foundation: [
+                { step: 'Этап 1. Каркас и Опоры М16', title: 'Диск К.2, лучи К.3 и нивелировка опор К.10', desc: 'Надеть гайку М16 и шайбу на опоры К.10, продеть центральную опору в диск К.2, прикрутить трубу К.1 и лучи К.3 винтами М8х20 (не затягивая до упора!). Поставить перемычки К.4/К.5, выставить горизонт лазером гайками М16, протянуть все винты и обрезать торчащие концы опор в уровень с лучом.', hw: ['К.2 Диск', 'К.3 Лучи', 'К.10 Опоры', 'Ф.1 Гайка М16'], warn: 'После обрезки опор обязательно закрепить их к поверхности (арматура в грунт / саморезы в дерево / анкера в бетон)!', q: 'Что нужно сделать с концами опор К.10, выходящими выше плоскости лучей после регулировки?', opts: ['Обрезать в один уровень с лучом К.3', 'Оставить как направляющие'], ok: 0 },
+                { step: 'Этап 2. Фанера 1 слой (Лето)', title: 'Раскладка лепестков М.1 с пластинами 1 мм (Ф.7)', desc: 'Закрепить центральный диск/полудиск М.3. Разложить ВСЕ лепестки фанеры М.1 по кругу, вставляя между ними пластины 1 мм (Ф.7) для температурного зазора. Снимая по 1 листу, просверлить присадку Ф4 и прикрутить саморезами 3.9х25 (шаг 35–40 см + 1 в перемычку). В конце вынуть пластины Ф.7 и прикрутить подшивку нерж. К.12.', hw: ['М.1 Фанера 1 слой', 'Ф.7 Пластины 1 мм', 'К.11 Труба 25х25', 'К.12 Подшивка нерж.'], warn: 'Не прикручивайте листы фанеры сразу по одному — сначала разложите весь контур с пластинами 1 мм!', q: 'Для чего между лепестками фанеры вставляются пластины толщиной 1 мм (Ф.7)?', opts: ['Для сохранения зазора на температурное расширение', 'Они остаются там навсегда как ребро жёсткости'], ok: 0 },
+                { step: 'Этап 3. Утепление (Зима)', title: 'Пеноплекс Ф.17, D-профиль и 2-й слой фанеры М.2', desc: 'Уложить листы Пеноплекса Ф.17 от центра в стык и обрезать ножом по кругу. Наклеить D-уплотнитель Ф.16 по внутреннему борту основания. Разложить лепестки фанеры 2-го слоя М.2 с пластинами 1 мм, вложить центр М.4 и сшить слои саморезами по дереву 64 мм (Ф.11).', hw: ['Ф.17 Пеноплекс', 'Ф.16 D-профиль', 'М.2 Фанера 2 слой', 'Ф.11 Саморез 64 мм'], warn: 'СТОП-ПРАВИЛО: Перед укладкой утеплителя и 2-го слоя фанеры стационарный каркас купола УЖЕ должен быть прикручен к основанию — иначе 2-й слой закроет установочные отверстия дуг!', q: 'Что обязательно должно быть собрано ДО монтажа утеплителя и 2-го слоя фанеры в зимнем фундаменте?', opts: ['Каркас стационарной части беседки', 'Только подшивка торцов'], ok: 0 }
+            ],
+            grill_table: [
+                { step: 'Этап 1. Стойки и Чаша', title: 'Сборка опоры и установка центральной чаши', desc: 'Собрать 3 вертикальные стойки, полочку и основание с решёткой болтами М8х16 с гровером и колпачковой гайкой. Закрепить основание к полу, повесить 3 крючка, прикрутить центральную чашу с зольником и вставить совок.', hw: ['Стойки (3 шт.)', 'Чаша с зольником', 'Болт М8х16 (25 шт.)', 'Совок'], warn: 'Все резьбовые соединения каркаса собираются строго через гровер М8 и колпачковую гайку!', q: 'Каким крепежом собирается каркас гриль-стола?', opts: ['Болт М8х16 + гровер М8 + колпачковая гайка', 'Кровельные саморезы 5.5х32'], ok: 0 },
+                { step: 'Этап 2. Столешница Ø1460', title: 'Кронштейны, сектора и стыковочные пластины', desc: 'Установить 6 кронштейнов на края чаши (по 1 посередине каждого сектора столешницы и по 1 на стык). Выложить 3 элемента столешницы, прикрутить снизу саморезами (40 шт.), скрепить торцы 3 пластинами и вложить колосник на низ конуса.', hw: ['Кронштейны (6 шт.)', 'Элементы столешницы (3 шт.)', 'Пластины торцов (3 шт.)', 'Колосник'], warn: 'Габариты готового стола: наружный диаметр Ø1460 мм, высота столешницы 815 мм (общая с решёткой 860 мм).', q: 'Как распределяются 6 кронштейнов под 3 элементами столешницы?', opts: ['1 посередине каждого элемента и 1 на каждый стык', 'По 2 только на стыки'], ok: 0 }
+            ],
+            sotovaya: [
+                { step: 'Этап 1. Основание 50×25 + Сабля', title: 'Сборка контура (3 вида труб) и листового рельса', desc: 'Выложить по схеме: крайние трубы 50×25 с приваренными вертикальными сухарями 40×20 (левая и правая), среднюю часть со стыковочным сухарём и листовое основание (широкая часть в дверной проём, узкая — в сторону открывания). Проверить диагонали и закрепить к поверхности металлическими уголками.', hw: ['Труба 50×25 (3 вида)', 'Листовое основание', 'Сухарь 40×20', 'Уголки крепления'], warn: 'Сборка первого контура сот начинается в месте стыка профильной трубы 50×25 (отмечено на стр. 2 чертежа)!', q: 'Куда устанавливается широкая часть листового основания в сотовом куполе?', opts: ['В дверной проём', 'В сторону открывания двери'], ok: 0 },
+                { step: 'Этап 2. Сфера сот и Проём двери', title: 'Сборка сот по схеме и установка дуг проёма под 90°', desc: 'Собрать соты по отдельной схеме раскладки, оставив в первых рядах несколько открытых сегментов для свободного доступа внутрь купола. Установить левую и правую дуги проёма на сухари 50×25 строго перпендикулярно основанию (90°), сверху распереть поперечиной на угловой пластине и скрепить с сотами саморезами со сверлом снаружи в тело трубы.', hw: ['Соты поликарбоната', 'Дуги проёма 90°', 'Угловая пластина', 'Саморезы со сверлом'], warn: 'Обязательно оставьте окно из нескольких неустановленных сот в нижних рядах для прохода монтажников внутрь!', q: 'Под каким углом к основанию выставляются дуги дверного проёма?', opts: ['Перпендикулярно (90°)', 'Под наклоном 45°'], ok: 0 },
+                { step: 'Этап 3. Дверь и Зазор 40 мм', title: '«Паровоз», зазор 40 мм по бруску и кронштейны К16', desc: 'Установить «Паровоз» с колёсами на болты М8 (плоская головка + гайка с нейлоном). Выставить зазор между дугами проёма и дугами двери ровно 40 мм с помощью деревянного бруска-шаблона и струбцины (узел Г.3). Закрепить кронштейн К16 на верх двери и связать с каркасом через верхний узел.', hw: ['Паровоз + Болты М8', 'Шаблон-брусок 40 мм', 'Струбцина', 'Кронштейн К16'], warn: 'Без шаблона 40 мм и фиксации струбциной на время стяжки геометрия радиусной двери уйдёт!', q: 'Какой зазор выставляется между дугами проёма и дугами двери перед фиксацией?', opts: ['Ровно 40 мм (по шаблону-бруску)', '5 мм'], ok: 0 },
+                { step: 'Этап 4. Вырез 20 мм и Труба 15×15', title: 'Разметка полотна двери (20 мм) и доп. труба 15×15', desc: 'Разметить ось выреза двери по сотам с отступом 20 мм от проёма (узел Д.3). Прикрутить доп. трубу 15×15 по внутреннему контуру проёма и двери (шаг ~300 мм, саморезы с пресс-шайбой), чтобы закрыть срез поликарбоната. На «Паровоз» прикрутить ПВХ-ленту в 3 точках для перекрытия зазора над рельсом.', hw: ['Доп. труба 15×15', 'ПВХ-лента двери', 'Пресс-шайбы (шаг 300 мм)'], warn: 'Линия выреза полотна двери размечается строго на расстоянии 20 мм от контура проёма!', q: 'На каком расстоянии от проёма размечается линия выреза полотна двери из сот?', opts: ['20 мм', '50 мм'], ok: 0 },
+                { step: 'Этап 5. АКП-нащельники и Щётки', title: 'Герметизация контура АКП-планками и щётками', desc: 'Закрыть стыки АКП-нащельниками шириной 34 мм (по доп. трубе 15×15) и 48 мм (по контуру основания 50×25 и двери, планки по 1,5 м). Установить F-образную щётку (алюминиевый профиль + ворс) в зазор двери и сверху с шагом 300 мм так, чтобы щётка поджималась к трубе 15×15 в закрытом состоянии.', hw: ['АКП 34 мм и 48 мм', 'Щётка F-профиль (шаг 300 мм)', 'Саморезы со сверлом'], warn: 'Щётка ставится внутренней плоскостью к доп. трубе 15×15, чтобы в закрытом положении плотно прижиматься к ней без щелей!', q: 'Какой ширины АКП-планка ставится по контуру основания 50×25 и нащельнику двери?', opts: ['48 мм (на 15×15 ставится 34 мм)', '20 мм'], ok: 0 }
+            ]
+        };
+
+        const specsDB = {
+            door3: {
+                sizes: ['3м', '3.5м', '4м', '4.5м', '5м', '5.5м', '6м'],
+                rows: [
+                    ['К.1', 'Каркас', 'Дуга основная (в шт.)', ['L-2155+785 (10 шт.)', 'L-2540+600 (12 шт.)', 'L-2990 (14 шт.)', 'L-3330 (16 шт.)', 'L-3725 (18 шт.)', 'L-4066 (20 шт.)', 'L-4410 (22 шт.)']],
+                    ['К.2 / К.3', 'Каркас', 'Дуга двери + Дуга двери с доп. трубой 15х15', ['2 шт. + 2 шт.', '2 шт. + 2 шт.', '2 шт. + 2 шт.', '2 шт. + 2 шт.', '2 шт. + 2 шт.', '2 шт. + 2 шт.', '2 шт. + 2 шт.']],
+                    ['М.1 / М.2', 'МПК 2 мм', 'Лепестки поликарбоната (Внешний + Дверь)', ['9 шт. + 3 шт.', '11 шт. + 3 шт.', '13 шт. + 3 шт.', '15 шт. + 3 шт.', '17 шт. + 3 шт.', '19 шт. + 3 шт.', '21 шт. + 3 шт.']],
+                    ['Ф.9', 'Метизы', 'Болт М6х16 под шестигранник (крепление дуг)', ['94 шт.', '106 шт.', '118 шт.', '130 шт.', '142 шт.', '154 шт.', '166 шт.']],
+                    ['Ф.17 / Ф.18', 'Метизы', 'Саморез оконный 3.9х16 + Прессшайба 4.2х19', ['250 + 350 шт.', '300 + 400 шт.', '300 + 400 шт.', '350 + 450 шт.', '400 + 500 шт.', '450 + 550 шт.', '500 + 650 шт.']],
+                    ['Г.1 / Г.3', 'Герметизация', 'Морозостойкая ПВХ лента + Щётка F-образная', ['2.5 м + 6 шт.', '2.5 м + 7 шт.', '2.5 м + 6 шт.', '2.5 м + 7 шт.', '2.5 м + 8 шт.', '2.5 м + 9 шт.', '2.5 м + 9 шт.']],
+                    ['А.2 / А.3', 'АКП', 'Нащельники основные (К.1/К.2) + основания (К.5–7)', ['3015мм (12) + 8шт', '3200мм (14) + 9шт', '3015мм (12) + 8шт', '3360мм (18) + 11шт', '3745мм (20) + 12шт', '3745+360 (22) + 13шт', '3990+445 (24) + 14шт']]
+                ]
+            },
+            half: {
+                sizes: ['3м', '4м', '4м Н2.4', '5м', '6м', '7м', '8м'],
+                rows: [
+                    ['К.1 / К.2', 'Каркас', 'Дуга стационарная + с доп. трубой 15х15/20х20', ['5 шт. + 2 шт.', '7 шт. + 2 шт.', '7 шт. + 2 шт.', '9 шт. + 2 шт.', '11 шт. + 2 шт.', '12 шт. + 2 шт.', '13 шт. + 2 шт.']],
+                    ['К.3', 'Каркас', 'Дуга поворотная (пометка «Х» на нелицевой стороне)', ['L-2235+745 (7 шт.)', 'L-3004 (9 шт.)', 'L-3335 (9 шт.)', 'L-3741 (11 шт.)', 'L-4433 (13 шт.)', 'L-5022 (10 шт.)', 'L-5763 (11 шт.)']],
+                    ['М.1 / М.2', 'МПК 2 мм', 'Лепестки стационарные + поворотные (шире!)', ['6 шт. + 6 шт.', '8 шт. + 8 шт.', '8 шт. + 8 шт.', '10 шт. + 10 шт.', '12 шт. + 12 шт.', '13 шт. + 9 шт.', '14 шт. + 10 шт.']],
+                    ['Ф.6 / Ф.13', 'Метизы', 'Болт М6х16 дуг + Монтажный болт М8х140', ['77 шт. + 4 шт.', '97 шт. + 4 шт.', '97 шт. + 4 шт.', '119 шт. + 4 шт.', '139 шт. + 4 шт.', '125 шт. + 4 шт.', '135 шт. + 4 шт.']],
+                    ['Ф.7 / Г.3', 'Фурнитура', 'Колесо металлическое + Щётка F-образная', ['5 шт. + 40мм(6шт)', '5 шт. + 30мм(6шт)', '6 шт. + 30мм(7шт)', '7 шт. + 30мм(8шт)', '7 шт. + 30мм(9шт)', '7 шт. + 30мм(11шт)', '7 шт. + 30мм(12шт)']],
+                    ['А.2 / А.3', 'АКП', 'Нащельники основные + на основания К.4/К.5', ['3015мм (12) + 8шт', '3015мм (16) + 10шт', '3360мм (16) + 10шт', '3745мм (20) + 12шт', '3990+445 (24) + 14шт', '3990+1050 (22) + 16шт', '3990+1790 (24) + 17шт']]
+                ]
+            },
+            foundation: {
+                sizes: ['3м (50х50)', '4м (50х50)', '5м (60х60)', '6м (60х60)', '7м (60х60)', '8м (60х60)'],
+                rows: [
+                    ['К.2 / К.3', 'Каркас', 'Диск металлический + Труба-луч', ['Ф440 + 1461мм (12)', 'Ф465 + 1933мм (16)', 'Ф600 + 2371мм (20)', 'Ф700 + 2821мм (24)', 'Ф805 + 3291мм (28)', 'Ф950 + 3753мм (32)']],
+                    ['К.10 / Ф.1', 'Опоры', 'Опора регулируемая + Гайка М16', ['19 шт. + 38 шт.', '25 шт. + 50 шт.', '31 шт. + 62 шт.', '41 шт. + 82 шт.', '57 шт. + 114 шт.', '73 шт. + 146 шт.']],
+                    ['М.1 / М.2', 'Фанера', 'Лепестки фанеры 1 слой (Лето) + 2 слой (Зима)', ['12 шт. + 12 шт.', '16 шт. + 16 шт.', '20 шт. + 20 шт.', '24 шт. + 24 шт.', '28 шт. + 28 шт.', '32+32 шт. (2 ряда)']],
+                    ['К.12 / Ф.17', 'Отделка/Утепл.', 'Подшивка нерж. стали + Пеноплекс (Зима)', ['1415мм (7) + 13 листов', '1865мм (7) + 23 листа', '2313мм (7) + 34 листа', '2420мм (8) + 47 листов', '2265мм (10) + 65 листов', '2345мм (11) + 82 листа']]
+                ]
+            }
+        };
+        let isExploded = true;
+        let isXray = false;
+        let currentModel = 'door3';
+
+        function switchLabMode(modeId, btn) {
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.lab-view').forEach(v => v.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('view-' + modeId).classList.add('active');
+        }
+
+        function renderAtlas(idx) {
+            const menu = document.getElementById('atlasNodeMenu');
+            menu.innerHTML = atlasNodes.map((n, i) => `
+                <button class="node-tab ${i === idx ? 'active' : ''}" onclick="renderAtlas(${i})">
+                    <small>${n.code}</small>${n.name}
+                </button>`).join('');
+            const node = atlasNodes[idx];
+            document.getElementById('stageCaption').textContent = node.code + ' // ' + node.sub;
+            const vp = document.getElementById('svgViewport');
+            vp.innerHTML = node.svg;
+            vp.classList.toggle('exploded', isExploded);
+            vp.classList.toggle('xray-mode', isXray);
+            document.getElementById('nodeDossier').innerHTML = `
+                <div class="dossier-code">АРТИКУЛ: ${node.code}</div>
+                <div class="dossier-title">${node.name}</div>
+                <div class="dossier-row"><strong>Материал / Состав:</strong> ${node.material}</div>
+                <div class="dossier-row"><strong>Инженерная задача:</strong> ${node.purpose}</div>
+                <div class="alert-strip">${node.warning}</div>
+                <div class="tip-strip"><strong>Подсказка монтажнику:</strong> ${node.tip}</div>`;
+        }
+
+        function toggleExplode() {
+            isExploded = !isExploded;
+            document.getElementById('btnExplode').classList.toggle('active', isExploded);
+            document.getElementById('svgViewport').classList.toggle('exploded', isExploded);
+        }
+
+        function toggleXray() {
+            isXray = !isXray;
+            document.getElementById('btnXray').classList.toggle('active', isXray);
+            document.getElementById('svgViewport').classList.toggle('xray-mode', isXray);
+        }
+
+        function selectAssemblyModel(modelKey, btn) {
+            currentModel = modelKey;
+            document.querySelectorAll('.m-pill').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            renderAssemblyStep(0);
+        }
+
+                const hwVisuals = {
+            'К.4': { title: 'К.4 Листовое основание («Сабля»)', dim: 'Сталь с направляющим рельсом', desc: 'Нижний направляющий контур по диаметру купола. В полноповоротных моделях делится на Тройное, 2 Смежных и Двойное.', svg: '<svg viewBox="0 0 180 90"><path d="M15 65 Q90 25 165 65" fill="none" stroke="#e5c76b" stroke-width="5"/><path d="M15 73 Q90 33 165 73" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 2"/></svg>' },
+            'К.5': { title: 'К.5 Подвижный узел «Паровоз»', dim: 'Профиль 50х25 с пазами под колёса', desc: 'Несущая дуга основания двери или поворотной половины. В пазы вставляются металлические колёса Ф52.', svg: '<svg viewBox="0 0 180 90"><rect x="20" y="25" width="140" height="18" fill="rgba(0,242,254,0.15)" stroke="#e5c76b" stroke-width="1.5"/><circle cx="52" cy="54" r="11" fill="none" stroke="#fb7185" stroke-width="2"/><circle cx="128" cy="54" r="11" fill="none" stroke="#fb7185" stroke-width="2"/></svg>' },
+            'Ф.1': { title: 'Ф.1 Опорный подшипник', dim: 'Устанавливается БЕЗ верхней обоймы', desc: 'Укладывается в нижнюю часть верхнего узла («Солнышко») для лёгкого вращения поворотной секции.', svg: '<svg viewBox="0 0 180 90"><ellipse cx="90" cy="48" rx="45" ry="14" fill="none" stroke="#e5c76b" stroke-width="3" stroke-dasharray="6 3"/><circle cx="55" cy="48" r="3" fill="#fb7185"/><circle cx="90" cy="62" r="3" fill="#fb7185"/><circle cx="125" cy="48" r="3" fill="#fb7185"/></svg>' },
+            'Ф.13': { title: 'Ф.13 Монтажные болты М8х140', dim: '4 шт. (только на время монтажа!)', desc: 'Стягивают верхнюю и нижнюю части «Солнышка» при сборке дуг и обтяжке МПК. После обшивки ОБЯЗАТЕЛЬНО выкручиваются!', svg: '<svg viewBox="0 0 180 90"><line x1="65" y1="15" x2="65" y2="75" stroke="#fb7185" stroke-width="4"/><rect x="57" y="12" width="16" height="7" fill="#e5c76b"/><line x1="115" y1="15" x2="115" y2="75" stroke="#fb7185" stroke-width="4"/><rect x="107" y="12" width="16" height="7" fill="#e5c76b"/></svg>' },
+            'Г.3': { title: 'Г.3 Щётка уплотнительная F-образная', dim: 'Ворс 30–40 мм (по диаметру купола)', desc: 'Крепится по внутренней стороне крайней дуги, чтобы снаружи плотно перекрывать зазор и прижимать доп. трубу.', svg: '<svg viewBox="0 0 180 90"><rect x="45" y="20" width="14" height="50" fill="#e5c76b"/><line x1="59" y1="26" x2="125" y2="26" stroke="#fb7185" stroke-width="2"/><line x1="59" y1="36" x2="125" y2="36" stroke="#fb7185" stroke-width="2"/><line x1="59" y1="46" x2="125" y2="46" stroke="#fb7185" stroke-width="2"/><line x1="59" y1="56" x2="125" y2="56" stroke="#fb7185" stroke-width="2"/></svg>' },
+            'Ф.7': { title: 'Ф.7 Пластина зазорная 1 мм / Колесо Ф52', dim: 'В фундаменте: 1 мм; в Паровозе: Ф52', desc: 'В фундаменте ставится между листами фанеры на время прикрутки для температурного зазора, затем вынимается.', svg: '<svg viewBox="0 0 180 90"><rect x="30" y="30" width="50" height="30" fill="rgba(0,242,254,0.12)" stroke="#e5c76b"/><rect x="86" y="22" width="6" height="46" fill="#fb7185"/><rect x="98" y="30" width="50" height="30" fill="rgba(0,242,254,0.12)" stroke="#e5c76b"/></svg>' },
+            'Ф.17': { title: 'Ф.17 Утеплитель Пеноплекс / Саморез 3.9х16', dim: 'Для зимнего каркасного фундамента', desc: 'Укладывается от центра в стык поверх 1-го слоя фанеры ПОСЛЕ установки стационарного каркаса купола.', svg: '<svg viewBox="0 0 180 90"><polygon points="30,60 90,25 150,60 90,78" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-dasharray="4 2" stroke-width="1.5"/></svg>' },
+            'DEFAULT': { title: 'Элемент спецификации CUPOL365', dim: 'Согласно ТУ и паспорту комплектации', desc: 'Деталь входит в заводской комплект поставки. Откройте полный каталог для просмотра всех метизов, профилей и размеров.', svg: '<svg viewBox="0 0 180 90"><circle cx="90" cy="45" r="24" fill="none" stroke="#e5c76b" stroke-width="1.5" stroke-dasharray="5 3"/><circle cx="90" cy="45" r="6" fill="#fb7185"/></svg>' }
+        };
+
+        function previewHwChip(btn, label) {
+            document.querySelectorAll('.hw-chip').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            const key = Object.keys(hwVisuals).find(k => k !== 'DEFAULT' && label.includes(k)) || 'DEFAULT';
+            const item = hwVisuals[key];
+            const drawer = document.getElementById('hwPreviewDrawer');
+            drawer.classList.add('open');
+            drawer.innerHTML = `
+                <div class="hw-svg-box">${item.svg}</div>
+                <div>
+                    <div style="font-size:11px; color:var(--neon-rose); letter-spacing:1px;">ВИЗУАЛИЗАЦИЯ ЭЛЕМЕНТА // ${item.dim}</div>
+                    <div style="font-size:15px; color:var(--text-primary); margin:3px 0 6px 0;">${label}</div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">${item.desc}</div>
+                    <a href="hardware-catalog.html" style="font-size:12px; color:var(--neon-cyan); text-decoration:none;">Открыть дотошный справочник всей фурнитуры и спецификаций →</a>
+                </div>`;
+        }
+
+        function renderAssemblyStep(stepIdx) {
+            const steps = assemblyDB[currentModel];
+            document.getElementById('assemblyStepList').innerHTML = steps.map((s, i) => `
+                <button class="step-card-btn ${i === stepIdx ? 'active' : ''}" onclick="renderAssemblyStep(${i})">
+                    <div style="color: var(--neon-cyan); font-size: 10px; margin-bottom: 2px;">${s.step}</div>
+                    <div>${s.title}</div>
+                </button>`).join('');
+            const st = steps[stepIdx];
+            document.getElementById('assemblyStepDetail').innerHTML = `
+                <div class="dossier-code">${st.step}</div>
+                <div class="dossier-title">${st.title}</div>
+                <div class="dossier-row">${st.desc}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:10px;">Нажмите на деталь, чтобы увидеть её схему и параметры:</div>
+                <div class="hardware-chips">${st.hw.map(h => `<span class="hw-chip" onclick="previewHwChip(this, '${h}')">◈ ${h}</span>`).join('')}</div>
+                <div class="hw-preview-drawer" id="hwPreviewDrawer"></div>
+                <div class="alert-strip">${st.warn}</div>
+                <div class="tip-strip"><strong>Контрольный вопрос для стажёра:</strong> ${st.q}<br>
+                    ${st.opts.map((o, oi) => `<button class="quiz-check-btn" onclick="checkStepQuiz(this, ${oi === st.ok})">${o}</button>`).join('')}
+                    <div id="stepQuizAns" style="margin-top: 8px; font-size: 12px;"></div>
+                </div>`;
+        }
+
+        function checkStepQuiz(btn, isCorrect) {
+            const box = document.getElementById('stepQuizAns');
+            box.style.color = isCorrect ? 'var(--neon-cyan)' : 'var(--neon-rose)';
+            box.textContent = isCorrect ? '✓ Верно! Инженерный регламент соблюдён.' : '✕ Ошибка! Перепроверьте предупреждение этапа выше.';
+        }
+
+        function renderSpecTable() {
+            const model = document.getElementById('specModelSelect').value;
+            const sizeSel = document.getElementById('specSizeSelect');
+            const data = specsDB[model];
+            if (sizeSel.dataset.model !== model) {
+                sizeSel.dataset.model = model;
+                sizeSel.innerHTML = data.sizes.map((sz, i) => `<option value="${i}">${sz}</option>`).join('');
+            }
+            const sIdx = parseInt(sizeSel.value || 0, 10);
+            document.getElementById('specTableBody').innerHTML = data.rows.map(r => `
+                <tr><td style="color: var(--neon-cyan);">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3][sIdx]}</td></tr>`).join('');
+        }
+
+        renderAtlas(0);
+        renderAssemblyStep(0);
+        renderSpecTable();
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

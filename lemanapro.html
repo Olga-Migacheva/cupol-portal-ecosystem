@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Контур ЛеманаПРО</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-gold: rgba(229, 199, 107, 0.38);
+            --gold-accent: #e5c76b;
+            --bronze-accent: #a89d8b;
+            --rose-accent: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', -apple-system, sans-serif;
+            --transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 10%, rgba(229, 199, 107, 0.05), transparent 42%),
+                              radial-gradient(circle at 15% 85%, rgba(251, 113, 133, 0.04), transparent 42%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 104px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 80px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .back-link { font-size: 13px; color: var(--gold-accent); text-decoration: none; transition: var(--transition); }
+        .back-link:hover { color: var(--rose-accent); }
+
+        .lp-wrap { max-width: 1400px; margin: 0 auto; }
+        .lp-banner {
+            background: linear-gradient(90deg, rgba(229, 199, 107, 0.09), rgba(20, 28, 47, 0.72));
+            border: 1px solid var(--border-gold); padding: 20px 24px; margin-bottom: 24px;
+            display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+        }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; }
+
+        .lp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 18px; margin-bottom: 28px; }
+        .lp-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-left: 3px solid var(--gold-accent); padding: 22px;
+            display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition);
+        }
+        .lp-card:hover { border-color: var(--border-gold); transform: translateY(-2px); }
+        .lp-tag { font-size: 11px; color: var(--gold-accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .lp-script {
+            background: rgba(7, 10, 18, 0.8); border: 1px solid rgba(255,255,255,0.07);
+            padding: 13px 15px; font-size: 13px; color: var(--text-primary);
+            white-space: pre-line; line-height: 1.55; margin-top: 12px;
+        }
+        .btn-gold {
+            background: rgba(229, 199, 107, 0.12); border: 1px solid var(--gold-accent);
+            color: var(--gold-accent); padding: 8px 15px; font-family: var(--font-core);
+            font-size: 12.5px; cursor: pointer; text-decoration: none; display: inline-block; transition: var(--transition);
+        }
+        .btn-gold:hover { background: var(--gold-accent); color: #0b0f19; }
+        @media (max-width: 900px) { .lp-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder"></div>
+        <div class="nav-links">
+            <a href="simulator.html" class="back-link">Служба Сервиса</a>
+            <a href="scripts-hub.html" class="back-link">Скрипты Radist</a>
+            <a href="admin-console.html" class="back-link">Пульт Управления</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+
+    <main class="lp-wrap">
+        <div class="lp-banner">
+            <div>
+                <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.1px; margin-bottom:4px;">Выделенный рабочий контур · Куратор: Ширяева Елизавета</div>
+                <h1 class="page-title" style="margin-bottom:4px;">Направление ЛеманаПРО: Регламенты, Монтаж и Скрипты</h1>
+                <p style="font-size:13px; color:var(--text-muted);">Рабочее пространство Елизаветы: добавляйте, редактируйте и систематизируйте регламенты и шаблоны ответов ЛеманаПРО без правки кода.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-gold" onclick="toggleLpEditor()">+ Добавить регламент / скрипт</button>
+                <button type="button" class="btn-gold" style="background:transparent;" onclick="exportVaultFromLp(this)">⬇ Сохранить в data-vault.js</button>
+            </div>
+        </div>
+
+        <!-- ВСТРОЕННЫЙ РЕДАКТОР ДЛЯ ЕЛИЗАВЕТЫ (БЕЗ КОДА) -->
+        <section id="lpEditorBox" style="display:none; background:rgba(13,18,31,0.95); border:1px solid var(--gold-accent); padding:22px 24px; margin-bottom:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h2 id="lpFormTitle" style="font-size:18px; color:var(--gold-accent);">Новая карточка в раздел ЛеманаПРО</h2>
+                <button type="button" onclick="toggleLpEditor(false)" style="background:none; border:1px solid rgba(251,113,133,0.4); color:var(--rose-accent); padding:4px 10px; cursor:pointer;">✕ Закрыть</button>
+            </div>
+            <input type="hidden" id="lpEditId" value="">
+            <div style="display:grid; grid-template-columns:1fr 1.5fr; gap:12px; margin-bottom:12px;">
+                <div>
+                    <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:5px;">Раздел / Тег</label>
+                    <select id="lpTagSel" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:10px 12px; font-size:13.5px; outline:none;">
+                        <option value="Приёмка сделки">Приёмка сделки ЛеманаПРО</option>
+                        <option value="График монтажа">График и координация монтажа</option>
+                        <option value="Документы и ЭДО">Документы, УПД и закрытие</option>
+                        <option value="Скрипт ответа">Скрипт ответа клиенту / партнёру</option>
+                        <option value="Особые условия">Особые условия и ограничения</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:5px;">Заголовок карточки</label>
+                    <input type="text" id="lpTitleInp" placeholder="Например: Сроки передачи заказа ЛеманаПРО в монтаж" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:10px 12px; font-size:13.5px; outline:none;">
+                </div>
+            </div>
+            <div style="margin-bottom:12px;">
+                <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:5px;">Описание регламента / пошаговый порядок действий</label>
+                <textarea id="lpBodyInp" rows="4" placeholder="Опишите правила работы, контрольные сроки, кого оповестить..." style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:10px 12px; font-size:13.5px; outline:none; font-family:inherit; resize:vertical;"></textarea>
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:5px;">Готовый текст / скрипт для копирования в 1 клик (необязательно)</label>
+                <textarea id="lpScriptInp" rows="3" placeholder="Текст шаблона сообщения, если его нужно быстро копировать в работу..." style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:10px 12px; font-size:13.5px; outline:none; font-family:inherit; resize:vertical;"></textarea>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--gold-accent); cursor:pointer;">
+                    <input type="checkbox" id="lpPinChk"> Закрепить карточку в самом верху раздела
+                </label>
+                <button type="button" class="btn-gold" onclick="saveLpCard()">Сохранить карточку ✓</button>
+            </div>
+        </section>
+
+        <!-- ФИЛЬТР И ПОИСК ВНУТРИ ЛЕМАНАПРО -->
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:20px;">
+            <input type="text" id="lpSearchInp" placeholder="Поиск по регламентам и скриптам ЛеманаПРО..." oninput="renderLpCards()" style="flex:1; min-width:260px; background:var(--bg-card); border:1px solid var(--border-gold); color:#fff; padding:10px 14px; font-size:13.5px; outline:none;">
+            <button type="button" class="btn-gold lp-flt active" onclick="setLpFilter('ALL', this)">Все материалы</button>
+            <button type="button" class="btn-gold lp-flt" style="background:transparent;" onclick="setLpFilter('Приёмка сделки', this)">Приёмка</button>
+            <button type="button" class="btn-gold lp-flt" style="background:transparent;" onclick="setLpFilter('График монтажа', this)">Монтаж</button>
+            <button type="button" class="btn-gold lp-flt" style="background:transparent;" onclick="setLpFilter('Документы и ЭДО', this)">Документы</button>
+            <button type="button" class="btn-gold lp-flt" style="background:transparent;" onclick="setLpFilter('Скрипт ответа', this)">Скрипты</button>
+        </div>
+
+        <div id="lpDynamicHost" class="lp-grid"></div>
+
+        <div class="lp-grid">
+            <article class="lp-card">
+                <div>
+                    <div class="lp-tag">Базовый контур · Зона ответственности</div>
+                    <h3 style="font-size:17px; margin-bottom:8px;">Распределение сделок и координация монтажа</h3>
+                    <p style="font-size:13.5px; color:var(--text-muted);">Все сделки направления ЛеманаПРО закреплены за сервис-менеджером Ширяевой Елизаветой (совместно с ведением графиков выездных монтажных бригад).</p>
+                </div>
+                <div class="lp-script">При поступлении сделки ЛеманаПРО проверяем спецификацию, сроки поставки/монтажа и контакты заказчика в карточке Синкоры.</div>
+            </article>
+
+            <article class="lp-card">
+                <div>
+                    <div class="lp-tag">Положение от 08.12.2026 · Доставка и хранение</div>
+                    <h3 style="font-size:17px; margin-bottom:8px;">Контроль доставки и условий разгрузки</h3>
+                    <p style="font-size:13.5px; color:var(--text-muted);">Стоимость доставки не включается в договор без согласования с РОПом. Бесплатное хранение в терминале ПЭК — 2 дня. Вес самого крупного элемента при разгрузке короба ≤ 30 кг.</p>
+                </div>
+                <div class="lp-script">Адресная доставка силами Купол365 (МСК/МО, НСК, НВКЗ): 30 000 ₽ (круглые) / 35 000 ₽ (овальные).</div>
+            </article>
+        </div>
+    </main>
+
+    <script src="data-vault.js"></script>
+    <script>
+        let activeLpFilter = 'ALL';
+
+        function getLpItems() {
+            const vKb = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.customKb) ? window.CUPOL_VAULT_DEFAULT.customKb : [];
+            const lKb = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]');
+            const merged = [...lKb, ...vKb.filter(vk => !lKb.some(lk => lk.id === vk.id))];
+            return merged.filter(it => it.target === 'lemanapro').sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        }
+
+        function toggleLpEditor(forceOpen) {
+            const box = document.getElementById('lpEditorBox');
+            const show = typeof forceOpen === 'boolean' ? forceOpen : box.style.display === 'none';
+            box.style.display = show ? 'block' : 'none';
+            if (!show) {
+                document.getElementById('lpEditId').value = '';
+                document.getElementById('lpTitleInp').value = '';
+                document.getElementById('lpBodyInp').value = '';
+                document.getElementById('lpScriptInp').value = '';
+                document.getElementById('lpPinChk').checked = false;
+                document.getElementById('lpFormTitle').textContent = 'Новая карточка в раздел ЛеманаПРО';
+            }
+        }
+
+        function saveLpCard() {
+            const editId = document.getElementById('lpEditId').value;
+            const tag = document.getElementById('lpTagSel').value;
+            const title = document.getElementById('lpTitleInp').value.trim();
+            const body = document.getElementById('lpBodyInp').value.trim();
+            const script = document.getElementById('lpScriptInp').value.trim();
+            const pinned = document.getElementById('lpPinChk').checked;
+            if (!title || !body) {
+                alert('Заполните заголовок и описание регламента.');
+                return;
+            }
+            const lKb = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]');
+            if (editId) {
+                const idx = lKb.findIndex(x => String(x.id) === String(editId));
+                if (idx >= 0) lKb[idx] = { ...lKb[idx], tag, title, body, script, pinned };
+                else lKb.unshift({ id: Number(editId), target: 'lemanapro', tag, title, body, script, pinned });
+            } else {
+                lKb.unshift({ id: Date.now(), target: 'lemanapro', tag, title, body, script, pinned });
+            }
+            localStorage.setItem('cupol_custom_kb', JSON.stringify(lKb));
+            toggleLpEditor(false);
+            renderLpCards();
+        }
+
+        function editLpCard(id) {
+            const item = getLpItems().find(x => String(x.id) === String(id));
+            if (!item) return;
+            toggleLpEditor(true);
+            document.getElementById('lpFormTitle').textContent = 'Редактирование карточки ЛеманаПРО';
+            document.getElementById('lpEditId').value = item.id;
+            document.getElementById('lpTagSel').value = item.tag || 'Приёмка сделки';
+            document.getElementById('lpTitleInp').value = item.title || '';
+            document.getElementById('lpBodyInp').value = item.body || '';
+            document.getElementById('lpScriptInp').value = item.script || '';
+            document.getElementById('lpPinChk').checked = Boolean(item.pinned);
+            document.getElementById('lpEditorBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function deleteLpCard(id) {
+            if (!confirm('Удалить эту карточку из раздела ЛеманаПРО?')) return;
+            const lKb = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]').filter(x => String(x.id) !== String(id));
+            localStorage.setItem('cupol_custom_kb', JSON.stringify(lKb));
+            renderLpCards();
+        }
+
+        function setLpFilter(cat, btn) {
+            activeLpFilter = cat;
+            document.querySelectorAll('.lp-flt').forEach(b => { b.classList.remove('active'); b.style.background = 'transparent'; });
+            btn.classList.add('active');
+            btn.style.background = 'rgba(229, 199, 107, 0.12)';
+            renderLpCards();
+        }
+
+        function renderLpCards() {
+            const q = (document.getElementById('lpSearchInp').value || '').toLowerCase().trim();
+            const items = getLpItems().filter(it => {
+                const okCat = activeLpFilter === 'ALL' || it.tag === activeLpFilter;
+                const okQ = !q || (it.tag + ' ' + it.title + ' ' + it.body + ' ' + (it.script || '')).toLowerCase().includes(q);
+                return okCat && okQ;
+            });
+            const host = document.getElementById('lpDynamicHost');
+            if (!items.length) {
+                host.style.display = 'none';
+                return;
+            }
+            host.style.display = 'grid';
+            host.innerHTML = items.map((it, idx) => `
+                <article class="lp-card">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                            <div class="lp-tag" style="margin:0;">${it.pinned ? '📌 ' : ''}${it.tag || 'Регламент ЛеманаПРО'}</div>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" onclick="editLpCard('${it.id}')" style="background:none; border:1px solid rgba(229,199,107,0.35); color:var(--gold-accent); padding:2px 8px; font-size:11px; cursor:pointer;">✎ Править</button>
+                                <button type="button" onclick="deleteLpCard('${it.id}')" style="background:none; border:1px solid rgba(251,113,133,0.35); color:var(--rose-accent); padding:2px 8px; font-size:11px; cursor:pointer;">✕</button>
+                            </div>
+                        </div>
+                        <h3 style="font-size:17px; margin-bottom:8px;">${it.title}</h3>
+                        <p style="font-size:13.5px; color:var(--text-muted); white-space:pre-line;">${it.body}</p>
+                        ${it.script ? `<div class="lp-script" id="lpScr_${idx}">${it.script}</div>` : ''}
+                    </div>
+                    ${it.script ? `<button class="btn-gold" style="margin-top:12px; align-self:flex-start;" onclick="navigator.clipboard.writeText(document.getElementById('lpScr_${idx}').textContent); this.textContent='Скопировано ✓'; setTimeout(()=>this.textContent='Скопировать скрипт',1400);">Скопировать скрипт</button>` : ''}
+                </article>
+            `).join('');
+        }
+
+        function exportVaultFromLp(btn) {
+            if (typeof window.exportCupolVault === 'function') window.exportCupolVault();
+            const old = btn.textContent;
+            btn.textContent = 'Файл data-vault.js скачан ✓';
+            setTimeout(() => btn.textContent = old, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', renderLpCards);
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

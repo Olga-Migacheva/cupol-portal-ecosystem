@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Интерактивный Экскурс & База Инструкций</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-hover: rgba(251, 113, 133, 0.42);
+            --neon-cyan: #e5c76b;
+            --neon-rose: #fb7185;
+            --gold-accent: #e5c76b;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', sans-serif;
+            --transition-smooth: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 10%, rgba(229, 199, 107, 0.05), transparent 40%),
+                              radial-gradient(circle at 15% 85%, rgba(251, 113, 133, 0.05), transparent 40%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 88px 24px 60px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, b, strong { font-weight: 400; letter-spacing: 0.35px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 70px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .logo-placeholder {
+            display: inline-flex; align-items: center; gap: 14px;
+            cursor: pointer; user-select: none; transition: 0.3s ease;
+            filter: drop-shadow(0 0 6px rgba(229, 199, 107, 0.2));
+        }
+        .cupol-word {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 18px; font-weight: 300; letter-spacing: 3.5px; line-height: 1;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .cupol-badge {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 11px; font-weight: 400; letter-spacing: 1.5px; line-height: 1;
+            color: #e5c76b; padding: 3px 7px; border-radius: 4px;
+            border: 1px solid rgba(229, 199, 107, 0.4); background: rgba(229, 199, 107, 0.1);
+        }
+        .nav-links { display: flex; gap: 18px; }
+        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; transition: var(--transition-smooth); }
+        .back-link:hover { color: var(--neon-rose); text-shadow: 0 0 8px var(--neon-rose); }
+
+        .tour-wrap { max-width: 1440px; margin: 0 auto; }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 22px; }
+
+        .mode-switch { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .m-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted);
+            padding: 11px 18px; font-family: var(--font-core); font-size: 13px; cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .m-btn:hover { border-color: var(--neon-cyan); color: var(--text-primary); }
+        .m-btn.active { border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(229, 199, 107, 0.08); box-shadow: 0 0 18px rgba(229, 199, 107, 0.14); }
+        .view-sec { display: none; }
+        .view-sec.active { display: block; }
+        .search-panel { background: var(--bg-card); border: 1px solid var(--border-color); padding: 18px 20px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .faq-input { flex: 1; min-width: 280px; background: #070a12; border: 1px solid var(--border-color); color: var(--text-primary); padding: 11px 16px; font-family: var(--font-core); font-size: 14px; outline: none; }
+        .faq-input:focus { border-color: var(--neon-rose); }
+        .tag-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+        .t-pill { background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); color: var(--text-muted); padding: 7px 12px; font-size: 12px; cursor: pointer; font-family: var(--font-core); transition: var(--transition-smooth); }
+        .t-pill:hover, .t-pill.active { border-color: var(--neon-rose); color: var(--neon-rose); background: rgba(251, 113, 133, 0.08); }
+
+        .faq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 18px; }
+        .faq-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition-smooth); }
+        .faq-card:hover { border-color: var(--border-hover); box-shadow: 0 10px 26px rgba(0,0,0,0.4); }
+        .faq-doc-tag { font-size: 11px; color: var(--gold-accent); letter-spacing: 0.8px; margin-bottom: 6px; text-transform: uppercase; }
+        .faq-q { font-size: 16px; color: var(--text-primary); margin-bottom: 10px; }
+        .faq-fact { font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; }
+        .faq-script { background: rgba(229, 199, 107, 0.04); border-left: 2px solid var(--neon-cyan); padding: 11px 13px; font-size: 12.5px; color: var(--text-primary); margin-bottom: 14px; }
+        .faq-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .act-sm-btn { background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); color: var(--neon-cyan); padding: 6px 12px; font-size: 11.5px; cursor: pointer; font-family: var(--font-core); transition: 0.25s; }
+        .act-sm-btn:hover { background: var(--neon-cyan); color: var(--bg-main); }
+        .act-sm-btn.rose { color: var(--neon-rose); border-color: rgba(251, 113, 133, 0.35); }
+        .act-sm-btn.rose:hover { background: var(--neon-rose); color: #fff; }
+
+        .pdf-tour-grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+        .doc-selector { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .doc-btn { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); padding: 9px 14px; font-size: 12.5px; cursor: pointer; font-family: var(--font-core); transition: 0.25s; }
+        .doc-btn.active { border-color: var(--gold-accent); color: var(--gold-accent); background: rgba(229, 199, 107, 0.08); }
+        .chapters-box { background: var(--bg-card); border: 1px solid var(--border-color); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+        .chap-btn { background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 10px 12px; text-align: left; color: var(--text-muted); font-size: 12.5px; cursor: pointer; font-family: var(--font-core); transition: 0.25s; }
+        .chap-btn:hover, .chap-btn.active { border-color: var(--neon-cyan); color: var(--text-primary); background: rgba(229, 199, 107, 0.06); }
+        .chap-btn small { display: block; color: var(--neon-rose); font-size: 10.5px; margin-bottom: 2px; }
+        .pdf-stage { background: #070a12; border: 1px solid var(--border-color); padding: 14px; }
+        .pdf-frame { width: 100%; height: 680px; border: 1px solid rgba(255,255,255,0.1); background: #1e293b; }
+        @media (max-width: 1050px) { .pdf-tour-grid, .faq-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder">CUPOL365 // INSTRUCTIONS</div>
+        <div class="nav-links">
+            <a href="engineering-lab.html" class="back-link">Инженерная Лаборатория</a>
+            <a href="hardware-catalog.html" class="back-link">Справочник Фурнитуры</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+
+    <main class="tour-wrap">
+        <h1 class="page-title">Паспорта, Инструкции завода и База ответов</h1>
+        <p class="page-subtitle">Готовые ответы клиентам по 6 заводским руководствам без лишних звонков на производство и быстрый просмотр оригинальных инструкций.</p>
+
+        <div class="mode-switch">
+            <button class="m-btn active" onclick="switchTourMode('faq', this)">База ответов по вопросам клиентов</button>
+            <button class="m-btn" onclick="switchTourMode('pdf', this)">Оригинальные руководства по сборке (6 документов)</button>
+        </div>
+
+        <section class="view-sec active" id="sec-faq">
+            <div class="search-panel">
+                <input type="text" class="faq-input" id="faqSearch" placeholder="Введите вопрос или слово из чата (мойка, снег, москитка, шибер, уклон, пеноплекс)..." oninput="renderFaq()">
+                <div class="tag-pills">
+                    <button class="t-pill active" onclick="setFaqCat('ALL', this)">Все темы</button>
+                    <button class="t-pill" onclick="setFaqCat('CARE', this)">Уход (Лето/Зима)</button>
+                    <button class="t-pill" onclick="setFaqCat('DOME', this)">Монтаж и Сотовый Ø6м+</button>
+                    <button class="t-pill" onclick="setFaqCat('GRILL', this)">Гриль и дымоход</button>
+                    <button class="t-pill" onclick="setFaqCat('FOUND', this)">Фундамент</button>
+                    <button class="t-pill" onclick="setFaqCat('LEGAL', this)">Гарантия и Договор</button>
+                    <button class="t-pill" onclick="setFaqCat('SPEC', this)">Доставка РФ</button>
+                </div>
+            </div>
+            <div class="faq-grid" id="faqGrid"></div>
+        </section>
+
+        <section class="view-sec" id="sec-pdf">
+            <div class="doc-selector" id="docSelector"></div>
+            <div class="pdf-tour-grid">
+                <div class="chapters-box" id="chaptersBox"></div>
+                <div class="pdf-stage">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12px;">
+                        <span id="pdfCurrentLabel" style="color:var(--neon-cyan);">Документ готов к просмотру</span>
+                        <a id="pdfExternalLink" href="#" target="_blank" style="color:var(--gold-accent); text-decoration:none;">Открыть PDF в отдельной вкладке ↗</a>
+                    </div>
+                    <iframe id="pdfFrame" class="pdf-frame" src=""></iframe>
+                    <div id="sotovayaVideoBox" style="display:none; margin-top:14px; border-top:1px solid rgba(229,199,107,0.3); padding-top:12px;">
+                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Инженерный 3D-разбор сборки (5 видео)</div>
+                        <div id="sotovayaVidTabs" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
+                        <video id="sotovayaPlayer" controls preload="metadata" style="width:100%; max-height:420px; background:#000; border:1px solid rgba(255,255,255,0.12);"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="data-vault.js"></script>
+    <script>
+        const P_PDF = 'media/instructions/';
+        const faqDB = (() => {
+            try {
+                const draft = localStorage.getItem('cupol365_vault_draft');
+                if (draft) return JSON.parse(draft).faq;
+            } catch (e) {}
+            return (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.faq) || [];
+        })();
+        const pdfDocs = {
+            dver: {
+                title: 'Беседка с дверью (3 секции)', file: 'dver_3_sekcii.pdf',
+                chapters: [
+                    { p: 3, tag: 'Спецификация', name: 'Таблица деталей и метизов (3м–6м)' },
+                    { p: 6, tag: 'Правила', name: 'Ограничения (высота до 2.4м, снег до 100 кг/м²)' },
+                    { p: 8, tag: 'Основание', name: 'Сборка основания и «Сабли» К.4' },
+                    { p: 16, tag: 'Дверь', name: 'Сборка «Паровоза» К.5 с колёсами Ф.10' },
+                    { p: 20, tag: 'Обшивка', name: 'Монтаж МПК по часовой + герметизация' },
+                    { p: 26, tag: 'Верхний узел', name: 'Подшипник Ф.1 и установка двери' },
+                    { p: 30, tag: 'Щётки', name: 'F-профиль Г.3 и Н-щётка Г.4' },
+                    { p: 38, tag: 'Приложение 3', name: 'Алюминиевый профиль скрытого крепления' },
+                    { p: 42, tag: 'Приложение 4', name: 'Сборка сегмента с москитной сеткой' }
+                ]
+            },
+            half: {
+                title: 'Полноповоротная беседка', file: 'polnopovorotnaya.pdf',
+                chapters: [
+                    { p: 4, tag: 'Спецификация', name: 'Таблица позиций (3м–8м и 4м Н2.4)' },
+                    { p: 10, tag: 'Площадка', name: 'Подготовка горизонта и подкладки Ф.25' },
+                    { p: 11, tag: 'Основание', name: 'Тройное, смежное и двойное основания' },
+                    { p: 15, tag: 'Верхний узел', name: '«Солнышко» и опорный подшипник Ф.1' },
+                    { p: 20, tag: 'Контроль', name: '4 монтажных болта Ф.13 и проверка хода' },
+                    { p: 22, tag: 'Поликарбонат', name: 'Стороны МПК, зазор 5 мм и нащельники' },
+                    { p: 30, tag: 'Герметизация', name: 'F-профиль Г.3 на крайние поворотные дуги' },
+                    { p: 35, tag: 'Приложение 1', name: 'Сборка москитной сетки слева от входа' },
+                    { p: 43, tag: 'Приложение 2', name: 'Установка турбодефлектора' }
+                ]
+            },
+            recomend: {
+                title: 'Уход и эксплуатация (Лето/Зима)', file: '../docs/recomend.pdf',
+                chapters: [
+                    { p: 1, tag: 'Стр. 1 · Лето и Зима', name: 'Мойка Karcher, MultiTec (pH 12), обогрев ~10 мин от снега' },
+                    { p: 2, tag: 'Стр. 2 · Весь год', name: 'Рельс и ПВХ-лента, протяжка раз в год, огонь ≥ 2 м, запчасти' }
+                ]
+            },
+            grill_mod: {
+                title: 'Модификация купола под гриль', file: 'grill_mod.pdf',
+                chapters: [
+                    { p: 2, tag: 'Узел', name: 'Верхний узел под проход дымохода' },
+                    { p: 4, tag: 'Порядок сборки', name: 'Сначала поворотная часть, затем стационарная' },
+                    { p: 9, tag: 'Дымоход', name: 'Зонт, шибер и проход через «Солнышко»' },
+                    { p: 14, tag: 'Критично', name: 'Фиксация шиберной заглушки ДО затяжки!' }
+                ]
+            },
+            grill_stol: {
+                title: 'Гриль-стол (Сборка)', file: 'grill_stol.pdf',
+                chapters: [
+                    { p: 2, tag: 'Спецификация', name: 'Взрыв-схема и 16 позиций комплекта' },
+                    { p: 3, tag: 'Габариты', name: 'Чертежи и размеры (Ø1460 мм, высота 860 мм)' },
+                    { p: 4, tag: 'Сборка', name: 'Стойки, чаша, зольник, столешница и колосник' }
+                ]
+            },
+            found: {
+                title: 'Каркасный фундамент', file: 'karkas_fundament.pdf',
+                chapters: [
+                    { p: 3, tag: 'Общий вид', name: 'Слои «Лето/Зима» и металлокаркас снизу' },
+                    { p: 4, tag: 'Спецификация', name: 'Таблица деталей и метизов (3м–8м)' },
+                    { p: 6, tag: 'Каркас', name: 'Диск К.2, лучи К.3, опоры М16 и перемычки' },
+                    { p: 13, tag: 'Комплектация Лето', name: 'Фанера 1-й слой М.1 и пластины 1 мм Ф.7' },
+                    { p: 18, tag: 'Подшивка', name: 'Труба 25х25 К.11 и нерж. подшивка К.12' },
+                    { p: 22, tag: 'Комплектация Зима', name: 'Пеноплекс Ф.17, D-профиль Ф.16 и 2-й слой М.2' }
+                ]
+            },
+            sotovaya: {
+                title: 'Сотовая беседка (Чертёж + 3D-видео)', file: 'sotovaya.pdf',
+                videos: [
+                    { src: 'sotovaya_video/sotovaya_5.mp4', label: 'Видео 1: Профиль, крепления и геометрия (обзор)' },
+                    { src: 'sotovaya_video/sotovaya_1.mp4', label: 'Видео 2: Основание, соты и разметка проёма' },
+                    { src: 'sotovaya_video/sotovaya_2.mp4', label: 'Видео 3: Доп. труба 15×15, АКП и щётки проёма' },
+                    { src: 'sotovaya_video/sotovaya_3.mp4', label: 'Видео 4: Сборка двери («Паровоз», ПВХ, АКП, щётки)' },
+                    { src: 'sotovaya_video/sotovaya_4.mp4', label: 'Видео 5: Финальный 3D-разрез узлов примыкания' }
+                ],
+                chapters: [
+                    { p: 2, tag: 'Стр. 2 · Основание', name: 'Контур 50×25 (левое/правое/среднее) + Сабля' },
+                    { p: 3, tag: 'Стр. 3 · Стыки А.1/А.2', name: 'Крепление широкого и узкого листового основания' },
+                    { p: 4, tag: 'Стр. 4 · Соты МПК', name: 'Первый контур сот (оставить проём для доступа внутрь)' },
+                    { p: 5, tag: 'Стр. 5 · Проём Б.1/Б.2', name: 'Дуги проёма под 90° на сухарь + распорка сверху' },
+                    { p: 6, tag: 'Стр. 6 · Дверь В.1/В.2', name: '«Паровоз» на болты М8, каркас двери к верхнему узлу' },
+                    { p: 7, tag: 'Стр. 7 · Зазор 40 мм', name: 'Выставка зазора 40 мм бруском и струбциной (Г.3)' },
+                    { p: 8, tag: 'Стр. 8 · Кронштейны Д.1/Д.2', name: 'Кронштейн К16 на верх двери и соединение с каркасом' },
+                    { p: 9, tag: 'Стр. 9 · Вырез 20 мм Д.3', name: 'Разметка и вырез полотна двери (отступ 20 мм от проёма)' },
+                    { p: 10, tag: 'Стр. 10 · Труба 15×15', name: 'Доп. труба 15×15 по внутреннему контуру (шаг ~300 мм)' },
+                    { p: 11, tag: 'Стр. 11 · Герметизация', name: 'ПВХ-лента на «Паровоз», щётка 34 мм и АКП 48 мм' }
+                ]
+            }
+        };
+
+        let activeFaqCat = 'ALL';
+        let activeDocKey = 'dver';
+
+        function switchTourMode(mode, btn) {
+            document.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.view-sec').forEach(s => s.classList.remove('active'));
+            document.getElementById('sec-' + mode).classList.add('active');
+            if (mode === 'pdf' && !document.getElementById('pdfFrame').getAttribute('src')) {
+                selectDoc('dver');
+            }
+        }
+
+        function setFaqCat(cat, btn) {
+            activeFaqCat = cat;
+            document.querySelectorAll('.t-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderFaq();
+        }
+
+        function copyAnswer(idx, btn) {
+            navigator.clipboard.writeText(faqDB[idx].script).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Скопировано ✓';
+                setTimeout(() => btn.textContent = old, 1400);
+            });
+        }
+
+        function openPdfFromFaq(file, page) {
+            const pdfBtn = document.querySelectorAll('.m-btn')[1];
+            switchTourMode('pdf', pdfBtn);
+            const key = Object.keys(pdfDocs).find(k => pdfDocs[k].file === file) || 'dver';
+            selectDoc(key, page);
+        }
+
+        function renderFaq() {
+            const q = document.getElementById('faqSearch').value.toLowerCase().trim();
+            const grid = document.getElementById('faqGrid');
+            grid.innerHTML = '';
+            faqDB.forEach((item, idx) => {
+                if (activeFaqCat !== 'ALL' && item.cat !== activeFaqCat) return;
+                const hay = (item.q + ' ' + item.fact + ' ' + item.script + ' ' + item.doc).toLowerCase();
+                if (q && !hay.includes(q)) return;
+                const card = document.createElement('div');
+                card.className = 'faq-card';
+                card.innerHTML = `
+                    <div>
+                        <div class="faq-doc-tag">${item.doc}</div>
+                        <div class="faq-q"><strong>${item.q}</strong></div>
+                        <div class="faq-fact">${item.fact}</div>
+                        <div class="faq-script"><strong>Ответ клиенту:</strong> «${item.script}»</div>
+                    </div>
+                    <div class="faq-actions">
+                        <button class="act-sm-btn" onclick="copyAnswer(${idx}, this)">Скопировать ответ в чат</button>
+                        <button class="act-sm-btn rose" onclick="openPdfFromFaq('${item.file}', ${item.page})">Открыть в PDF (стр. ${item.page}) →</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectDoc(key, targetPage) {
+            activeDocKey = key;
+            const doc = pdfDocs[key];
+            const sel = document.getElementById('docSelector');
+            sel.innerHTML = Object.keys(pdfDocs).map(k =>
+                `<button class="doc-btn ${k === key ? 'active' : ''}" onclick="selectDoc('${k}')">${pdfDocs[k].title}</button>`
+            ).join('');
+
+            const pageToOpen = targetPage || doc.chapters[0].p;
+            const box = document.getElementById('chaptersBox');
+            box.innerHTML = doc.chapters.map(ch =>
+                `<button class="chap-btn ${ch.p === pageToOpen ? 'active' : ''}" onclick="jumpPdf('${doc.file}', ${ch.p}, this)">
+                    <small>${ch.tag} · стр. ${ch.p}</small>${ch.name}
+                </button>`
+            ).join('');
+
+            jumpPdf(doc.file, pageToOpen);
+            const vBox = document.getElementById('sotovayaVideoBox');
+            if (doc.videos && doc.videos.length) {
+                vBox.style.display = 'block';
+                document.getElementById('sotovayaVidTabs').innerHTML = doc.videos.map((v, i) =>
+                    `<button class="doc-btn ${i===0?'active':''}" onclick="playSotovayaVid('${v.src}', this)">${v.label}</button>`
+                ).join('');
+                document.getElementById('sotovayaPlayer').src = P_PDF + doc.videos[0].src;
+            } else {
+                vBox.style.display = 'none';
+                document.getElementById('sotovayaPlayer').pause();
+            }
+        }
+
+        function playSotovayaVid(src, btn) {
+            document.querySelectorAll('#sotovayaVidTabs .doc-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const pl = document.getElementById('sotovayaPlayer');
+            pl.src = P_PDF + src;
+            pl.play();
+        }
+
+        function jumpPdf(file, page, btn) {
+            if (btn) {
+                document.querySelectorAll('.chap-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            const url = P_PDF + file + '#page=' + page;
+            const oldFrame = document.getElementById('pdfFrame');
+            const newFrame = document.createElement('iframe');
+            newFrame.id = 'pdfFrame';
+            newFrame.className = 'pdf-frame';
+            newFrame.src = url;
+            oldFrame.parentNode.replaceChild(newFrame, oldFrame);
+            document.getElementById('pdfCurrentLabel').textContent = `${file} — страница ${page}`;
+            document.getElementById('pdfExternalLink').href = url;
+        }
+        renderFaq();
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

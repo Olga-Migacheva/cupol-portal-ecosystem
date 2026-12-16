@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Логистика ТК ПЭК и Бланки</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-gold: rgba(229, 199, 107, 0.38);
+            --border-hover: rgba(251, 113, 133, 0.45);
+            --gold-accent: #e5c76b;
+            --bronze-accent: #a89d8b;
+            --rose-accent: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', sans-serif;
+            --transition-smooth: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 10%, rgba(229, 199, 107, 0.05), transparent 42%),
+                              radial-gradient(circle at 15% 85%, rgba(251, 113, 133, 0.04), transparent 42%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 104px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 80px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .back-link { font-size: 13px; color: var(--gold-accent); text-decoration: none; transition: var(--transition-smooth); }
+        .back-link:hover { color: var(--rose-accent); }
+
+        .logistic-container { max-width: 1400px; margin: 0 auto; }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-subtitle { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; }
+
+        .action-banner {
+            background: linear-gradient(90deg, rgba(229, 199, 107, 0.09), rgba(20, 28, 47, 0.72));
+            border: 1px solid var(--border-gold); padding: 18px 24px; margin-bottom: 26px;
+            display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap;
+        }
+        .btn-gold {
+            background: rgba(229, 199, 107, 0.12); border: 1px solid var(--gold-accent);
+            color: var(--gold-accent); padding: 9px 16px; font-size: 12.5px;
+            text-decoration: none; transition: var(--transition-smooth); display: inline-block;
+        }
+        .btn-gold:hover { background: var(--gold-accent); color: #0b0f19; }
+
+        .cargo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .cargo-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between;
+            transition: var(--transition-smooth);
+        }
+        .cargo-card:hover { border-color: var(--border-gold); transform: translateY(-2px); }
+        .cargo-header {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            margin-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); padding-bottom: 10px;
+        }
+        .cargo-number { font-size: 13.5px; color: var(--gold-accent); letter-spacing: 0.6px; text-transform: uppercase; }
+        .cargo-status { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; padding: 2px 9px; border: 1px solid var(--rose-accent); color: var(--rose-accent); }
+        .cargo-status.gold { border-color: var(--gold-accent); color: var(--gold-accent); }
+        .cargo-detail { font-size: 13.5px; color: var(--text-muted); margin-bottom: 10px; }
+        .cargo-detail strong { color: var(--text-primary); }
+        .alert-panel {
+            background: rgba(7, 10, 18, 0.72); border-left: 3px solid var(--rose-accent);
+            padding: 12px 14px; margin-top: 10px; font-size: 12.5px; color: var(--text-primary);
+        }
+        .alert-panel.gold { border-left-color: var(--gold-accent); }
+        @media (max-width: 960px) { .cargo-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder"></div>
+        <div class="nav-links">
+            <a href="simulator.html" class="back-link">Служба Сервиса</a>
+            <a href="scripts-hub.html" class="back-link">Скрипты Radist</a>
+            <a href="constructor.html" class="back-link">Бланки ПЭК А4</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+
+    <main class="logistic-container">
+        <div class="action-banner" style="margin-bottom:20px;">
+            <div>
+                <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.1px; margin-bottom:4px;">Рабочий контур логистики · Куратор: Проскурина Юлия</div>
+                <h1 class="page-title" style="margin-bottom:4px;">Логистика, Адресные доставки и Отгрузки CUPOL365</h1>
+                <p style="font-size:13px; color:var(--text-muted);">Пространство для правил и новостей логистики, генератор безошибочных заявок для чатов «Адресные доставки» и «Заявки по договорам», регламенты ТК ПЭК и бланки А4.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit;" onclick="toggleLogEditor()">+ Опубликовать правило / новость</button>
+                <a href="constructor.html" class="btn-gold">Бланки ПЭК А4 →</a>
+                <button type="button" class="btn-gold" style="background:transparent; cursor:pointer; font-family:inherit;" onclick="exportVaultFromLog(this)">⬇ Сохранить в data-vault.js</button>
+            </div>
+        </div>
+
+        <!-- ВСТРОЕННЫЙ РЕДАКТОР ДЛЯ ЮЛИИ (БЕЗ ПРАВКИ КОДА) -->
+        <section id="logEditorBox" style="display:none; background:rgba(13,18,31,0.95); border:1px solid var(--gold-accent); padding:22px 24px; margin-bottom:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h2 id="logFormTitle" style="font-size:18px; color:var(--gold-accent);">Новая публикация в контур логистики</h2>
+                <button type="button" onclick="toggleLogEditor(false)" style="background:none; border:1px solid rgba(251,113,133,0.4); color:var(--rose-accent); padding:4px 10px; cursor:pointer;">✕ Закрыть</button>
+            </div>
+            <input type="hidden" id="logEditId" value="">
+            <div style="display:grid; grid-template-columns:1fr 1.5fr; gap:12px; margin-bottom:12px;">
+                <div>
+                    <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:5px;">Рубрика</label>
+                    <select id="logTagSel" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:10px 12px; font-size:13.5px; outline:none;">
+                        <option value="Адресные доставки">Чат «Адресные доставки»</option>
+                        <option value="Заявки по договорам">Чат «Заявки по договорам»</option>
+                        <option value="Правило для ОП и Сервиса">Требование к ОП и Сервису</option>
+                        <option value="Новость ТК и тарифы">Новость ТК / Изменение тарифов</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:5px;">Заголовок новости или регламента</label>
+                    <input type="text" id="logTitleInp" placeholder="Например: Обязательно указывать контактное лицо на объекте!" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:10px 12px; font-size:13.5px; outline:none;">
+                </div>
+            </div>
+            <div style="margin-bottom:12px;">
+                <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:5px;">Текст правила / новости / тонкости работы</label>
+                <textarea id="logBodyInp" rows="4" placeholder="Опишите суть: какие данные нужны для просчёта, ограничения по машинам или ТК..." style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:10px 12px; font-size:13.5px; outline:none; font-family:inherit; resize:vertical;"></textarea>
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:5px;">Шаблон текста для копирования (необязательно)</label>
+                <textarea id="logScriptInp" rows="2" placeholder="Готовый пример заполнения заявки или сообщения в чат..." style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:10px 12px; font-size:13.5px; outline:none; font-family:inherit; resize:vertical;"></textarea>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--gold-accent); cursor:pointer;">
+                    <input type="checkbox" id="logPinChk"> Закрепить в самом верху контура логистики
+                </label>
+                <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit;" onclick="saveLogCard()">Опубликовать ✓</button>
+            </div>
+        </section>
+
+        <!-- ДОСКА ПУБЛИКАЦИЙ И НОВОСТЕЙ ЮЛИИ -->
+        <div id="logDynamicHost" class="cargo-grid" style="margin-bottom:26px;"></div>
+        <!-- УМНЫЙ ГЕНЕРАТОР БЕЗОШИБОЧНОЙ ЗАЯВКИ ЛОГИСТУ -->
+        <section style="background:rgba(20,28,47,0.72); border:1px solid var(--border-gold); border-left:3px solid var(--rose-accent); padding:22px 24px; margin-bottom:26px;">
+            <div style="font-size:11px; color:var(--rose-accent); text-transform:uppercase; letter-spacing:1.1px; margin-bottom:4px;">Защита от неполных заявок · Для менеджеров ОП и Сервиса</div>
+            <h2 style="font-size:18px; color:var(--text-primary); margin-bottom:6px;">Конструктор запроса логисту (в чаты «Адресные доставки» и «Заявки по договорам»)</h2>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Заполните все обязательные поля — система не даст скопировать заявку без ФИО и телефона контактного лица на месте выгрузки.</p>
+
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:12px;">
+                <div>
+                    <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Целевой чат</label>
+                    <select id="rqChat" onchange="buildLogReq()" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:9px 11px; font-size:13px; outline:none;">
+                        <option value="Адресные доставки">Чат «Адресные доставки» (расчёт / машина)</option>
+                        <option value="Заявки по договорам">Чат «Заявки по договорам» (сдача в ТК)</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">№ Договора и Юрлицо *</label>
+                    <input type="text" id="rqDeal" placeholder="Например: 3058 · ИП Гутфройнд" oninput="buildLogReq()" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:9px 11px; font-size:13px; outline:none;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Конструктив и короб (автоподстановка)</label>
+                    <select id="rqBox" onchange="buildLogReq()" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:9px 11px; font-size:13px; outline:none;">
+                        <option value="Купол 1/2 откр. 3м (2,81×0,91×0,29м · 294 кг)">Купол 1/2 откр. 3 м · 294 кг</option>
+                        <option value="Купол 1/2 откр. 4м (3,05×0,98×0,30м · 351 кг)">Купол 1/2 откр. 4 м · 351 кг</option>
+                        <option value="Купол 1/2 откр. 5м (3,68×0,96×0,35м · 465 кг)">Купол 1/2 откр. 5 м · 465 кг</option>
+                        <option value="Купол 1/2 откр. 6м (4,24×1,10×0,35м · 687 кг)">Купол 1/2 откр. 6 м · 687 кг</option>
+                        <option value="Купол 1/2 откр. 7м (4,79×1,22×0,47м · 873 кг)">Купол 1/2 откр. 7 м · 873 кг</option>
+                        <option value="Купол 1/2 откр. 8м (5,43×1,22×0,60м · 1056 кг)">Купол 1/2 откр. 8 м · 1056 кг</option>
+                        <option value="Нестандарт / ДОП (указать габариты и вес)">Нестандарт / ДОП (вписать вручную)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1.2fr 1fr 0.8fr; gap:12px; margin-bottom:14px;">
+                <div>
+                    <label style="display:block; font-size:10.5px; color:var(--rose-accent); text-transform:uppercase; margin-bottom:4px;">Контактное лицо на выгрузке (ФИО + тел.) *</label>
+                    <input type="text" id="rqContact" placeholder="Иванов Пётр · +7 999 123-45-67" oninput="buildLogReq()" style="width:100%; background:#070a12; border:1px solid rgba(251,113,133,0.45); color:#fff; padding:9px 11px; font-size:13px; outline:none;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Точный адрес / Терминал ПЭК *</label>
+                    <input type="text" id="rqAddr" placeholder="Город, улица, дом (подъездные пути)" oninput="buildLogReq()" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:9px 11px; font-size:13px; outline:none;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Оплата доставки / Желаемая дата</label>
+                    <input type="text" id="rqPay" placeholder="За счёт клиента · к 18.12" oninput="buildLogReq()" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:9px 11px; font-size:13px; outline:none;">
+                </div>
+            </div>
+
+            <div id="rqOutBox" style="background:#070a12; border:1px solid var(--border-color); padding:13px 15px; font-size:13px; color:var(--text-primary); white-space:pre-line; line-height:1.55; margin-bottom:12px;"></div>
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit;" onclick="copyLogReq(this)">Проверить и скопировать заявку в чат</button>
+                <span id="rqWarnMsg" style="font-size:12.5px; color:var(--rose-accent);"></span>
+            </div>
+        </section>
+
+        <div class="cargo-grid">
+            <article class="cargo-card">
+                <div>
+                    <div class="cargo-header">
+                        <div class="cargo-number">Положение 08.12.2026 · Доставка и хранение ПЭК</div>
+                        <div class="cargo-status">Критично</div>
+                    </div>
+                    <div class="cargo-detail"><strong>Бесплатное хранение в ПЭК — 2 дня:</strong> Трек-номер передаётся клиенту в течение 2 дней после отправки. При разгрузке короба на терминале вес самого крупного элемента ≤ 30 кг.</div>
+                    <div class="cargo-detail"><strong>Адресная доставка Купол365:</strong> МСК/МО, Новосибирск, Новокузнецк — 30 000 ₽ (круглые) / 35 000 ₽ (овальные). В договор стоимость доставки не включается без согласования с РОПом.</div>
+                </div>
+                <div class="alert-panel">
+                    <strong>Контроль приёмки:</strong> Терминалы ПЭК вскрывают коробки для досмотра — предупреждаем клиента заранее; коммерческий акт оформляется до подписания накладной.
+                </div>
+            </article>
+
+            <article class="cargo-card">
+                <div>
+                    <div class="cargo-header">
+                        <div class="cargo-number">Переадресация, смена получателя и запрет выдачи</div>
+                        <div class="cargo-status gold">Бланки ПЭК А4</div>
+                    </div>
+                    <div class="cargo-detail"><strong>Юр. лица (ООО «ЗКК»):</strong> Заявление на переадресацию или смену получателя оформляется на бланке ООО «ЗКК» за подписью директора Муравлёва Р.В. (ЭДО или оригинал с синей печатью — факсимиле запрещено Приказом 22.09).</div>
+                    <div class="cargo-detail"><strong>Физ. лица и блокировка выдачи:</strong> При неоплате остатка ставится запрет выдачи до прибытия на терминал. Снятие запрета — только после получения чека/ПП.</div>
+                </div>
+                <div class="alert-panel gold">
+                    <strong>Архивные прецеденты:</strong> Поручения ООО «ЗКК» №4299 7206 8051 (досмотр ПЭК) и №4299 7335 8607 (переадресация Новокузнецк, Рудокопровая 30А).
+                </div>
+            </article>
+        </div>
+    </main>
+    <script src="data-vault.js"></script>
+    <script>
+        function getLogItems() {
+            const vKb = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.customKb) ? window.CUPOL_VAULT_DEFAULT.customKb : [];
+            const lKb = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]');
+            const merged = [...lKb, ...vKb.filter(vk => !lKb.some(lk => lk.id === vk.id))];
+            return merged.filter(it => it.target === 'logistics').sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        }
+
+        function toggleLogEditor(forceOpen) {
+            const box = document.getElementById('logEditorBox');
+            const show = typeof forceOpen === 'boolean' ? forceOpen : box.style.display === 'none';
+            box.style.display = show ? 'block' : 'none';
+            if (!show) {
+                document.getElementById('logEditId').value = '';
+                document.getElementById('logTitleInp').value = '';
+                document.getElementById('logBodyInp').value = '';
+                document.getElementById('logScriptInp').value = '';
+                document.getElementById('logPinChk').checked = false;
+                document.getElementById('logFormTitle').textContent = 'Новая публикация в контур логистики';
+            }
+        }
+
+        function saveLogCard() {
+            const editId = document.getElementById('logEditId').value;
+            const tag = document.getElementById('logTagSel').value;
+            const title = document.getElementById('logTitleInp').value.trim();
+            const body = document.getElementById('logBodyInp').value.trim();
+            const script = document.getElementById('logScriptInp').value.trim();
+            const pinned = document.getElementById('logPinChk').checked;
+            if (!title || !body) {
+                alert('Заполните заголовок и текст публикации.');
+                return;
+            }
+            const lKb = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]');
+            if (editId) {
+                const idx = lKb.findIndex(x => String(x.id) === String(editId));
+                if (idx >= 0) lKb[idx] = { ...lKb[idx], tag, title, body, script, pinned };
+                else lKb.unshift({ id: Number(editId), target: 'logistics', tag, title, body, script, pinned });
+            } else {
+                lKb.unshift({ id: Date.now(), target: 'logistics', tag, title, body, script, pinned });
+            }
+            localStorage.setItem('cupol_custom_kb', JSON.stringify(lKb));
+            toggleLogEditor(false);
+            renderLogCards();
+        }
+
+        function editLogCard(id) {
+            const item = getLogItems().find(x => String(x.id) === String(id));
+            if (!item) return;
+            toggleLogEditor(true);
+            document.getElementById('logFormTitle').textContent = 'Редактирование публикации логистики';
+            document.getElementById('logEditId').value = item.id;
+            document.getElementById('logTagSel').value = item.tag || 'Адресные доставки';
+            document.getElementById('logTitleInp').value = item.title || '';
+            document.getElementById('logBodyInp').value = item.body || '';
+            document.getElementById('logScriptInp').value = item.script || '';
+            document.getElementById('logPinChk').checked = Boolean(item.pinned);
+            document.getElementById('logEditorBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function deleteLogCard(id) {
+            if (!confirm('Удалить эту публикацию из контура логистики?')) return;
+            const lKb = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]').filter(x => String(x.id) !== String(id));
+            localStorage.setItem('cupol_custom_kb', JSON.stringify(lKb));
+            renderLogCards();
+        }
+
+        function renderLogCards() {
+            const items = getLogItems();
+            const host = document.getElementById('logDynamicHost');
+            if (!items.length) {
+                host.style.display = 'none';
+                return;
+            }
+            host.style.display = 'grid';
+            host.innerHTML = items.map((it, idx) => `
+                <article class="cargo-card" style="${it.pinned ? 'border-left:3px solid var(--rose-accent);' : 'border-left:3px solid var(--gold-accent);'}">
+                    <div>
+                        <div class="cargo-header">
+                            <div class="cargo-number">${it.pinned ? '📌 ' : ''}${it.tag || 'Логистика'}</div>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" onclick="editLogCard('${it.id}')" style="background:none; border:1px solid var(--border-color); color:var(--text-muted); padding:2px 8px; font-size:11px; cursor:pointer;">✎ Править</button>
+                                <button type="button" onclick="deleteLogCard('${it.id}')" style="background:none; border:1px solid rgba(251,113,133,0.35); color:var(--rose-accent); padding:2px 8px; font-size:11px; cursor:pointer;">✕</button>
+                            </div>
+                        </div>
+                        <h3 style="font-size:16.5px; margin-bottom:8px;">${it.title}</h3>
+                        <p class="cargo-detail" style="white-space:pre-line;">${it.body}</p>
+                        ${it.script ? `<div class="alert-panel gold" id="logScr_${idx}" style="white-space:pre-line;">${it.script}</div>` : ''}
+                    </div>
+                    ${it.script ? `<button type="button" class="btn-gold" style="margin-top:12px; align-self:flex-start; cursor:pointer; font-family:inherit;" onclick="navigator.clipboard.writeText(document.getElementById('logScr_${idx}').textContent); this.textContent='Скопировано ✓'; setTimeout(()=>this.textContent='Скопировать шаблон',1400);">Скопировать шаблон</button>` : ''}
+                </article>
+            `).join('');
+        }
+
+        function buildLogReq() {
+            const chat = document.getElementById('rqChat').value;
+            const deal = document.getElementById('rqDeal').value.trim() || '[№ ДОГОВОРА И ЮРЛИЦО]';
+            const box = document.getElementById('rqBox').value;
+            const contact = document.getElementById('rqContact').value.trim() || '[ОБЯЗАТЕЛЬНО: ФИО И ТЕЛЕФОН КОНТАКТНОГО ЛИЦА]';
+            const addr = document.getElementById('rqAddr').value.trim() || '[ТОЧНЫЙ АДРЕС / ТЕРМИНАЛ ПЭК]';
+            const pay = document.getElementById('rqPay').value.trim() || 'По условиям договора';
+            document.getElementById('rqOutBox').textContent =
+                `ЗАЯВКА В ЧАТ «${chat.toUpperCase()}»:\n` +
+                `• Договор: ${deal}\n` +
+                `• Груз и габариты: ${box}\n` +
+                `• Адрес / Терминал: ${addr}\n` +
+                `• Контактное лицо на выгрузке: ${contact}\n` +
+                `• Оплата доставки / Срок: ${pay}`;
+        }
+
+        function copyLogReq(btn) {
+            const deal = document.getElementById('rqDeal').value.trim();
+            const contact = document.getElementById('rqContact').value.trim();
+            const addr = document.getElementById('rqAddr').value.trim();
+            const warn = document.getElementById('rqWarnMsg');
+            if (!deal || !contact || !addr) {
+                warn.textContent = '✕ Ошибка: укажите № договора, точный адрес/терминал и ОБЯЗАТЕЛЬНО контактное лицо (ФИО и телефон)!';
+                return;
+            }
+            warn.textContent = '';
+            navigator.clipboard.writeText(document.getElementById('rqOutBox').textContent).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Заявка проверена и скопирована ✓';
+                setTimeout(() => btn.textContent = old, 1600);
+            });
+        }
+
+        function exportVaultFromLog(btn) {
+            if (typeof window.exportCupolVault === 'function') window.exportCupolVault();
+            const old = btn.textContent;
+            btn.textContent = 'Файл data-vault.js скачан ✓';
+            setTimeout(() => btn.textContent = old, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                const dCtx = JSON.parse(sessionStorage.getItem('cupol_active_deal') || 'null');
+                if (dCtx) {
+                    if (dCtx.deal) document.getElementById('rqDeal').value = `№ ${dCtx.deal}`;
+                    if (dCtx.client) document.getElementById('rqContact').value = dCtx.client;
+                }
+            } catch (e) {}
+            renderLogCards();
+            buildLogReq();
+        });
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

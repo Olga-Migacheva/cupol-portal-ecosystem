@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Симулятор Отгрузок</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.4);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-hover: rgba(251, 113, 133, 0.35);
+            --neon-cyan: #e5c76b;
+            --neon-rose: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', sans-serif;
+            --transition-smooth: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body { background-color: var(--bg-main); color: var(--text-primary); font-family: var(--font-core); font-weight: 300; line-height: 1.5; padding: 85px 24px 60px 24px; }
+        h1, h2, h3, h4, b, strong, th { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 70px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .logo-placeholder {
+            display: inline-flex; align-items: center; gap: 14px;
+            cursor: pointer; user-select: none; transition: 0.3s ease;
+            filter: drop-shadow(0 0 6px rgba(229, 199, 107, 0.2));
+        }
+        .cupol-word {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 18px; font-weight: 300; letter-spacing: 3.5px; line-height: 1;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .cupol-badge {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 11px; font-weight: 400; letter-spacing: 1.5px; line-height: 1;
+            color: #e5c76b; padding: 3px 7px; border-radius: 4px;
+            border: 1px solid rgba(229, 199, 107, 0.4); background: rgba(229, 199, 107, 0.1);
+        }
+        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; transition: var(--transition-smooth); }
+        .back-link:hover { color: var(--neon-rose); text-shadow: 0 0 8px var(--neon-rose); }
+        .sim-wrap { max-width: 1460px; margin: 0 auto; }
+        .page-title { font-size: 24px; margin-bottom: 6px; }
+        .page-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+        .scenario-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: var(--bg-card); border: 1px solid var(--border-color); padding: 12px 16px; margin-bottom: 14px; }
+        .scenario-select-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; }
+        .scenario-select { background: #070a12; border: 1px solid var(--neon-cyan); color: var(--text-primary); padding: 9px 14px; font-family: var(--font-core); font-size: 13.5px; min-width: 320px; outline: none; cursor: pointer; }
+        .step-track { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 20px; }
+        .step-pill { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); padding: 9px 10px; font-size: 12px; color: var(--text-muted); cursor: pointer; transition: var(--transition-smooth); text-align: center; }
+        .step-pill.active { border-color: var(--neon-cyan); color: var(--text-primary); background: rgba(229, 199, 107, 0.08); }
+        .step-pill.done { border-color: rgba(229, 199, 107, 0.4); color: var(--neon-cyan); }
+
+        .arena-grid { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: start; }
+        .guide-panel { background: var(--bg-card); border: 1px solid var(--border-color); padding: 18px; }
+        .guide-step-tag { font-size: 11px; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+        .guide-title { font-size: 17px; color: var(--text-primary); margin-bottom: 10px; }
+        .guide-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
+        .task-box { background: rgba(229, 199, 107, 0.04); border-left: 2px solid var(--neon-cyan); padding: 10px 12px; font-size: 12px; margin-bottom: 12px; }
+        .checklist-mini { margin-bottom: 12px; display: flex; flex-direction: column; gap: 5px; }
+        .chk-row { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); }
+        .chk-row.done { color: var(--neon-cyan); border-color: rgba(229, 199, 107, 0.3); background: rgba(229, 199, 107, 0.05); }
+        .warn-box { background: rgba(251, 113, 133, 0.05); border-left: 2px solid var(--neon-rose); padding: 9px 11px; font-size: 11px; color: var(--text-primary); margin-bottom: 12px; }
+        .status-msg { font-size: 12px; padding: 9px; border: 1px solid transparent; display: none; margin-bottom: 10px; }
+        .status-msg.ok { display: block; border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(229, 199, 107, 0.05); }
+        .status-msg.err { display: block; border-color: var(--neon-rose); color: var(--neon-rose); background: rgba(251, 113, 133, 0.05); }
+        .next-btn { width: 100%; background: transparent; border: 1px solid var(--neon-cyan); color: var(--neon-cyan); padding: 9px; font-family: var(--font-core); font-size: 13px; cursor: pointer; display: none; transition: var(--transition-smooth); }
+        .next-btn:hover { background: var(--neon-cyan); color: var(--bg-main); }
+
+        /* Windows 11 Двухмониторная станция (Реалистичный интерфейс) */
+        .route-ribbon { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: rgba(20, 28, 47, 0.78); border: 1px solid var(--border-color); padding: 9px 14px; margin-bottom: 14px; font-size: 11px; }
+        .route-nodes-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+        .route-node { padding: 3px 8px; border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); }
+        .route-node.active { border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(229, 199, 107, 0.12); }
+        .scripts-bridge-btn { background: rgba(229, 199, 107, 0.14); border: 1px solid var(--neon-cyan); color: var(--neon-cyan); padding: 5px 12px; font-size: 11.5px; text-decoration: none; cursor: pointer; transition: 0.25s; white-space: nowrap; }
+        .scripts-bridge-btn:hover { background: var(--neon-cyan); color: #0b0f19; }
+        .monitors-desk { display: grid; grid-template-columns: 1.06fr 0.94fr; gap: 16px; align-items: end; position: relative; }
+        .monitor-unit { display: flex; flex-direction: column; align-items: center; }
+        .monitor-bezel { width: 100%; background: #070a12; border: 2px solid #2b384e; border-radius: 8px 8px 0 0; box-shadow: 0 18px 42px rgba(0,0,0,0.75); overflow: hidden; }
+        .desktop-w11 { min-height: 495px; background: radial-gradient(circle at 30% 25%, #243b61 0%, #162238 45%, #0d1322 100%); padding: 10px; display: grid; grid-template-columns: 106px 1fr; gap: 10px; position: relative; }
+        .icons-grid-w11 { display: grid; grid-template-columns: repeat(2, 52px); gap: 8px 4px; align-content: start; z-index: 2; }
+        .w11-icon { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; cursor: pointer; padding: 3px 2px; border-radius: 4px; transition: 0.15s; }
+        .w11-icon:hover { background: rgba(255, 255, 255, 0.1); }
+        .w11-glyph { width: 26px; height: 22px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 500; border: 1px solid rgba(0,242,254,0.5); background: rgba(0,242,254,0.15); color: #fff; }
+        .w11-glyph.folder { background: rgba(250, 204, 21, 0.22); border-color: #facc15; color: #fef08a; }
+        .w11-glyph.pdf { background: rgba(251, 113, 133, 0.22); border-color: var(--neon-rose); color: #fecdd3; }
+        .w11-glyph.xls { background: rgba(52, 211, 153, 0.22); border-color: #34d399; color: #a7f3d0; }
+        .w11-lbl { font-size: 9px; color: #f8fafc; line-height: 1.15; text-shadow: 0 1px 2px #000; word-break: break-word; }
+
+        /* Окно приложения Windows 11 (Mica / Acrylic стиль) */
+        .w11-window { background: rgba(15, 22, 38, 0.96); border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; box-shadow: 0 14px 36px rgba(0,0,0,0.82); display: flex; flex-direction: column; z-index: 4; overflow: hidden; }
+        .w11-titlebar { background: linear-gradient(90deg, #1a2438, #141c2e); padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #f1f5f9; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .w11-addrbar { background: #0c1220; padding: 5px 10px; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 10px; color: #94a3b8; display: flex; align-items: center; gap: 6px; }
+        .w11-ctrls { display: flex; gap: 8px; font-size: 10px; color: var(--text-muted); }
+        .w11-body { padding: 12px; font-size: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .sticky-note { position: absolute; bottom: 8px; left: 8px; width: 96px; background: rgba(254, 249, 195, 0.94); color: #1e293b; padding: 6px 7px; border-radius: 4px; font-size: 8.5px; line-height: 1.25; z-index: 2; box-shadow: 0 4px 12px rgba(0,0,0,0.45); pointer-events: none; }
+
+        /* Панель задач Windows 11 по центру */
+        .taskbar-w11 { height: 34px; background: rgba(13, 19, 34, 0.94); backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,0.14); display: grid; grid-template-columns: 78px 1fr 115px; align-items: center; padding: 0 10px; font-size: 10px; color: #cbd5e1; }
+        .tb-center { display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .w11-start { width: 18px; height: 18px; background: linear-gradient(135deg, #38bdf8, #0284c7); border-radius: 3px; display: inline-block; }
+        .w11-search { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 2px 10px; font-size: 9px; color: #94a3b8; }
+        .tb-pin { padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.05); font-size: 9px; border-bottom: 2px solid transparent; }
+        .tb-pin.active { border-bottom-color: var(--neon-cyan); background: rgba(229, 199, 107, 0.12); color: var(--neon-cyan); }
+        .tb-tray { text-align: right; font-size: 9px; line-height: 1.15; color: #94a3b8; }
+        .monitor-stand { width: 96px; height: 18px; background: linear-gradient(180deg, #1e293b, #0f172a); border-left: 1px solid #334155; border-right: 1px solid #334155; }
+        .monitor-base { width: 180px; height: 6px; background: #263248; border-radius: 2px; }
+        .laptop-base { width: 105%; height: 10px; background: linear-gradient(180deg, #334155, #1e293b); border-radius: 0 0 6px 6px; }
+
+        /* Интерфейс мессенджера MAX и элементы тренажера */
+        .max-ui { display: grid; grid-template-columns: 115px 1fr; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden; background: #0b1120; }
+        .max-sidebar { background: #111827; border-right: 1px solid rgba(255,255,255,0.08); padding: 6px; font-size: 10px; }
+        .max-chat-item { padding: 5px; border-radius: 4px; margin-bottom: 4px; color: var(--text-muted); }
+        .max-chat-item.active { background: rgba(229, 199, 107, 0.14); color: var(--text-primary); }
+        .max-feed { padding: 8px; background: radial-gradient(circle at top right, #16243d, #0c1322); display: flex; flex-direction: column; gap: 6px; }
+        .max-msg { background: #1e293b; border-radius: 8px; padding: 7px 9px; font-size: 11px; position: relative; border: 1px solid rgba(255,255,255,0.08); }
+        .max-fwd { font-size: 9px; color: var(--neon-rose); margin-bottom: 3px; }
+        .media-badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0; }
+        .m-pill { padding: 3px 7px; border-radius: 4px; font-size: 10px; background: rgba(229, 199, 107, 0.12); border: 1px solid rgba(229, 199, 107, 0.35); color: var(--neon-cyan); }
+        .m-pill.vid { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.35); color: var(--neon-rose); }
+        .react-bar { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+        .react-btn { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; cursor: pointer; transition: 0.2s; }
+        .react-btn:hover, .react-btn.reacted { background: rgba(16, 185, 129, 0.25); border-color: #10b981; color: #6ee7b7; }
+        .sim-btn { background: rgba(229, 199, 107, 0.08); border: 1px solid var(--neon-cyan); color: var(--text-primary); padding: 6px 10px; font-family: var(--font-core); font-size: 11px; cursor: pointer; margin: 3px 3px 3px 0; transition: 0.2s; display: inline-block; }
+        .sim-btn:hover { background: var(--neon-cyan); color: var(--bg-main); }
+        .sim-btn.checked { background: rgba(229, 199, 107, 0.22); color: var(--neon-cyan); }
+        .folder-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 9px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.02); margin-bottom: 5px; cursor: pointer; font-size: 11px; }
+        .folder-item:hover { border-color: var(--neon-cyan); background: rgba(229, 199, 107, 0.07); }
+        .excel-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+        .excel-table th, .excel-table td { border: 1px solid rgba(255, 255, 255, 0.15); padding: 5px; text-align: left; }
+        .excel-cell { cursor: pointer; }
+        .excel-cell.selected { background: rgba(229, 199, 107, 0.25); outline: 1px solid var(--neon-cyan); }
+        .script-preview { background: #090d16; border: 1px solid var(--border-color); padding: 7px 9px; font-size: 11px; color: var(--text-primary); white-space: pre-line; margin: 6px 0; }
+        .b24-stages { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        .b24-stage { padding: 5px 8px; font-size: 10px; border: 1px solid rgba(255,255,255,0.15); cursor: pointer; color: var(--text-muted); }
+        .b24-stage.current { border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(229, 199, 107, 0.12); }
+        .fly-badge { position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%); background: #0b0f19; border: 1px solid var(--neon-rose); color: var(--neon-rose); padding: 4px 9px; font-size: 10px; z-index: 10; pointer-events: none; box-shadow: 0 0 15px rgba(251,113,133,0.35); }
+        @media (max-width: 1150px) { .arena-grid, .monitors-desk { grid-template-columns: 1fr; } .step-track { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder">CUPOL365 LOGO</div>
+        <a href="index.html" class="back-link">← На главную</a>
+    </header>
+
+    <main class="sim-wrap">
+        <h1 class="page-title">Симулятор Разнесения Отгрузок</h1>
+        <p class="page-subtitle">Интерактивный тренажер рабочего дня сервис-менеджера: от чата MAX и сверки реестра до выгрузки в Radist.Online и Битрикс24.</p>
+
+        <!-- Компактный выбор сценария + прямой переход в Книгу скриптов -->
+        <div class="scenario-toolbar">
+            <div class="scenario-select-wrap">
+                <label for="scenarioSelect" style="font-size:11.5px; color:var(--neon-cyan); text-transform:uppercase; letter-spacing:1px;">Тип отгрузки:</label>
+                <select id="scenarioSelect" class="scenario-select" onchange="setMode(this.value)">
+                    <option value="dealer">1. Дилерский договор (ООО «ЗКК»)</option>
+                    <option value="fiz_link">2. Физ. лицо — оплата по ссылке (Банк Точка)</option>
+                    <option value="fiz_cash">3. Физ. лицо — оплата наличными в офисе</option>
+                    <option value="ur_mat">4. Юр. лицо — оплата материалами (счёт А. Головачевой)</option>
+                    <option value="ur_bill">5. Юр. лицо — безналичный счёт из Синкоры</option>
+                    <option value="pec_block">6. Блокировка выдачи в ПЭК и регламент 08.12</option>
+                    <option value="tomorrow">7. Предварительное уведомление: отгрузка завтра / ПН</option>
+                </select>
+            </div>
+            <button type="button" class="scripts-bridge-btn" onclick="openSimScripts()">⚡ Открыть Книгу скриптов для этого заказа ↗</button>
+        </div>
+
+        <!-- Шкала шагов -->
+        <div class="step-track" id="stepTrack"></div>
+
+        <!-- Рабочая арена -->
+        <div class="arena-grid">
+            <aside class="guide-panel">
+                <div class="guide-step-tag" id="stepTag">ШАГ 1 ИЗ 6</div>
+                <h2 class="guide-title" id="stepTitle">Загрузка...</h2>
+                <p class="guide-desc" id="stepDesc"></p>
+                <div class="task-box" id="stepTask"></div>
+                <div class="checklist-mini" id="stepChecklist"></div>
+                <div class="warn-box" id="stepWarn"></div>
+                <div class="status-msg" id="statusMsg"></div>
+                <button class="next-btn" id="nextBtn" onclick="nextStep()">Перейти к следующему шагу →</button>
+            </aside>
+
+            <div>
+                <div class="monitors-desk">
+                    <!-- Левый широкий монитор-дублёр Windows 11 -->
+                    <div class="monitor-unit">
+                        <div class="monitor-bezel">
+                            <div class="desktop-w11">
+                                <div class="icons-grid-w11">
+                                    <div class="w11-icon"><div class="w11-glyph folder">ПАП</div><div class="w11-lbl">ОТГРУЖЕНО</div></div>
+                                    <div class="w11-icon"><div class="w11-glyph xls">XLS</div><div class="w11-lbl">Реестр 2026</div></div>
+                                    <div class="w11-icon"><div class="w11-glyph pdf">PDF</div><div class="w11-lbl">ПЭК Накл.</div></div>
+                                </div>
+                                <div class="w11-window">
+                                    <div class="w11-titlebar"><span id="leftWinTitle">Проводник — Дублёр 24"</span><div class="w11-ctrls"><span>—</span><span>□</span><span>×</span></div></div>
+                                    <div class="w11-addrbar"><span>←</span><span>→</span><span>↑</span><span id="leftAddrText" style="color:#cbd5e1; background:rgba(255,255,255,0.05); padding:2px 8px; border-radius:3px; flex:1;">Этот компьютер > Рабочий стол > ОТГРУЖЕНО</span></div>
+                                    <div class="w11-body" id="leftWinBody"></div>
+                                </div>
+                            </div>
+                            <div class="taskbar-w11">
+                                <div>-14°C</div>
+                                <div class="tb-center">
+                                    <span class="w11-start"></span>
+                                    <span class="w11-search">Поиск</span>
+                                    <span class="tb-pin active" id="tbLeftApp">Проводник</span>
+                                    <span class="tb-pin">Excel</span>
+                                </div>
+                                <div class="tb-tray">РУС | 14:15<br>15.12.2026</div>
+                            </div>
+                        </div>
+                        <div class="monitor-stand"></div>
+                        <div class="monitor-base"></div>
+                    </div>
+
+                    <!-- Правый экран ноутбука Windows 11 -->
+                    <div class="monitor-unit">
+                        <div class="monitor-bezel">
+                            <div class="desktop-w11">
+                                <div class="icons-grid-w11">
+                                    <div class="w11-icon"><div class="w11-glyph">MAX</div><div class="w11-lbl">MAX Web</div></div>
+                                    <div class="w11-icon"><div class="w11-glyph pdf">CRM</div><div class="w11-lbl">Синкора</div></div>
+                                    <div class="w11-icon" onclick="openSimScripts()" title="Открыть Книгу скриптов для текущего заказа"><div class="w11-glyph" style="border-color:#e5c76b; background:rgba(229,199,107,0.25); color:#e5c76b;">SCR</div><div class="w11-lbl" style="color:#e5c76b;">Скрипты ↗</div></div>
+                                </div>
+                                <div class="w11-window">
+                                    <div class="w11-titlebar"><span id="rightWinTitle">MAX Web — Ноутбук</span><div class="w11-ctrls"><span>—</span><span>□</span><span>×</span></div></div>
+                                    <div class="w11-addrbar"><span>🔒</span><span id="rightAddrText" style="color:#cbd5e1; background:rgba(255,255,255,0.05); padding:2px 8px; border-radius:3px; flex:1;">Синкора · Radist.Online · MAX Web</span><a href="#" onclick="openSimScripts(); return false;" style="color:#e5c76b; text-decoration:none; white-space:nowrap;">⚡ Скрипты ↗</a></div>
+                                    <div class="w11-body" id="rightWinBody"></div>
+                                </div>
+                            </div>
+                            <div class="taskbar-w11">
+                                <div>-10°C</div>
+                                <div class="tb-center">
+                                    <span class="w11-start"></span>
+                                    <span class="w11-search">Поиск</span>
+                                    <span class="tb-pin active" id="tbRightApp">MAX Web</span>
+                                    <span class="tb-pin">Синкору</span>
+                                </div>
+                                <div class="tb-tray">РУС | 13:21<br>19.11.2026</div>
+                            </div>
+                        </div>
+                        <div class="laptop-base"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>    
+    <script>
+        const routeNodes = ['MAX: Чат отгрузки', 'Дублёр: Папка + ПЭК', 'Ноутбук: Специф.', 'Excel: Реестр', 'MAX: Счет ЗКК', 'Синкору + Radist', 'MAX: Реакция ✅'];
+
+        const scenariosDB = {
+            dealer: [
+                {
+                    name: '1. Перелет в папку',
+                    routeIdx: 1,
+                    tbLeft: 'Проводник — ОТГРУЖЕНО',
+                    tbRight: 'MAX Web — Отгрузка',
+                    flyText: '⇄ ФОТО И ВИДЕО В ПАПКУ',
+                    leftTitle: 'Проводник (Дублёр) — Рабочий стол > ОТГРУЖЕНО',
+                    rightTitle: 'MAX Web — Чат «Отгрузка КУПОЛ 365»',
+                    title: 'Сохранение фото и видео из MAX в папку на Дублёре',
+                    desc: 'В чате MAX пришло сообщение от руководителя производства (Муравлева Светлана) с вложениями (фото от 3 до 15 шт., видео упаковки и PDF ПЭК). Выносим их в папку договора.',
+                    task: 'Задача: Нажмите на правильную папку назначения на левом мониторе Windows 11.',
+                    checks: ['Скачаны все фото (3–15 шт.) и видео из MAX', 'Открыта папка сегодняшней даты (13.11)', 'Создана папка с номером договора'],
+                    warn: 'Внимание: файлы не бросаем в общую папку дня — строго в подпапку договора!',
+                    leftHTML: `
+                        <div style="color:var(--neon-cyan);margin-bottom:6px;">Путь: Рабочий стол / ОТГРУЖЕНО</div>
+                        <div class="folder-item" onclick="checkFolder(false, this)"><span>📁 ОТГРУЖЕНО (в корень)</span><span>Выбрать</span></div>
+                        <div class="folder-item" onclick="checkFolder(false, this)"><span>📁 ОТГРУЖЕНО / 13.11</span><span>Выбрать</span></div>
+                        <div class="folder-item" onclick="checkFolder(true, this)"><span>📁 ОТГРУЖЕНО / 13.11 / ЗКК 51 Красноярск 5м</span><span>Выбрать</span></div>`,
+                    rightHTML: `
+                        <div class="max-ui">
+                            <div class="max-sidebar">
+                                <div class="max-chat-item">Избранное</div>
+                                <div class="max-chat-item active">Отгрузка КУПОЛ 365</div>
+                                <div class="max-chat-item">ООО ЗКК</div>
+                            </div>
+                            <div class="max-feed">
+                                <div class="max-msg">
+                                    <div class="max-fwd">↪ Производство · Муравлева Светлана</div>
+                                    <div>Купол 5м с дверью, договор <b>ЗКК 51</b> г. Красноярск</div>
+                                    <div class="media-badges">
+                                        <span class="m-pill">📷 Фото (от 3 до 15 шт.)</span>
+                                        <span class="m-pill vid">🎬 Видео упаковки</span>
+                                        <span class="m-pill">📄 Накладная ПЭК.pdf</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`
+                },
+                {
+                    name: '2. Сверка экранов',
+                    routeIdx: 2,
+                    tbLeft: 'Медиаплеер + ПЭК PDF',
+                    tbRight: 'Спецификация №1.docx',
+                    flyText: '⇄ СВЕРКА ДОПОВ И РАЛ',
+                    leftTitle: 'Дублёр 24": Видео короба + Накладная ПЭК',
+                    rightTitle: 'Ноутбук: Спецификация №1 к Договору ЗКК 51',
+                    title: 'Двухэкранная сверка спецификации и вложений',
+                    desc: 'На ноутбуке открыта спецификация, а на широком мониторе рядом запущены видео упаковки, фото допов и накладная ПЭК (3 места).',
+                    task: 'Задача: Нажмите на все 3 контрольных параметра на обоих экранах.',
+                    checks: ['Сверен цвет каркаса RAL 7024 и МПК 2 мм', 'Проверены допы по фото и видео (люстра, лента, вент.)', 'Сверен трек-номер ПЭК 4299 7427 6632 (3 места)'],
+                    warn: 'Сверяйте количество мест на видео и фото со штрихкодами накладной ПЭК до отправки!',
+                    leftHTML: `
+                        <div style="color:var(--neon-cyan);margin-bottom:6px;">Просмотр: Фото + Видео + ПЭК № 4299 7427 6632</div>
+                        <button class="sim-btn" onclick="checkItem(this, 3)">✓ На видео: 3 места, короб + рельс нерж.</button>
+                        <button class="sim-btn" onclick="checkItem(this, 3)">✓ На фото: люстра, неон. лента, вентилятор</button>`,
+                    rightHTML: `
+                        <div style="color:var(--neon-cyan);margin-bottom:6px;">Спецификация №1 (ЗКК 51 от 30.10.2026)</div>
+                        <div>Купол d5.0, RAL 7024, МПК 2 мм, Итого: 282 250 ₽</div>
+                        <button class="sim-btn" onclick="checkItem(this, 3)">✓ Терминал ПЭК Красноярск, Котельникова 9Б</button>`
+                },
+                {
+                    name: '3. Реестр и Счет',
+                    routeIdx: 4,
+                    tbLeft: 'Реестр_2026.xlsm',
+                    tbRight: 'MAX Web — ООО ЗКК',
+                    flyText: '⇄ ЗАПРОС СЧЕТА 141 125 ₽',
+                    leftTitle: 'Excel: Реестр от 10.11.2026.xlsm',
+                    rightTitle: 'MAX Web: Чат «ООО ЗКК» (Бухгалтерия)',
+                    title: 'Проверка остатка в реестре и запрос счета',
+                    desc: 'Проверяем в реестре форму собственности (ДД), остаток (141 125 ₽) и контрагента (ООО ЗКК), затем запрашиваем счет у бухгалтерии в MAX.',
+                    task: 'Задача: Кликните по ячейке «Остаток» (141 125) в Excel, затем отправьте запрос в MAX.',
+                    checks: ['Проверена форма собственности: ДД (Дилер)', 'Сверен остаток к оплате: 141 125 руб.', 'Запрошен счет на оплату в чате ООО ЗКК'],
+                    warn: 'Для ООО ЗКК счет запрашиваем в MAX. Для ИП ГВВ — формируем сами, для материалов — у Насти Головачевой.',
+                    leftHTML: `
+                        <table class="excel-table">
+                            <tr><th>Договор</th><th>Форма</th><th>Сумма</th><th>Остаток</th><th>Контрагент</th></tr>
+                            <tr><td>ЗКК 51.1</td><td>ДД</td><td>282 250</td><td class="excel-cell" onclick="selectExcel(this)">141 125</td><td>ООО ЗКК</td></tr>
+                        </table>`,
+                    rightHTML: `
+                        <div class="script-preview">Добрый день! Нужен счет на оплату остатка оплаты для договора ЗКК 51 Дилер. Сумма - 141 125 рублей.</div>
+                        <button class="sim-btn" onclick="sendZkkRequest()">Отправить запрос в MAX (ООО ЗКК)</button>`
+                }
+                ,
+                {
+                    name: '4. Выгрузка в Radist',
+                    routeIdx: 5,
+                    tbLeft: 'Папка ОТГРУЖЕНО',
+                    tbRight: 'Radist.Online — Чат',
+                    flyText: '⇄ ВЫГРУЗКА ПАКЕТА КЛИЕНТУ',
+                    leftTitle: 'Дублёр: Файлы из папки ЗКК 51',
+                    rightTitle: 'Ноутбук: Синкора → Radist.Online (Чат клиента)',
+                    title: 'Отправка трека, фото/видео и контакта монтажника',
+                    desc: 'Берём готовые шаблоны из Книги скриптов (кнопка ниже откроет их уже с данными этого заказа!), переносим вложения с левого монитора и отправляем клиенту.',
+                    task: 'Задача: Нажмите все 4 кнопки отправки элементов в чат Radist.Online.',
+                    checks: ['Скрипт приветствия (+4 МСК) + трек ПЭК (хранение 2 дня)', 'Прикреплена накладная ПЭК, фото и видео короба', 'Видео сборки каркаса (нестандарт) + инструкция', 'Контакт монтажника Григория (+7 977 089-83-31) и счёт 141 125 ₽'],
+                    warn: 'Обязательно предупреждаем о графике сервиса до 15:00 по МСК (+4 часа) и 2 днях бесплатного хранения в ПЭК!',
+                    leftHTML: `<div style="color:var(--neon-cyan); margin-bottom:6px;">Из папки ЗКК 51:</div><div>📄 Накладная ПЭК.pdf</div><div>📷 Фото упаковки (3–15 шт.)</div><div>🎬 Видео короба + сборка каркаса</div><div style="margin-top:10px;"><button type="button" class="sim-btn" style="border-color:var(--neon-cyan); color:var(--neon-cyan);" onclick="openSimScripts()">⚡ Открыть Книгу скриптов для ЗКК 51 ↗</button></div>`,
+                    rightHTML: `
+                        <div class="script-preview" style="font-size:10.5px;">Чат Radist.Online · Заказ ЗКК 51 (Трек: 4299 7427 6632)</div>
+                        <button class="sim-btn" onclick="checkItem(this, 4)">1. Приветствие (+4 МСК) + Трек ПЭК</button>
+                        <button class="sim-btn" onclick="checkItem(this, 4)">2. Накладная ПЭК + Фото/Видео короба</button>
+                        <button class="sim-btn" onclick="checkItem(this, 4)">3. Видео каркаса + Инструкция</button>
+                        <button class="sim-btn" onclick="checkItem(this, 4)">4. Монтажник Григорий + Счёт 141 125 ₽</button>`
+                },
+                {
+                    name: '5. Стадия в Синкору',
+                    routeIdx: 5,
+                    tbLeft: 'Реестр_2026.xlsm',
+                    tbRight: 'Синкора — Карточка сделки',
+                    flyText: '⇄ ФИКСАЦИЯ СТАДИИ СДЕЛКИ',
+                    leftTitle: 'Дублёр: Контроль реестра',
+                    rightTitle: 'Ноутбук: Воронка Синкора — ЗКК 51 Дилер',
+                    title: 'Перевод сделки на стадию «Товар отправлен»',
+                    desc: 'После выгрузки всех материалов клиенту фиксируем актуальный этап сделки в воронке Производство (Купол365).',
+                    task: 'Задача: Нажмите на правильную стадию воронки в Синкоре на экране ноутбука.',
+                    checks: ['Все файлы и трек-номер ушли клиенту', 'Сделка переведена на этап «Товар отправлен клиенту»'],
+                    warn: 'Не оставляйте отгруженную сделку на стадии «Товар готов к отправке»!',
+                    leftHTML: `<div style="color:var(--neon-cyan);">Статус по договору ЗКК 51:</div><div>Отгружено: 13.11.2026 | Счет запрошен</div>`,
+                    rightHTML: `
+                        <div class="b24-stages">
+                            <span class="b24-stage" onclick="checkStage(false)">Аванс получен</span>
+                            <span class="b24-stage" onclick="checkStage(false)">Товар готов</span>
+                            <span class="b24-stage" onclick="checkStage(true)">Товар отправлен клиенту</span>
+                            <span class="b24-stage" onclick="checkStage(false)">Оплата полная</span>
+                        </div>`
+                },
+                {
+                    name: '6. Реакция в MAX ✅',
+                    routeIdx: 6,
+                    tbLeft: 'Папка ОТГРУЖЕНО',
+                    tbRight: 'MAX Web — Отгрузка',
+                    flyText: '⇄ ЗАКРЫТИЕ ЗАЯВКИ В ЧАТЕ',
+                    leftTitle: 'Дублёр: Архив отгрузки закрыт',
+                    rightTitle: 'MAX Web — Чат «Отгрузка КУПОЛ 365»',
+                    title: 'Постановка реакции ✅ на сообщение в MAX',
+                    desc: 'Обязательный финальный шаг! Возвращаемся в беседу «Отгрузка КУПОЛ 365» и ставим реакцию на сообщение от Светланы Муравлевой, чтобы коллеги видели, что отгрузка разнесена.',
+                    task: 'Задача: Нажмите кнопку «Поставить реакцию ✅» под сообщением в MAX.',
+                    checks: ['Сделка в Синкору на стадии «Товар отправлен»', 'Поставлена реакция ✅ на сообщение об отгрузке в MAX'],
+                    warn: 'Без реакции в чате MAX другие менеджеры могут начать повторно разбирать эту отгрузку!',
+                    leftHTML: `<div style="color:var(--neon-cyan);">Архив 13.11 / ЗКК 51:</div><div>Все файлы сохранены и выгружены клиенту.</div>`,
+                    rightHTML: `
+                        <div class="max-ui">
+                            <div class="max-sidebar">
+                                <div class="max-chat-item active">Отгрузка КУПОЛ 365</div>
+                            </div>
+                            <div class="max-feed">
+                                <div class="max-msg">
+                                    <div class="max-fwd">↪ Производство · Муравлева Светлана</div>
+                                    <div>Купол 5м с дверью, договор <b>ЗКК 51</b> г. Красноярск</div>
+                                    <div class="react-bar">
+                                        <button class="react-btn" onclick="setMaxReaction(this)">✅ Поставить реакцию</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`
+                }
+            ],
+            tomorrow: [
+                {
+                    name: '1. Список С. Муравлевой',
+                    routeIdx: 5,
+                    tbLeft: 'Реестр_2026.xlsm',
+                    tbRight: 'Битрикс24 — Чат заявок',
+                    flyText: '⇄ СВЕРКА ПЛАНА ОТГРУЗОК',
+                    leftTitle: 'Дублёр: Проверка сделок (2954, 2976)',
+                    rightTitle: 'Ноутбук: Чат «Заявки по договорам (cupol365)»',
+                    title: 'Сбор списка планируемых отгрузок на завтра / ПН',
+                    desc: 'Светлана Муравлева присылает фото доски или записки со списком заказов. Важно: в пятницу уведомляем об отгрузке на понедельник!',
+                    task: 'Задача: Нажмите «Принять список в работу (2954, 2976)» на экране ноутбука.',
+                    checks: ['Открыт чат «Заявки по договорам»', 'Учтено правило пятницы (перенос на ПН)', 'Сделки найдены на стадии «Аванс получен»'],
+                    warn: 'Если сегодня пятница, в сообщении клиенту указываем дату понедельника (например, 16.11.2026)!',
+                    leftHTML: `<div style="color:var(--neon-cyan);">Заказы в плане на 16.11 (ПН):</div><div>• Договор 2954 — ИП Акопян А.Г.</div><div>• Договор 2976 — 5м + дверь</div>`,
+                    rightHTML: `<div class="script-preview">Фото записки (С. Муравлева): 16.11 ПН — 2954 (6х10), 2976 (5м + дверь)</div><button class="sim-btn" onclick="completeStep('Список принят! Найдены сделки в Синкору.')">Принять список в работу (2954, 2976)</button>`
+                },
+                {
+                    name: '2. Уведомление и Стадия',
+                    routeIdx: 5,
+                    tbLeft: 'Radist.Online — Чат',
+                    tbRight: 'Битрикс24 — Сделка 2954',
+                    flyText: '⇄ УВЕДОМЛЕНИЕ + ГОТОВНОСТЬ',
+                    leftTitle: 'Дублёр: Radist.Online — ИП Акопян А.Г.',
+                    rightTitle: 'Ноутбук: Сделка 2954 — Воронка',
+                    title: 'Уведомление клиента и перевод стадии в Синкору',
+                    desc: 'Предупреждаем клиента о дате отгрузки (чтобы он мог оформить отложенную доставку) и переводим сделку в «Товар готов к отправке».',
+                    task: 'Задача: Отправьте уведомление в Radist и выберите стадию «Товар готов к отправке».',
+                    checks: ['Отправлено уведомление о дате отгрузки', 'Стадия изменена на «Товар готов к отправке»'],
+                    warn: 'Сначала отправляем сообщение в Radist, затем меняем стадию в сделке!',
+                    leftHTML: `<div class="script-preview">Добрый день! Отгрузка вашего заказа запланирована на понедельник (16.11.2026).</div><button class="sim-btn" onclick="checkItem(this, 2)">Отправить в Radist</button>`,
+                    rightHTML: `<div class="b24-stages"><span class="b24-stage">Аванс получен</span><span class="b24-stage" onclick="checkItem(this, 2)">Товар готов к отправке</span></div>`
+                }
+            ],
+            fiz_link: [
+                {
+                    name: '1. Сверка и ссылка Синкоры',
+                    routeIdx: 3,
+                    tbLeft: 'Реестр_2026.xlsm',
+                    tbRight: 'Синкора — Оплата',
+                    flyText: '⇄ ГЕНЕРАЦИЯ ССЫЛКИ ТОЧКА',
+                    leftTitle: 'Excel: Реестр — Договор № 3012 (Физ. лицо)',
+                    rightTitle: 'Ноутбук: Синкора — Принять оплату (Банк Точка)',
+                    title: 'Проверка остатка 185 000 ₽ и формирование ссылки',
+                    desc: 'Заказ отгружен в ПЭК. Проверяем в Реестре остаток по физ. лицу (185 000 ₽) и формируем платёжную ссылку Банка Точка в карточке сделки.',
+                    task: 'Задача: Выделите ячейку «185 000» в Excel, затем сформируйте ссылку в Синкоре.',
+                    checks: ['Сверен остаток 185 000 ₽ в Реестре', 'Сформирована ссылка на оплату Банка Точка'],
+                    warn: 'Помним распоряжение от 27.11: к каждой платёжной ссылке обязательно прикладываем пояснение про сертификаты Минцифры!',
+                    leftHTML: `<table class="excel-table"><tr><th>Договор</th><th>Клиент</th><th>Сумма</th><th>Остаток</th></tr><tr><td>3012</td><td>Соколов А.В.</td><td>370 000</td><td class="excel-cell" onclick="selectExcel(this)">185 000</td></tr></table>`,
+                    rightHTML: `<div class="script-preview">Синкора → Принять оплату → Сумма: 185 000 ₽ (Банк Точка)</div><button class="sim-btn" onclick="if(!excelPicked){failStep('Сначала выделите остаток 185 000 в Excel!');}else{completeStep('Ссылка Банка Точка сформирована!');}">Сформировать ссылку на оплату</button>`
+                },
+                {
+                    name: '2. Radist + Минцифры + Реакция',
+                    routeIdx: 5,
+                    tbLeft: 'Папка ОТГРУЖЕНО',
+                    tbRight: 'Radist.Online + MAX',
+                    flyText: '⇄ ОТПРАВКА ССЫЛКИ И QR',
+                    leftTitle: 'Дублёр: Трек ПЭК + Инструкция с дверью',
+                    rightTitle: 'Ноутбук: Radist.Online (Соколов А.В.)',
+                    title: 'Отправка ссылки с пояснением Минцифры и реакция в MAX',
+                    desc: 'Отправляем клиенту трек ПЭК, ссылку на оплату с обязательным текстом о сертификатах Минцифры / Яндекс Браузере / QR-коде и ставим реакцию в MAX.',
+                    task: 'Задача: Нажмите обе кнопки отправки в Radist и поставьте реакцию в MAX.',
+                    checks: ['Отправлен трек ПЭК и фото упаковки', 'Отправлена ссылка + текст о сертификатах Минцифры', 'Поставлена реакция ✅ в чате MAX'],
+                    warn: 'Без пояснения про сертификаты Минцифры браузер клиента может заблокировать переход по ссылке!',
+                    leftHTML: `<div style="color:var(--neon-cyan);">Пакет для Соколова А.В.:</div><div>📄 Трек ПЭК + фото короба</div><div>🔗 Ссылка Точка + текст НСПК</div>`,
+                    rightHTML: `<button class="sim-btn" onclick="checkItem(this, 3)">1. Отправить трек ПЭК + фото</button><button class="sim-btn" onclick="checkItem(this, 3)">2. Отправить ссылку + текст Минцифры</button><button class="sim-btn" onclick="checkItem(this, 3)">3. Поставить реакцию ✅ в MAX</button>`
+                }
+            ],
+            fiz_cash: [
+                {
+                    name: '1. Сверка наличного расчёта',
+                    routeIdx: 3,
+                    tbLeft: 'Реестр_2026.xlsm',
+                    tbRight: 'Синкора — Сделка',
+                    flyText: '⇄ ПРОВЕРКА ОПЛАТЫ В ОФИСЕ',
+                    leftTitle: 'Excel: Реестр — Договор № 3018 (Наличные)',
+                    rightTitle: 'Ноутбук: Карточка сделки № 3018',
+                    title: 'Проверка остатка 120 000 ₽ для внесения в офис',
+                    desc: 'По договору предусмотрена оплата остатка наличными в офисе. Ссылку не формируем — уточняем у клиента удобное время визита.',
+                    task: 'Задача: Выделите ячейку «120 000» в Excel и подтвердите сверку.',
+                    checks: ['В Реестре подтверждён способ оплаты: Наличные в офисе', 'Сверен остаток 120 000 ₽'],
+                    warn: 'Обязательно передаём информацию в офис, чтобы клиента ожидали к назначенному времени!',
+                    leftHTML: `<table class="excel-table"><tr><th>Договор</th><th>Оплата</th><th>Сумма</th><th>Остаток</th></tr><tr><td>3018</td><td>Наличные</td><td>240 000</td><td class="excel-cell" onclick="selectExcel(this)">120 000</td></tr></table>`,
+                    rightHTML: `<button class="sim-btn" onclick="if(!excelPicked){failStep('Выделите остаток 120 000 в Excel!');}else{completeStep('Остаток 120 000 ₽ сверен, переходим к приглашению в офис.');}">Подтвердить условия договора</button>`
+                },
+                {
+                    name: '2. Приглашение в офис + MAX',
+                    routeIdx: 5,
+                    tbLeft: 'Папка ОТГРУЖЕНО',
+                    tbRight: 'Radist.Online',
+                    flyText: '⇄ СОГЛАСОВАНИЕ ВИЗИТА',
+                    leftTitle: 'Дублёр: Отгрузка оформлена',
+                    rightTitle: 'Ноутбук: Radist.Online — Приглашение в офис',
+                    title: 'Отправка трека и согласование визита в офис',
+                    desc: 'Направляем клиенту трек-номер и просим сообщить удобный день и время для внесения остатка в офисе.',
+                    task: 'Задача: Отправьте приглашение в офис и поставьте реакцию в MAX.',
+                    checks: ['Отправлен скрипт приглашения в офис', 'Поставлена реакция ✅ в MAX'],
+                    warn: 'Не забудьте зафиксировать стадию «Товар отправлен клиенту» в Синкоре.',
+                    leftHTML: `<div class="script-preview">Ожидаем от Вас оплату второй части суммы - 120 000 рублей. Сообщите, пожалуйста, когда удобно будет подъехать в офис...</div>`,
+                    rightHTML: `<button class="sim-btn" onclick="checkItem(this, 2)">1. Отправить скрипт в Radist</button><button class="sim-btn" onclick="checkItem(this, 2)">2. Поставить реакцию ✅ в MAX</button>`
+                }
+            ],
+            ur_mat: [
+                {
+                    name: '1. Реестр и запрос А. Головачевой',
+                    routeIdx: 4,
+                    tbLeft: 'Реестр_2026.xlsm',
+                    tbRight: 'MAX Web — А. Головачева',
+                    flyText: '⇄ ЗАПРОС СЧЁТА НА МАТЕРИАЛЫ',
+                    leftTitle: 'Excel: Реестр — Договор № 3024 (Юр. лицо · Материалы)',
+                    rightTitle: 'Ноутбук: MAX Web — Анастасия Головачева',
+                    title: 'Сверка остатка 215 000 ₽ и запрос счёта на материалы',
+                    desc: 'По договору с юр. лицом остаток закрывается счётом на материалы. Выделяем сумму в Реестре и запрашиваем счёт у Анастасии Головачевой.',
+                    task: 'Задача: Выделите ячейку «215 000» в Excel, затем отправьте запрос Анастасии Головачевой.',
+                    checks: ['В Реестре подтверждён тип оплаты: Юр. лицо (материалы)', 'Сверен остаток 215 000 ₽', 'Запрошен счёт на материалы у Анастасии Головачевой'],
+                    warn: 'Для оплаты материалами счёт самостоятельно в Синкоре не выставляем — запрашиваем у Анастасии Головачевой!',
+                    leftHTML: `<table class="excel-table"><tr><th>Договор</th><th>Тип</th><th>Сумма</th><th>Остаток</th></tr><tr><td>3024</td><td>ЮЛ (Мат.)</td><td>430 000</td><td class="excel-cell" onclick="selectExcel(this)">215 000</td></tr></table>`,
+                    rightHTML: `<div class="script-preview">Анастасия, добрый день! Нужен счёт на материалы по договору № 3024 (ООО «СтройГрупп»), остаток — 215 000 рублей.</div><button class="sim-btn" onclick="if(!excelPicked){failStep('Сначала выделите остаток 215 000 в Excel!');}else{completeStep('Запрос на счёт по материалам отправлен Анастасии Головачевой!');}">Отправить запрос А. Головачевой</button>`
+                },
+                {
+                    name: '2. Radist + Счёт + Реакция MAX',
+                    routeIdx: 5,
+                    tbLeft: 'Папка ОТГРУЖЕНО',
+                    tbRight: 'Radist.Online + MAX',
+                    flyText: '⇄ ОТПРАВКА СЧЁТА И ТРЕКА',
+                    leftTitle: 'Дублёр: Накладная ПЭК + Счёт на материалы.pdf',
+                    rightTitle: 'Ноутбук: Radist.Online (ООО «СтройГрупп»)',
+                    title: 'Отправка трека, счёта на материалы и закрытие в MAX',
+                    desc: 'Отправляем клиенту в Radist.Online трек ПЭК, фото/видео упаковки и готовый счёт на материалы с просьбой прислать платёжное поручение.',
+                    task: 'Задача: Выполните 3 действия в Radist.Online и поставьте реакцию в MAX.',
+                    checks: ['Отправлен трек ПЭК и фото упаковки', 'Прикреплён счёт на 215 000 ₽ (запрос ПП)', 'Поставлена реакция ✅ в MAX'],
+                    warn: 'Закрывающие документы (УПД) для юр. лица передаём строго через ЭДО Контур Диадок или оригиналом (Приказ 22.09)!',
+                    leftHTML: `<div style="color:var(--neon-cyan);">Пакет для ООО «СтройГрупп»:</div><div>📄 Трек ПЭК + фото коробов</div><div>📄 Счёт на материалы (215 000 ₽)</div>`,
+                    rightHTML: `<button class="sim-btn" onclick="checkItem(this, 3)">1. Отправить трек ПЭК + фото</button><button class="sim-btn" onclick="checkItem(this, 3)">2. Отправить счёт на 215 000 ₽</button><button class="sim-btn" onclick="checkItem(this, 3)">3. Поставить реакцию ✅ в MAX</button>`
+                }
+            ],
+            ur_bill: [
+                {
+                    name: '1. Сверка и счёт из Синкоры',
+                    routeIdx: 3,
+                    tbLeft: 'Реестр_2026.xlsm',
+                    tbRight: 'Синкора — Счёт ЮЛ',
+                    flyText: '⇄ ФОРМИРОВАНИЕ СЧЁТА В СИНКОРЕ',
+                    leftTitle: 'Excel: Реестр — Договор № 3031 (ИП Гутфройнд В.В.)',
+                    rightTitle: 'Ноутбук: Синкора — Выставить счёт юр. лицу',
+                    title: 'Проверка остатка 190 000 ₽ и выгрузка счёта из Синкоры',
+                    desc: 'Контрагент по договору — ИП Гутфройнд В.В., расчёт по безналичному счёту из Синкоры. Сверяем остаток в Реестре и формируем счёт PDF.',
+                    task: 'Задача: Выделите ячейку «190 000» в Excel и сформируйте счёт в Синкоре.',
+                    checks: ['Подтверждён контрагент ИП Гутфройнд В.В.', 'Сверен остаток 190 000 ₽ в Реестре', 'Сформирован счёт на оплату из Синкоры'],
+                    warn: 'Сверьте реквизиты юр. лица покупателя и номер договора в назначении платежа счёта!',
+                    leftHTML: `<table class="excel-table"><tr><th>Договор</th><th>Юрлицо</th><th>Сумма</th><th>Остаток</th></tr><tr><td>3031</td><td>ИП ГВВ</td><td>380 000</td><td class="excel-cell" onclick="selectExcel(this)">190 000</td></tr></table>`,
+                    rightHTML: `<div class="script-preview">Синкора → Документы → Счёт на оплату остатка (190 000 ₽, ИП Гутфройнд В.В.)</div><button class="sim-btn" onclick="if(!excelPicked){failStep('Выделите остаток 190 000 в Excel!');}else{completeStep('Счёт из Синкоры сформирован и сохранён в папку договора!');}">Сформировать счёт PDF</button>`
+                },
+                {
+                    name: '2. Radist + Синкора + Реакция',
+                    routeIdx: 6,
+                    tbLeft: 'Папка ОТГРУЖЕНО',
+                    tbRight: 'Radist.Online + MAX',
+                    flyText: '⇄ ЗАВЕРШЕНИЕ ОТГРУЗКИ ЮЛ',
+                    leftTitle: 'Дублёр: Трек + Счёт 190 000 ₽.pdf',
+                    rightTitle: 'Ноутбук: Radist.Online + Синкора + MAX',
+                    title: 'Отправка счёта клиенту, перевод стадии и реакция в MAX',
+                    desc: 'Отправляем в Radist.Online трек ПЭК и счёт на 190 000 ₽, переводим сделку в «Товар отправлен клиенту» и ставим реакцию ✅ в MAX.',
+                    task: 'Задача: Нажмите все 3 контрольные кнопки для завершения отгрузки.',
+                    checks: ['Отправлен трек ПЭК и счёт на 190 000 ₽', 'Стадия Синкоры: «Товар отправлен клиенту»', 'Поставлена реакция ✅ в чате MAX'],
+                    warn: 'Напомните клиенту прислать платёжное поручение в чат для оперативного снятия блокировки ПЭК.',
+                    leftHTML: `<div style="color:var(--neon-cyan);">Архив 3031 закрыт:</div><div>📄 Трек + фото + счёт PDF</div>`,
+                    rightHTML: `<button class="sim-btn" onclick="checkItem(this, 3)">1. Отправить трек и счёт в Radist</button><button class="sim-btn" onclick="checkItem(this, 3)">2. Стадия «Товар отправлен»</button><button class="sim-btn" onclick="checkItem(this, 3)">3. Поставить реакцию ✅ в MAX</button>`
+                }
+            ]
+        };
+
+        let curMode = 'dealer', curStep = 0, stepHits = 0, excelPicked = false;
+        function setMode(mode) {
+            curMode = mode; curStep = 0;
+            const sel = document.getElementById('scenarioSelect');
+            if (sel && sel.value !== mode) sel.value = mode;
+            renderStep();
+        }
+
+        const simDealsMeta = {
+            dealer: { deal: 'ЗКК 51', client: 'Дилер (Красноярск)', track: '4299 7427 6632', sum: '141 125' },
+            fiz_link: { deal: '3012', client: 'Соколов А.В.', track: '4299 7726 7783', sum: '185 000' },
+            fiz_cash: { deal: '3018', client: 'Заказчик (Офис)', track: '4299 7726 8810', sum: '120 000' },
+            ur_mat: { deal: '3024', client: 'ООО «СтройГрупп»', track: '4299 7726 9104', sum: '215 000' },
+            ur_bill: { deal: '3031', client: 'Контрагент ИП ГВВ', track: '4299 7726 9550', sum: '190 000' },
+            pec_block: { deal: '3064', client: 'Дмитрий (Воронеж)', track: '4299 8810 2214', sum: '240 000' },
+            tomorrow: { deal: '2954', client: 'ИП Акопян А.Г.', track: '', sum: '' }
+        };
+
+        function openSimScripts() {
+            const meta = simDealsMeta[curMode] || {};
+            const qs = new URLSearchParams();
+            if (meta.deal) qs.set('deal', meta.deal);
+            if (meta.client) qs.set('client', meta.client);
+            if (meta.track) qs.set('track', meta.track);
+            if (meta.sum) qs.set('sum', meta.sum);
+            window.open('scripts-hub.html?' + qs.toString(), '_blank');
+        }
+
+        function renderStep() {
+            const list = scenariosDB[curMode];
+            const st = list[curStep];
+            stepHits = 0; excelPicked = false;
+
+            document.getElementById('stepTrack').innerHTML = list.map((s, i) =>
+                `<div class="step-pill ${i === curStep ? 'active' : (i < curStep ? 'done' : '')}" onclick="curStep=${i};renderStep()">${s.name}</div>`
+            ).join('');
+
+            document.getElementById('stepTag').textContent = `ШАГ ${curStep + 1} ИЗ ${list.length}`;
+            document.getElementById('stepTitle').textContent = st.title;
+            document.getElementById('stepDesc').textContent = st.desc;
+            document.getElementById('stepTask').textContent = st.task;
+            document.getElementById('stepChecklist').innerHTML = st.checks.map(c => `<div class="chk-row">☐ ${c}</div>`).join('');
+            document.getElementById('stepWarn').textContent = st.warn;
+
+            document.getElementById('tbLeftApp').textContent = st.tbLeft;
+            document.getElementById('tbRightApp').textContent = st.tbRight;
+            document.getElementById('leftWinTitle').textContent = st.leftTitle;
+            document.getElementById('rightWinTitle').textContent = st.rightTitle;
+            const lAddr = document.getElementById('leftAddrText');
+            const rAddr = document.getElementById('rightAddrText');
+            if (lAddr) lAddr.textContent = st.leftTitle;
+            if (rAddr) rAddr.textContent = st.rightTitle;
+            document.getElementById('leftWinBody').innerHTML = st.leftHTML;
+            document.getElementById('rightWinBody').innerHTML = st.rightHTML;
+
+            const msg = document.getElementById('statusMsg');
+            msg.className = 'status-msg'; msg.textContent = '';
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+
+        function markChecksDone() {
+            document.querySelectorAll('.chk-row').forEach(r => {
+                r.classList.add('done');
+                r.textContent = r.textContent.replace('☐', '☑');
+            });
+        }
+
+        scenariosDB.pec_block = [
+            {
+                name: '1. Контроль блокировки ПЭК',
+                routeIdx: 3,
+                tbLeft: 'Реестр_2026.xlsm',
+                tbRight: 'Синкора + ПЭК API',
+                flyText: '⇄ БЛОКИРОВКА ДО ОПЛАТЫ',
+                leftTitle: 'Excel: Реестр — Договор № 3064 (Остаток 240 000 ₽)',
+                rightTitle: 'Ноутбук: Статус груза ПЭК (Положение 08.12.2026)',
+                title: 'Постановка запрета выдачи до прибытия на терминал ПЭК',
+                desc: 'По Положению от 08.12.2026 при неоплате остатка ставится блокировка выдачи до прибытия груза на терминал. Срок бесплатного хранения в ПЭК — 2 дня, трек передаётся в течение 2 дней.',
+                task: 'Задача: Выделите ячейку «240 000» в Excel и активируйте запрет выдачи в ПЭК.',
+                checks: ['Сверен неоплаченный остаток 240 000 ₽', 'Установлена блокировка выдачи в ПЭК до прибытия', 'Учтено бесплатное хранение 2 дня и вес элемента ≤ 30 кг'],
+                warn: 'Если оплата придёт в выходной или праздничный день, снять блокировку сможем только в рабочий день!',
+                leftHTML: `<table class="excel-table"><tr><th>Договор</th><th>Город</th><th>Сумма</th><th>Остаток</th></tr><tr><td>3064</td><td>Воронеж</td><td>480 000</td><td class="excel-cell" onclick="selectExcel(this)">240 000</td></tr></table>`,
+                rightHTML: `<div class="script-preview">Груз № 4299 8810 2214 в пути. Остаток 240 000 ₽ не внесён.</div><button class="sim-btn" onclick="if(!excelPicked){failStep('Выделите остаток 240 000 в Excel!');}else{completeStep('Запрет выдачи в ПЭК активирован по Положению от 08.12.2026!');}">Поставить блокировку выдачи ПЭК</button>`
+            },
+            {
+                name: '2. Скрипт + Минцифры + Снятие',
+                routeIdx: 6,
+                tbLeft: 'Папка ОТГРУЖЕНО',
+                tbRight: 'Radist.Online + MAX',
+                flyText: '⇄ УВЕДОМЛЕНИЕ О БЛОКИРОВКЕ',
+                leftTitle: 'Дублёр: Ссылка Точка + Текст НСПК',
+                rightTitle: 'Ноутбук: Radist.Online (Предупреждение о сроке оплаты)',
+                title: 'Уведомление о дате оплаты (-1 день) и правилах разгрузки',
+                desc: 'Направляем клиенту предупреждение о блокировке, 2 днях бесплатного хранения в ПЭК, весе элемента ≤ 30 кг при самостоятельной разгрузке и ссылку с текстом про сертификаты Минцифры.',
+                task: 'Задача: Нажмите все 3 контрольные кнопки для завершения сценария.',
+                checks: ['Отправлен скрипт о блокировке и 2 днях хранения ПЭК', 'Приложено пояснение о сертификатах Минцифры / QR', 'Поставлена реакция ✅ в чате MAX'],
+                warn: 'После получения чека от клиента не забудьте сразу снять запрет выдачи в ПЭК!',
+                leftHTML: `<div style="color:var(--neon-cyan);">Памятка 08.12.2026:</div><div>• Хранение в ПЭК: 2 дня</div><div>• Макс. вес элемента: ≤ 30 кг</div>`,
+                rightHTML: `<button class="sim-btn" onclick="checkItem(this, 3)">1. Предупредить о блокировке и 2 днях ПЭК</button><button class="sim-btn" onclick="checkItem(this, 3)">2. Отправить ссылку + сертификаты Минцифры</button><button class="sim-btn" onclick="checkItem(this, 3)">3. Поставить реакцию ✅ в MAX</button>`
+            }
+        ];
+
+        function completeStep(text) {
+            markChecksDone();
+            const msg = document.getElementById('statusMsg');
+            msg.className = 'status-msg ok';
+            msg.textContent = '✓ ' + text;
+            const list = scenariosDB[curMode];
+            const btn = document.getElementById('nextBtn');
+            btn.style.display = 'block';
+            const isLast = curStep >= list.length - 1;
+            btn.textContent = !isLast ? 'Перейти к следующему шагу →' : '✓ Сценарий пройден! Начать заново';
+            if (isLast) {
+                try {
+                    const u = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+                    const uid = u ? u.id : 'guest';
+                    const all = JSON.parse(localStorage.getItem('cupol_staff_progress') || '{}');
+                    all[uid] = Object.assign({}, all[uid] || {}, { dispatchPassed: true, dispatchDate: new Date().toLocaleDateString('ru-RU') });
+                    localStorage.setItem('cupol_staff_progress', JSON.stringify(all));
+                } catch (e) {}
+            }
+        }
+
+        function failStep(text) {
+            const msg = document.getElementById('statusMsg');
+            msg.className = 'status-msg err';
+            msg.textContent = '✕ ' + text;
+        }
+
+        function checkFolder(ok, el) {
+            if (ok) { el.style.borderColor = 'var(--neon-cyan)'; completeStep('Файлы разложены в папку договора внутри даты!'); }
+            else { failStep('Ошибка! Нужна папка с номером договора внутри папки сегодняшней даты.'); }
+        }
+
+        function checkItem(btn, total) {
+            if (!btn.classList.contains('checked')) {
+                btn.classList.add('checked');
+                stepHits++;
+                if (stepHits >= total) completeStep('Все контрольные пункты на обоих экранах проверены!');
+            }
+        }
+
+        function selectExcel(td) { td.classList.add('selected'); excelPicked = true; }
+        function sendZkkRequest() {
+            if (!excelPicked) failStep('Сначала выделите ячейку «Остаток» (141 125) в Excel!');
+            else completeStep('Остаток сверен, запрос счета отправлен в MAX на ООО ЗКК!');
+        }
+
+        function checkStage(ok) {
+            if (ok) completeStep('Стадия сделки переведена на «Товар отправлен клиенту»!');
+            else failStep('Неверная стадия! Выберите этап «Товар отправлен клиенту».');
+        }
+
+        function setMaxReaction(btn) {
+            btn.classList.add('reacted');
+            btn.textContent = '✅ 1 (Отгрузка разнесена)';
+            completeStep('Реакция ✅ 1 поставлена в чате MAX! Отгрузка полностью закрыта.');
+        }
+
+        function nextStep() {
+            const list = scenariosDB[curMode];
+            curStep = curStep < list.length - 1 ? curStep + 1 : 0;
+            renderStep();
+        }
+
+        renderStep();
+    </script>
+<script src="app.js"></script>
+</body>
+</html>

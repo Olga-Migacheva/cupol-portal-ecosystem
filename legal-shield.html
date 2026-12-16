@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Юридический щит, Сроки и Акции</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-gold: rgba(229, 199, 107, 0.38);
+            --gold-accent: #e5c76b;
+            --bronze-accent: #a89d8b;
+            --rose-accent: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', -apple-system, sans-serif;
+            --transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 10%, rgba(229, 199, 107, 0.05), transparent 42%),
+                              radial-gradient(circle at 15% 85%, rgba(251, 113, 133, 0.04), transparent 42%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 104px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 80px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .back-link { font-size: 13px; color: var(--gold-accent); text-decoration: none; transition: var(--transition); }
+        .back-link:hover { color: var(--rose-accent); }
+
+        .ls-wrap { max-width: 1400px; margin: 0 auto; }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; }
+
+        .tabs-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+        .tab-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 14px 16px; text-align: left; color: var(--text-muted);
+            font-family: var(--font-core); font-size: 13px; cursor: pointer; transition: var(--transition);
+        }
+        .tab-btn small { display: block; font-size: 10.5px; color: var(--gold-accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+        .tab-btn:hover, .tab-btn.active { border-color: var(--gold-accent); color: var(--text-primary); background: rgba(229, 199, 107, 0.08); }
+
+        .sec-panel { display: none; }
+        .sec-panel.active { display: block; }
+
+        .shield-grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+        .topic-list { display: flex; flex-direction: column; gap: 10px; }
+        .topic-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 13px 15px; text-align: left; color: var(--text-muted);
+            font-family: var(--font-core); font-size: 13px; cursor: pointer; transition: var(--transition);
+        }
+        .topic-btn:hover, .topic-btn.active { border-color: var(--gold-accent); color: var(--text-primary); background: rgba(229, 199, 107, 0.07); }
+        .topic-btn.active { border-left: 3px solid var(--rose-accent); }
+
+        .work-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 24px; }
+        .clause-tag { font-size: 11px; color: var(--rose-accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .ans-box {
+            background: rgba(7, 10, 18, 0.8); border: 1px solid var(--border-gold);
+            padding: 16px; font-size: 13.5px; color: var(--text-primary);
+            white-space: pre-line; line-height: 1.6; margin: 14px 0;
+        }
+        .btn-gold {
+            background: rgba(229, 199, 107, 0.12); border: 1px solid var(--gold-accent);
+            color: var(--gold-accent); padding: 9px 16px; font-family: var(--font-core);
+            font-size: 12.5px; cursor: pointer; transition: var(--transition);
+        }
+        .btn-gold:hover { background: var(--gold-accent); color: #0b0f19; }
+
+        .norm-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 24px; }
+        .norm-tbl { width: 100%; border-collapse: collapse; background: var(--bg-card); font-size: 13px; }
+        .norm-tbl th, .norm-tbl td { border: 1px solid var(--border-color); padding: 11px 14px; text-align: left; }
+        .norm-tbl th { color: var(--gold-accent); font-size: 11px; text-transform: uppercase; background: rgba(229, 199, 107, 0.06); }
+
+        .promo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+        .promo-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 3px solid var(--gold-accent); padding: 18px 20px; }
+        @media (max-width: 980px) { .tabs-row, .shield-grid, .norm-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder"></div>
+        <div class="nav-links">
+            <a href="simulator.html" class="back-link">Служба Сервиса</a>
+            <a href="orders-standards.html" class="back-link">Приказы</a>
+            <a href="scripts-hub.html" class="back-link">Скрипты Radist</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+
+    <main class="ls-wrap">
+        <h1 class="page-title">Юридический щит, Нормативы сроков и Акции CUPOL365</h1>
+        <p class="page-sub">Аргументация по пунктам Договора присоединения, официальные сроки производства и монтажа из Синкоры и реестр действующих акций.</p>
+
+        <div class="tabs-row">
+            <button class="tab-btn active" onclick="switchLsTab('legal', this)">
+                <small>Договор присоединения · ЗоЗПП</small>Конструктор ответов на претензии
+            </button>
+            <button class="tab-btn" onclick="switchLsTab('norms', this)">
+                <small>Справочник из Синкоры</small>Сроки изготовления и монтажа
+            </button>
+            <button class="tab-btn" onclick="switchLsTab('promos', this)">
+                <small>Акции (7 из 7) и Общий диск</small>Действующие акции и навигация в CRM
+            </button>
+        </div>
+
+        <!-- ВКЛАДКА 1: ЮРИДИЧЕСКИЙ ЩИТ -->
+        <section class="sec-panel active" id="panel-legal">
+            <div class="shield-grid">
+                <div class="topic-list" id="legalMenu"></div>
+                <div class="work-card" id="legalDetail"></div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 2: СРОКИ ИЗГОТОВЛЕНИЯ И МОНТАЖА ИЗ СИНКОРЫ -->
+        <section class="sec-panel" id="panel-norms">
+            <div class="norm-grid">
+                <div>
+                    <div style="font-size:12px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;">Нормативы сроков изготовления (Синкора)</div>
+                    <table class="norm-tbl">
+                        <thead><tr><th>Тип конструкции</th><th>Параметры</th><th>Срок</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Круглая (половина открывания)</strong></td><td>Диаметры от 3 до 8 м</td><td><strong>5 рабочих дней</strong></td></tr>
+                            <tr><td><strong>Круглая с дверью</strong></td><td>2 сегмента (3–8 м) · 3 сегмента (3–6 м)</td><td><strong>10 рабочих дней</strong></td></tr>
+                            <tr><td><strong>Диаметр свыше 9 м</strong></td><td>Дверь 2 сегмента · 10, 11 и 12 м</td><td><strong>18 рабочих дней</strong></td></tr>
+                            <tr><td><strong>Гриль-беседки</strong></td><td>Половина открывания или дверь 2 сегм. + гриль</td><td><strong>5 рабочих дней</strong></td></tr>
+                            <tr><td><strong>Овальная конструкция</strong></td><td>Базовая конструкция</td><td><strong>10 рабочих дней</strong></td></tr>
+                            <tr><td><strong>Бескаркасная конструкция</strong></td><td>Половина открывания или дверь 1 сегмент</td><td><strong>10 рабочих дней</strong></td></tr>
+                            <tr><td><strong>Бюджетная конструкция</strong></td><td>Дверь 2 сегм. (3 м) · Дверь 3 сегм. (3–4 м)</td><td><strong>2 рабочих дня</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div>
+                    <div style="font-size:12px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;">Нормативы сроков монтажа и допов (Синкора)</div>
+                    <table class="norm-tbl">
+                        <thead><tr><th>Тип конструкции / Опция</th><th>Размер</th><th>Срок монтажа</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Круглые конструкции</strong></td><td>3–5,5 м · 6–8 м</td><td><strong>1–2 р.д. · 2–3 р.д.</strong></td></tr>
+                            <tr><td><strong>Круглые большие</strong></td><td>9–10 м · 11–12 м</td><td><strong>3–5 р.д. · 5–8 р.д.</strong></td></tr>
+                            <tr><td><strong>Овальные конструкции</strong></td><td>3–6 м · 6–8 м</td><td><strong>2–4 р.д. · 2–6 р.д.</strong></td></tr>
+                            <tr><td><strong>Бескаркасные конструкции</strong></td><td>3–5 м · 6–8 м</td><td><strong>1–3 р.д. · 2–4 р.д.</strong></td></tr>
+                            <tr><td><strong>Доп: Фундамент</strong></td><td>3–6 м · 7–8 м · 9–12 м</td><td><strong>+1 · +1–2 · +2–4 р.д.</strong></td></tr>
+                            <tr><td><strong>Доп: Гриль-комплект</strong></td><td>Добавляется к базовому сроку</td><td><strong>+0,5 дня</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 3: АКЦИИ И ОБЩИЙ ДИСК СИНКОРЫ -->
+        <section class="sec-panel" id="panel-promos">
+            <div style="background:rgba(229,199,107,0.07); border:1px solid var(--border-gold); padding:16px 20px; margin-bottom:18px; font-size:13px;">
+                <strong style="color:var(--gold-accent);">Где искать исходники в Синкоре (раздел «Общий диск»):</strong><br>
+                • Папка <strong>«Техническое»</strong> — паспорта, инструкции по сборке и технические регламенты.<br>
+                • Папка <strong>«Уставные документы»</strong> — карточка ИП Гутфройнд В.В., реквизиты ООО «ЗКК» и агентские документы.<br>
+                • Папка <strong>«Чертежи»</strong> — рабочие развёртки и схемы (кураторство: главный инженер Чепукас Дмитрий и инженер-конструктор Орлова Юлия).
+            </div>
+
+            <div class="promo-grid">
+                <div class="promo-card">
+                    <div class="clause-tag">Акция 01 · Монтаж</div>
+                    <h3 style="font-size:16px; margin-bottom:6px;">Монтаж в подарок при выборе 3 доп. опций</h3>
+                    <p style="font-size:13px; color:var(--text-muted);">Клиент выбирает любые 3 опции из списка (каркас алюминий, скрытое крепление, фундамент, шторы, затемнённый МПК, москитная сетка, основание из нержавейки). География: Москва и 4 области (166 городов: МО, Свердловская, Тюменская, Челябинская обл.).</p>
+                </div>
+                <div class="promo-card">
+                    <div class="clause-tag">Акция 02 · Оплата</div>
+                    <h3 style="font-size:16px; margin-bottom:6px;">Скидка 10% при оплате наличными</h3>
+                    <p style="font-size:13px; color:var(--text-muted);">Действует при оплате наличными в офисе согласно условиям договора и спецификации.</p>
+                </div>
+                <div class="promo-card">
+                    <div class="clause-tag">Акция 03 · Комплектация</div>
+                    <h3 style="font-size:16px; margin-bottom:6px;">Гриль-комплект в подарок</h3>
+                    <p style="font-size:13px; color:var(--text-muted);">Предоставляется при оформлении заказа по акционным условиям товарной матрицы.</p>
+                </div>
+                <div class="promo-card">
+                    <div class="clause-tag">Акция 04 · Логистика</div>
+                    <h3 style="font-size:16px; margin-bottom:6px;">Бесплатная доставка по России</h3>
+                    <p style="font-size:13px; color:var(--text-muted);">Действует до терминала ТК ПЭК по материковой РФ для куполов с половиной открывания (для удалённых регионов — 50% компенсация).</p>
+                </div>
+                <div class="promo-card">
+                    <div class="clause-tag">Акция 05 · Конструктив</div>
+                    <h3 style="font-size:16px; margin-bottom:6px;">Рельс из нержавеющей стали в подарок</h3>
+                    <p style="font-size:13px; color:var(--text-muted);">Направляющий рельс основания из нержавеющей стали (напомним клиенту: после первого дождя смывается только внутреннее напыление дуг).</p>
+                </div>
+                <div class="promo-card">
+                    <div class="clause-tag">Акция 06 и 07 · Доп. элементы</div>
+                    <h3 style="font-size:16px; margin-bottom:6px;">Вентклапаны до 2 шт. и петли под замок в подарок</h3>
+                    <p style="font-size:13px; color:var(--text-muted);">Вентиляционные клапаны из МПК (до 2 шт.) и петли под навесной замок включаются в спецификацию по условиям акции.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+        const legalCases = [
+            {
+                clause: 'П. 3.13 и п. 8.8 Договора присоединения · П. 4 ст. 26.1 ЗоЗПП',
+                title: 'Требование отменить заказ и вернуть аванс (без брака)',
+                essence: 'Купол изготавливается под заказ по индивидуальным параметрам Спецификации (диаметр, тип открывания, цвет RAL, модификация). Закон РФ «О защите прав потребителей» (п. 4 ст. 26.1) запрещает отказ от товара надлежащего качества с индивидуально-определёнными свойствами.',
+                answer: 'Согласно п. 3.13 и п. 8.8 Договора присоединения (а также п. 4 ст. 26.1 Закона РФ «О защите прав потребителей»), изделие изготавливается по индивидуально-определённым параметрам вашей Спецификации, поэтому отказ от товара надлежащего качества и возврат авансового платежа не производятся.\n\nМы готовы подобрать для вас удобную дату отгрузки или согласовать условия временного хранения заказа на складе.'
+            },
+            {
+                clause: 'Положение от 08.12.2026 · ТК ПЭК (2 дня бесплатного хранения)',
+                title: 'Повреждения при перевозке без акта ПЭК и платное хранение',
+                essence: 'При получении груза на терминале ПЭК Заказчик обязан осмотреть упаковку и состав мест ДО подписания накладной. По Положению от 08.12.2026 бесплатный срок хранения в терминале ПЭК — 2 дня с момента прибытия (макс. вес элемента при разгрузке ≤ 30 кг).',
+                answer: 'При получении груза в ТК ПЭК обязательна проверка целостности упаковки и количества мест до подписания транспортной накладной с составлением коммерческого акта на месте при выявлении повреждений.\n\nТакже напоминаем, что бесплатный срок хранения груза в терминале ПЭК составляет 2 дня с момента прибытия — далее хранение начисляется перевозчиком по тарифам терминала.'
+            },
+            {
+                clause: 'П. 4.3 и п. 4.3.7 Договора · Зимний прогрев 24 часа',
+                title: 'Требование письма о температуре монтажа (+10°C) и прогреве',
+                essence: 'Договор присоединения имеет полную юридическую силу (активная ссылка указана в п. 7 подписанного договора над реквизитами). Монтаж МПК допускается при температуре от +10°C, а зимой комплект должен прогреться горизонтально минимум 24 часа.',
+                answer: 'Официальное письмо от завода-изготовителя не требуется, так как все технические условия закреплены в Договоре присоединения (активная ссылка указана в пункте 7 вашего подписанного договора прямо над реквизитами).\n\nСогласно п. 4.3 и п. 4.3.7 Договора монтаж монолитного поликарбоната выполняется при температуре не ниже +10°C, а при зимней поставке комплекту необходимо прогреться горизонтально в тёплом помещении не менее 24 часов.'
+            },
+            {
+                clause: 'П. 8.1–8.2 Договора · Гарантия 1 год / 15 лет МПК / Снег 100 кг/м²',
+                title: 'Сроки гарантии и превышение снеговой нагрузки (> 100 кг/м²)',
+                essence: 'Гарантия на конструкцию и монтаж — 12 месяцев, на монолитный поликарбонат — 15 лет, на алюминиевый композит — 5 лет. Снеговая нагрузка свыше 100 кг/м² не является гарантийным случаем.',
+                answer: 'Гарантийный срок на элементы купола и монтажные работы составляет 12 месяцев с момента поставки (п. 8.1–8.2 Договора присоединения), заводская гарантия на монолитный поликарбонат — 15 лет, на алюминиевый композит — 5 лет.\n\nОбращаем внимание: по правилам эксплуатации не допускается снеговая нагрузка свыше 100 кг/м² — снег необходимо своевременно убирать путём внутреннего прогрева купола в течение ~10 минут (под присмотром), без использования лопат и жёстких щёток.'
+            },
+            {
+                clause: 'П. 8.6, п. 9.6 и п. 12.5 Договора · Сроки претензий и ЭДО / чаты',
+                title: 'Сроки рассмотрения претензий (15 дней / 14 р.д.) и юридическая сила чатов',
+                essence: 'Претензии по скрытым дефектам и некомплектности принимаются в течение 15 календарных дней; устранение недостатков по акту ТОРГ-2 — до 14 рабочих дней. Переписка в MAX и Telegram приравнена к официальным уведомлениям.',
+                answer: 'Согласно п. 9.6 и п. 8.6 Договора присоединения претензии по скрытым дефектам и некомплектности принимаются в течение 15 календарных дней с момента приёмки, а устранение подтверждённых недостатков выполняется в срок до 14 рабочих дней.\n\nСогласно п. 12.5 Договора вся переписка и уведомления в мессенджерах (MAX, Telegram) и по электронной почте имеют полную юридическую силу.'
+            },
+            {
+                clause: 'П. 6.2.2 Договора · УПД в 15-дневный срок · Приказ от 22.09',
+                title: 'Подписание закрывающих документов (УПД) юр. лицами через ЭДО',
+                essence: 'Заказчик (юр. лицо / ИП) обязан подписать УПД в течение 15 календарных дней. Использование сканов подписей и факсимиле запрещено приказом от 22.09.',
+                answer: 'Согласно п. 6.2.2 Договора присоединения универсальный передаточный документ (УПД) подлежит подписанию в течение 15 календарных дней с момента получения. По регламенту нашей компании обмен документами осуществляется через ЭДО (Контур Диадок) либо оригиналами.'
+            }
+        ];
+
+        function switchLsTab(id, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.sec-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('panel-' + id).classList.add('active');
+        }
+
+        function renderLegalCase(idx) {
+            document.getElementById('legalMenu').innerHTML = legalCases.map((c, i) => `
+                <button class="topic-btn ${i === idx ? 'active' : ''}" onclick="renderLegalCase(${i})">
+                    <small style="display:block; color:var(--gold-accent); font-size:10.5px; margin-bottom:2px;">${c.clause.split('·')[0].trim()}</small>
+                    ${c.title}
+                </button>`).join('');
+
+            const item = legalCases[idx];
+            document.getElementById('legalDetail').innerHTML = `
+                <div class="clause-tag">${item.clause}</div>
+                <h2 style="font-size:18px; margin-bottom:10px;">${item.title}</h2>
+                <p style="font-size:13.5px; color:var(--text-muted);">${item.essence}</p>
+                <div class="ans-box" id="legalAnsText">${item.answer}</div>
+                <button class="btn-gold" onclick="copyLegalAns(this)">Скопировать юридический ответ в Radist.Online</button>
+            `;
+        }
+
+        function copyLegalAns(btn) {
+            const txt = document.getElementById('legalAnsText').textContent;
+            navigator.clipboard.writeText(txt).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Скопировано в чат ✓';
+                setTimeout(() => btn.textContent = old, 1400);
+            });
+        }
+
+        renderLegalCase(0);
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

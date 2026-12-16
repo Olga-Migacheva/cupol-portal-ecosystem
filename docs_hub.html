@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Паспорта изделий, Чертежи и Сертификаты</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --bg-card-hover: rgba(28, 39, 64, 0.85);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-gold: rgba(229, 199, 107, 0.38);
+            --border-hover: rgba(251, 113, 133, 0.45);
+            --gold-accent: #e5c76b;
+            --bronze-accent: #a89d8b;
+            --rose-accent: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', -apple-system, sans-serif;
+            --transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 10%, rgba(229, 199, 107, 0.05), transparent 42%),
+                              radial-gradient(circle at 15% 85%, rgba(251, 113, 133, 0.04), transparent 42%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 104px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 80px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .back-link { font-size: 13px; color: var(--gold-accent); text-decoration: none; transition: var(--transition); }
+        .back-link:hover { color: var(--rose-accent); }
+
+        .docs-wrap { max-width: 1400px; margin: 0 auto; }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; }
+
+        .sec-head {
+            font-size: 12px; color: var(--gold-accent); text-transform: uppercase;
+            letter-spacing: 1.2px; margin: 28px 0 14px 0;
+        }
+        .series-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+        .s-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            color: var(--text-muted); padding: 10px 18px; font-family: var(--font-core);
+            font-size: 13px; cursor: pointer; transition: var(--transition);
+        }
+        .s-btn:hover { border-color: var(--gold-accent); color: var(--text-primary); }
+        .s-btn.active {
+            border-color: var(--gold-accent); color: var(--gold-accent);
+            background: rgba(229, 199, 107, 0.08);
+        }
+        .diam-bar { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 22px; }
+        .d-chip {
+            background: rgba(7, 10, 18, 0.78); border: 1px solid var(--border-color);
+            color: var(--text-muted); padding: 8px 15px; font-family: var(--font-core);
+            font-size: 13px; cursor: pointer; transition: var(--transition);
+        }
+        .d-chip:hover { border-color: var(--gold-accent); color: var(--text-primary); }
+        .d-chip.active {
+            border-color: var(--gold-accent); background: var(--gold-accent); color: #0b0f19;
+        }
+
+        .passport-grid {
+            display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-bottom: 34px;
+        }
+        .work-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-left: 3px solid var(--gold-accent); padding: 24px;
+            transition: var(--transition);
+        }
+        .work-card:hover { border-color: var(--border-gold); background: var(--bg-card-hover); }
+        .doc-tag {
+            font-size: 11px; color: var(--gold-accent); text-transform: uppercase;
+            letter-spacing: 1px; margin-bottom: 6px;
+        }
+        .specs-tbl { width: 100%; border-collapse: collapse; margin: 16px 0 20px 0; font-size: 13.5px; }
+        .specs-tbl td { padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+        .specs-tbl td:first-child { color: var(--text-muted); }
+        .specs-tbl td:last-child { color: var(--text-primary); text-align: right; }
+
+        .btn-gold {
+            background: rgba(229, 199, 107, 0.12); border: 1px solid var(--gold-accent);
+            color: var(--gold-accent); padding: 9px 16px; font-family: var(--font-core);
+            font-size: 12.5px; cursor: pointer; text-decoration: none; display: inline-block;
+            transition: var(--transition);
+        }
+        .btn-gold:hover { background: var(--gold-accent); color: #0b0f19; }
+
+        .kit-list { list-style: none; margin-top: 12px; }
+        .kit-list li {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 13px; color: var(--text-muted);
+        }
+        .kit-list li:last-child { border-bottom: none; }
+        .file-pill {
+            font-family: monospace; font-size: 11.5px; color: var(--bronze-accent);
+            border: 1px solid var(--border-color); background: rgba(7, 10, 18, 0.72);
+            padding: 2px 8px;
+        }
+
+        .certs-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(410px, 1fr)); gap: 18px;
+        }
+        .cert-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); padding: 22px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            transition: var(--transition);
+        }
+        .cert-card:hover { border-color: var(--border-hover); transform: translateY(-2px); background: var(--bg-card-hover); }
+        .cert-top {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            gap: 10px; margin-bottom: 10px;
+        }
+        .cert-valid {
+            font-size: 11px; color: var(--gold-accent); border: 1px solid var(--border-gold);
+            background: rgba(229, 199, 107, 0.08); padding: 2px 8px; white-space: nowrap;
+        }
+        .cert-foot {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-top: 14px; margin-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        @media (max-width: 980px) { .passport-grid, .certs-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder"></div>
+        <div class="nav-links">
+            <a href="instructions-tour.html" class="back-link">Инструкции</a>
+            <a href="engineering-lab.html" class="back-link">Инженерия</a>
+            <a href="legal-shield.html" class="back-link">Юр. щит</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+    <main class="docs-wrap">
+        <h1 class="page-title">Технические паспорта, Чертежи и Сертификаты CUPOL365</h1>
+        <p class="page-sub">Быстрый подбор заводских паспортов с габаритными чертежами (3–12 м) и реестр действующих сертификатов на материалы с готовыми ответами для клиентов.</p>
+
+        <div class="sec-head">Подбор паспорта и габаритного чертежа</div>
+
+        <div class="series-bar">
+            <button class="s-btn active" onclick="switchSeries('dver', this)">Павильон с распашной дверью (3–12 м)</button>
+            <button class="s-btn" onclick="switchSeries('polnopovorot', this)">Полноповоротный купол 180° (3–8 м)</button>
+        </div>
+
+        <div class="diam-bar" id="diamBar"></div>
+
+        <div class="passport-grid">
+            <div class="work-card">
+                <div class="doc-tag" id="stSeries">Серия: Распашная дверь</div>
+                <h2 style="font-size:19px;" id="stTitle">Купольный павильон Ø 3 м</h2>
+                <table class="specs-tbl" id="stSpecs"></table>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <a href="#ПЛЕЙСХОЛДЕР_ПУТИ_К_ПАСПОРТУ" id="stPdfBtn" class="btn-gold" target="_blank">Открыть техпаспорт и чертёж ↗</a>
+                    <button class="btn-gold" onclick="copyModelSpecs(this)">Скопировать габариты для Radist.Online</button>
+                </div>
+            </div>
+
+            <div class="work-card" style="border-left-color: var(--bronze-accent);">
+                <div class="doc-tag">Комплектность документации</div>
+                <h3 style="font-size:17px; margin-bottom:6px;">Обязательный пакет сертификатов к изделию</h3>
+                <p style="font-size:13px; color:var(--text-muted);">Прикладывается по запросу заказчика вместе с паспортом изделия:</p>
+                <ul class="kit-list">
+                    <li><span>Силовой каркас (труба 50×25×2)</span> <a href="media/official_docs/cert_metal.pdf" target="_blank" class="file-pill" style="text-decoration:none; color:var(--gold-accent);">ГОСТ 13663-86 ↗</a></li>
+                    <li><span>Монолитный поликарбонат</span> <a href="media/official_docs/cert_mpk_2029.pdf" target="_blank" class="file-pill" style="text-decoration:none; color:var(--gold-accent);">ГОСТ Р 72007 ↗</a></li>
+                    <li><span>АКП BILDEX FR (пожаробезопасность)</span> <a href="media/official_docs/cert_akp_km1.pdf" target="_blank" class="file-pill" style="text-decoration:none; color:var(--gold-accent);">Класс КМ1 ↗</a></li>
+                    <li><span>Алюминиевый профиль (опция)</span> <a href="media/official_docs/cert_alu_profile.pdf" target="_blank" class="file-pill" style="text-decoration:none; color:var(--gold-accent);">ГОСТ 22233 ↗</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="sec-head">Реестр сертификатов</div>
+        <div class="certs-grid" id="certsGrid"></div>
+    </main>
+
+    <script>
+        const PATH_DVER = "media/official_docs/techpassport/dver/";
+        const PATH_HALF = "media/official_docs/techpassport/polnopovorot/";
+        const PATH_CERTS = "media/official_docs/";
+
+        const passportsDB = {
+            dver: [
+                { size: "3 м", file: "dver_3m.pdf", outer: "Ø 3000 мм", inner: "r = 1500 мм", height: "2350 мм", door: "Двойная распашная", umbrella: "Ø 600 мм" },
+                { size: "4 м", file: "dver_4m.pdf", outer: "Ø 4000 мм", inner: "r = 2000 мм", height: "2050 мм", door: "Двойная распашная", umbrella: "Ø 500 мм" },
+                { size: "5 м", file: "dver_5m.pdf", outer: "Ø 5000 мм", inner: "r = 2500 мм", height: "2550 мм", door: "Двойная распашная", umbrella: "Ø 500 мм" },
+                { size: "5.5 м", file: "dver_5_5m.pdf", outer: "Ø 5500 мм", inner: "r = 2750 мм", height: "2750 мм", door: "Двойная распашная", umbrella: "Ø 700 мм" },
+                { size: "6 м", file: "dver_6m.pdf", outer: "Ø 6000 мм", inner: "r = 3000 мм", height: "3050 мм", door: "Двойная распашная", umbrella: "Ø 600 мм" },
+                { size: "6.5 м", file: "dver_6_5m.pdf", outer: "Ø 6650 мм (фланцы 100 мм)", inner: "Ø 6450 мм", height: "3250 мм", door: "Распашная", umbrella: "Ø 700 мм" },
+                { size: "7 м", file: "dver_7m.pdf", outer: "Ø 7000 мм", inner: "r = 3500 мм", height: "3500 мм", door: "Одинарная распашная", umbrella: "Ø 1100 мм" },
+                { size: "8 м", file: "dver_8m.pdf", outer: "Ø 8000 мм", inner: "r = 4000 мм", height: "4000 мм", door: "Двойная распашная", umbrella: "Ø 1200 мм" },
+                { size: "9 м", file: "dver_9m.pdf", outer: "Ø 9000 мм", inner: "r = 4500 мм", height: "4500 мм", door: "Двойная распашная", umbrella: "Ø 1200 мм" },
+                { size: "10 м", file: "dver_10m.pdf", outer: "Ø 10000 мм", inner: "r = 5000 мм", height: "5000 мм", door: "Двойная распашная", umbrella: "Ø 1200 мм" },
+                { size: "11 м", file: "dver_11m.pdf", outer: "Ø 11000 мм", inner: "r = 5500 мм", height: "5500 мм", door: "Двойная распашная", umbrella: "Ø 1200 мм" },
+                { size: "12 м", file: "dver_12m.pdf", outer: "Ø 12000 мм", inner: "r = 6000 мм", height: "6000 мм", door: "Двойная распашная", umbrella: "Ø 1200 мм" }
+            ],
+            polnopovorot: [
+                { size: "3 м", file: "half_3m.pdf", outer: "Ø 3150 мм (фланцы 100 мм)", inner: "Ø 2950 мм", height: "2300 мм", door: "Сдвижной сегмент 180°", umbrella: "Ø 600 мм" },
+                { size: "4 м", file: "half_4m.pdf", outer: "Ø 4150 мм (фланцы 100 мм)", inner: "Ø 3950 мм", height: "2000 мм", door: "Сдвижной сегмент 180°", umbrella: "Ø 600 мм" },
+                { size: "4.5 м", file: "half_4_5m.pdf", outer: "Ø 4650 мм (фланцы 100 мм)", inner: "Ø 4450 мм", height: "2250 мм", door: "Сдвижной сегмент 180°", umbrella: "Ø 600 мм" },
+                { size: "5 м", file: "half_5m.pdf", outer: "Ø 5150 мм (фланцы 100 мм)", inner: "Ø 4950 мм", height: "2500 мм", door: "Сдвижной сегмент 180°", umbrella: "Ø 600 мм" },
+                { size: "5.5 м", file: "half_5_5m.pdf", outer: "Ø 5650 мм (фланцы 75 мм)", inner: "Ø 5500 мм", height: "2750 мм", door: "Сдвижной сегмент 180°", umbrella: "Ø 600 мм" },
+                { size: "6 м", file: "half_6m.pdf", outer: "Ø 6150 мм (фланцы 100 мм)", inner: "Ø 5950 мм", height: "3000 мм", door: "Сдвижной сегмент 180°", umbrella: "Ø 600 мм" },
+                { size: "6.5 м", file: "half_6_5m.pdf", outer: "Ø 6650 мм (фланцы 100 мм)", inner: "Ø 6450 мм", height: "3250 мм", door: "Сдвижной сегмент 180°", umbrella: "Ø 700 мм" },
+                { size: "7 м", file: "half_7m.pdf", outer: "Ø 7150 мм (фланцы 100 мм)", inner: "Ø 6950 мм", height: "3500 мм", door: "Сдвижной сегмент 180°", umbrella: "Ø 1200 мм" },
+                { size: "8 м", file: "half_8m.pdf", outer: "Ø 8150 мм (фланцы 100 мм)", inner: "Ø 7950 мм", height: "4000 мм", door: "Сдвижной сегмент 180°", umbrella: "Ø 1200 мм" }
+            ]
+        };
+        const certsList = [
+            { title: "Монолитный поликарбонат (БОРРЕКС)", valid: "До 14.06.2029", desc: "ГОСТ Р 72007-2025. Защита от УФ-лучей с двух сторон. Заводская гарантия на лист — 15 лет.", file: "cert_mpk_2029.pdf", script: "Направляем сертификат на монолитный поликарбонат БОРРЕКС (ГОСТ Р 72007-2025). Лист имеет двустороннюю УФ-защиту, заводская гарантия на материал составляет 15 лет." },
+            { title: "АКП BILDEX FR (пожаробезопасность)", valid: "До 24.05.2027", desc: "Класс пожарной опасности КМ1 (слабогорючие Г1, трудновоспламеняемые В1, малоопасные Т1).", file: "cert_akp_km1.pdf", script: "Направляем сертификат пожарной безопасности на алюминиевые композитные панели BILDEX FR: класс пожарной опасности КМ1 (Г1, В1, Т1), подходит для коммерческих и общественных площадок." },
+            { title: "Профильная труба каркаса 50×25×2", valid: "ГОСТ 13663-86", desc: "НМЗ им. Кузьмина. 100% неразрушающий контроль сварного шва (паспорт качества № 700092).", file: "cert_metal.pdf", script: "Каркас купола изготавливается из конструкционной профильной трубы 50×25×2 мм по ГОСТ 13663-86 со 100% неразрушающим контролем сварного шва (прикладываем паспорт качества)." },
+            { title: "Алюминиевые профили (опция)", valid: "До 16.10.2028", desc: "ГОСТ 22233-2025. Прессованные профили из алюминиевых сплавов для светопрозрачных конструкций.", file: "cert_alu_profile.pdf", script: "Прикладываем сертификат соответствия ГОСТ 22233-2025 на алюминиевый профиль (используется в комплектации со скрытым креплением и алюминиевым каркасом)." },
+            { title: "Фанера березовая ФСФ (СВЕЗА)", valid: "До 21.06.2026", desc: "Высший класс эмиссии формальдегида Е0,5 (безопасно для закрытых помещений), ГОСТ Р 53920-2010.", file: "cert_plywood_eco.pdf", script: "В каркасных фундаментах CUPOL365 используется берёзовая фанера ФСФ СВЕЗА с высшим классом эмиссии Е0,5 — полностью безопасна для жилых и закрытых помещений." },
+            { title: "Пожарный сертификат на МПК (Группа Г1)", valid: "Пожарная безопасность", desc: "Сертификат пожарной безопасности на монолитный поликарбонат (подтверждение группы горючести Г1).", file: "fire_mpk_g1.pdf", script: "Прикладываем официальный пожарный сертификат на монолитный поликарбонат (группа горючести Г1 — слабогорючий материал)." },
+            { title: "Пожарный сертификат на фанеру ФСФ", valid: "Пожарная безопасность", desc: "Сертификат соответствия требованиям пожарной безопасности на березовую фанеру для подиумов.", file: "fire_plywood.pdf", script: "Направляем сертификат пожарной безопасности на фанеру ФСФ для подиумов и каркасных оснований." },
+            { title: "Паспорт качества на МПК (5 мм)", valid: "Заводской паспорт", desc: "Технический паспорт и физико-механические характеристики монолитного поликарбоната толщиной 5 мм.", file: "passport_mpk_5mm.pdf", script: "Прикладываем заводской паспорт качества и физико-механические характеристики монолитного поликарбоната." },
+            { title: "Сертификат соответствия ООО «ЗКК»", valid: "Завод-изготовитель", desc: "Сертификат соответствия на продукцию производства ООО «Завод Купольных Конструкций».", file: "cert_zkk.pdf", script: "Направляем сертификат соответствия на продукцию нашего завода-изготовителя ООО «Завод Купольных Конструкций»." },
+            { title: "Протокол испытаний продукции ООО «ЗКК»", valid: "Протокол испытаний", desc: "Официальный протокол лабораторных испытаний конструктивных элементов купольных сооружений.", file: "protocol_zkk.pdf", script: "Прикладываем официальный протокол лабораторных испытаний конструкций ООО «Завод Купольных Конструкций»." },
+            { title: "Декларация на светодиодную продукцию", valid: "Светотехника / Опции", desc: "Декларация о соответствии на светодиодную подсветку и освещение, используемое в комплектации.", file: "decl_prime_led.pdf", script: "Направляем декларацию о соответствии на светодиодную подсветку. Напоминаем, что подключение к электросети выполняется силами квалифицированного электрика со стороны Заказчика." },
+            { title: "Информационная карта предприятия", valid: "Реквизиты / Справка", desc: "Сводная информационная карточка с основными регистрационными и контактными данными.", file: "info_card.jpg", script: "Направляем сводную информационную карту предприятия для вашей бухгалтерии и службы безопасности." }
+        ];
+
+        let activeSeries = 'dver';
+        let activeIdx = 0;
+
+        function switchSeries(series, btn) {
+            activeSeries = series;
+            activeIdx = 0;
+            document.querySelectorAll('.s-btn').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            drawDiameters();
+            drawModelCard();
+        }
+
+        function drawDiameters() {
+            const bar = document.getElementById('diamBar');
+            bar.innerHTML = '';
+            passportsDB[activeSeries].forEach((m, i) => {
+                const chip = document.createElement('button');
+                chip.className = 'd-chip' + (i === activeIdx ? ' active' : '');
+                chip.textContent = m.size;
+                chip.onclick = () => { activeIdx = i; drawDiameters(); drawModelCard(); };
+                bar.appendChild(chip);
+            });
+        }
+
+        function drawModelCard() {
+            const m = passportsDB[activeSeries][activeIdx];
+            const folder = activeSeries === 'dver' ? PATH_DVER : PATH_HALF;
+            document.getElementById('stSeries').textContent = activeSeries === 'dver' ? 'Серия: Распашная дверь' : 'Серия: Полноповоротный 180°';
+            document.getElementById('stTitle').textContent = `Купольный павильон Ø ${m.size}`;
+            document.getElementById('stPdfBtn').href = folder + m.file;
+            document.getElementById('stSpecs').innerHTML = `
+                <tr><td>Габаритный диаметр (по внешним краям):</td><td>${m.outer}</td></tr>
+                <tr><td>Внутренний диаметр / радиус:</td><td>${m.inner}</td></tr>
+                <tr><td>Высота конструкции (h):</td><td>${m.height}</td></tr>
+                <tr><td>Тип входной группы:</td><td>${m.door}</td></tr>
+                <tr><td>Верхний купольный зонтик:</td><td>${m.umbrella}</td></tr>
+            `;
+        }
+
+        function copyModelSpecs(btn) {
+            const m = passportsDB[activeSeries][activeIdx];
+            const txt = `Габариты купольной конструкции Ø ${m.size}:\n— Наружный диаметр: ${m.outer}\n— Внутренний размер: ${m.inner}\n— Высота: ${m.height}\n— Входная группа: ${m.door}\n— Снеговая нагрузка по паспорту: до 100 кг/м².`;
+            navigator.clipboard.writeText(txt).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Скопировано ✓';
+                setTimeout(() => btn.textContent = old, 1500);
+            });
+        }
+
+        function drawCerts() {
+            const grid = document.getElementById('certsGrid');
+            certsList.forEach((c, idx) => {
+                const card = document.createElement('article');
+                card.className = 'cert-card';
+                card.innerHTML = `
+                    <div>
+                        <div class="cert-top">
+                            <h3 style="font-size:16px;">${c.title}</h3>
+                            <span class="cert-valid">${c.valid}</span>
+                        </div>
+                        <p style="font-size:13px; color:var(--text-muted);">${c.desc}</p>
+                    </div>
+                    <div class="cert-foot" style="gap:8px; flex-wrap:wrap;">
+                        <a href="${PATH_CERTS + c.file}" target="_blank" class="btn-gold" style="padding:7px 14px; font-size:12px;">Открыть сертификат ↗</a>
+                        ${c.script ? `<button type="button" class="btn-gold" style="padding:7px 12px; font-size:12px; background:transparent;" onclick="copyCertAnswer(${idx}, this)">Скопировать пояснение</button>` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function copyCertAnswer(idx, btn) {
+            navigator.clipboard.writeText(certsList[idx].script).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Скопировано ✓';
+                setTimeout(() => btn.textContent = old, 1500);
+            });
+        }
+
+        try {
+            const dCtx = JSON.parse(sessionStorage.getItem('cupol_active_deal') || 'null');
+            if (dCtx && dCtx.diam) {
+                if (dCtx.series && passportsDB[dCtx.series]) activeSeries = dCtx.series;
+                const foundIdx = passportsDB[activeSeries].findIndex(item => item.size.startsWith(String(dCtx.diam)));
+                if (foundIdx >= 0) activeIdx = foundIdx;
+                document.querySelectorAll('.s-btn').forEach((b, i) => b.classList.toggle('active', (activeSeries === 'dver' && i === 0) || (activeSeries === 'polnopovorot' && i === 1)));
+            }
+        } catch (e) {}
+        drawDiameters();
+        drawModelCard();
+        drawCerts();
+    </script>
+    <script src="data-vault.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

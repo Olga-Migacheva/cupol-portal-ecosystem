@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Конструктор Бланков ООО «ПЭК»</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.4);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --neon-cyan: #e5c76b;
+            --neon-rose: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', sans-serif;
+            --transition-smooth: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body { background-color: var(--bg-main); color: var(--text-primary); font-family: var(--font-core); font-weight: 300; line-height: 1.5; padding: 90px 24px 60px 24px; }
+        h1, h2, h3 { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 70px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .logo-placeholder {
+            display: inline-flex; align-items: center; gap: 14px;
+            cursor: pointer; user-select: none; transition: 0.3s ease;
+            filter: drop-shadow(0 0 6px rgba(229, 199, 107, 0.2));
+        }
+        .cupol-word {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 18px; font-weight: 300; letter-spacing: 3.5px; line-height: 1;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .cupol-badge {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 11px; font-weight: 400; letter-spacing: 1.5px; line-height: 1;
+            color: #e5c76b; padding: 3px 7px; border-radius: 4px;
+            border: 1px solid rgba(229, 199, 107, 0.4); background: rgba(229, 199, 107, 0.1);
+        }
+        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; transition: var(--transition-smooth); }
+        .back-link:hover { color: var(--neon-rose); text-shadow: 0 0 8px var(--neon-rose); }
+        .const-container { max-width: 1280px; margin: 0 auto; }
+        .page-title { font-size: 24px; margin-bottom: 8px; }
+        .page-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+        .builder-grid { display: grid; grid-template-columns: 350px 1fr; gap: 24px; }
+        .form-panel, .preview-panel { background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; }
+        .preview-panel { overflow-x: auto; display: flex; flex-direction: column; align-items: center; }
+        .field-group { margin-bottom: 12px; }
+        .field-lbl { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+        .field-input, .field-select { width: 100%; background: rgba(0,0,0,0.35); border: 1px solid var(--border-color); color: #fff; padding: 8px 10px; font-family: var(--font-core); font-size: 13px; outline: none; }
+        .field-input:focus, .field-select:focus { border-color: var(--neon-cyan); }
+        .action-btn { width: 100%; background: transparent; border: 1px solid var(--neon-cyan); color: var(--neon-cyan); padding: 10px; font-size: 13px; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        .action-btn:hover { background: var(--neon-cyan); color: var(--bg-main); }
+
+        /* СТИЛИ ОРИГИНАЛЬНОГО БЛАНКА ПЭК (А4) */
+        .doc-sheet { background: #ffffff; color: #000000; width: 210mm; min-height: 297mm; padding: 10mm 12mm 10mm 16mm; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.25; box-shadow: 0 10px 30px rgba(0,0,0,0.6); position: relative; }
+        .pec-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5px solid #94a3b8; padding-bottom: 6px; margin-bottom: 10px; }
+        .pec-header-title { font-size: 13pt; color: #64748b; font-weight: normal; }
+        .pec-header-logo { height: 26px; object-fit: contain; mix-blend-mode: multiply; }
+        .pec-grid { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+        .pec-grid td { border: 1px dotted #475569; padding: 3px 5px; vertical-align: middle; }
+        .pec-num { width: 22px; text-align: center; font-weight: bold; }
+        .pec-sec-head { font-weight: bold; background: #ffffff; }
+        .pec-val { font-weight: bold; color: #000; }
+        .pec-sub { font-size: 7pt; color: #475569; text-align: center; line-height: 1; }
+        .pec-chk { display: inline-block; width: 11px; height: 11px; border: 1px solid #000; text-align: center; line-height: 10px; font-size: 9px; font-weight: bold; cursor: pointer; margin-right: 3px; vertical-align: middle; user-select: none; }
+        .pec-legal { font-size: 8.5pt; text-align: justify; margin: 8px 0; line-height: 1.25; }
+        .pec-sign-wrap { position: relative; margin-top: 14px; }
+        .stamp-img { position: absolute; width: 135px; height: 135px; object-fit: contain; left: 260px; top: -45px; pointer-events: none; mix-blend-mode: multiply; z-index: 10; }
+        .sign-img { position: absolute; width: 145px; height: 60px; object-fit: contain; left: 320px; top: -18px; pointer-events: none; mix-blend-mode: multiply; z-index: 9; }
+        .pec-footnotes { border-top: 1px solid #000; margin-top: 14px; padding-top: 4px; font-size: 7pt; color: #334155; line-height: 1.2; }
+        @page { size: A4 portrait; margin: 0; }
+        @media print {
+            body * { visibility: hidden; }
+            #docOutput, #docOutput * { visibility: visible; }
+            #docOutput { position: fixed; left: 0; top: 0; width: 210mm; height: 297mm; box-shadow: none; margin: 0; }
+        }
+        @media (max-width: 1180px) { .builder-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder">CUPOL365 LOGO</div>
+        <a href="index.html" class="back-link">← В Диспетчер Console</a>
+    </header>
+    <main class="const-container">
+        <h1 class="page-title">Конструктор Официальных Бланков ООО «ПЭК»</h1>
+        <p class="page-subtitle">Формирование оригинальных бланков ПЭК с автоподстановкой реквизитов, факсимиле и печатью в А4.</p>
+        <div class="builder-grid">
+            <div class="form-panel">
+                <div class="field-group">
+                    <label class="field-lbl">Тип заявления ПЭК</label>
+                    <select id="docType" class="field-select" onchange="buildDoc()">
+                        <option value="consignee_jur">1. Изменение грузополучателя (от Юр. лица ООО «ЗКК»)</option>
+                        <option value="consignee_phys">2. Изменение грузополучателя (от Физ. лица)</option>
+                        <option value="redirect">3. Изменение отделения получения и доставка</option>
+                        <option value="ban">4. Приостановка / Снятие запрета и плательщик</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label class="field-lbl">1. Поручение экспедитору №</label>
+                    <input type="text" id="f_num" class="field-input" value="4299 7206 8051" oninput="buildDoc()">
+                </div>
+                <div class="field-group">
+                    <label class="field-lbl">Заявитель (если Физ. лицо: ФИО, паспорт, тел.)</label>
+                    <input type="text" id="f_sender_fio" class="field-input" value="Прокопьев Владимир Сергеевич" oninput="buildDoc()">
+                    <input type="text" id="f_sender_pass" class="field-input" style="margin-top:4px;" value="3216 717986 | 28.09.2016 | Отделением №1 ОУФМС г. Новокузнецка" oninput="buildDoc()">
+                    <input type="text" id="f_sender_tel" class="field-input" style="margin-top:4px;" value="+7 903 946 66 12" oninput="buildDoc()">
+                </div>
+                <div class="field-group">
+                    <label class="field-lbl">Новый получатель / плательщик (ФИО или ООО)</label>
+                    <input type="text" id="f_rec_fio" class="field-input" value="Очаковский Станислав Александрович" oninput="buildDoc()">
+                </div>
+                <div class="field-group">
+                    <label class="field-lbl">Паспорт нового получателя (Серия № | Дата | Кем выдан)</label>
+                    <input type="text" id="f_rec_pass" class="field-input" value="5203 658200 | 02.10.2003 | УВД №1 ЦАО города Омска" oninput="buildDoc()">
+                </div>
+                <div class="field-group">
+                    <label class="field-lbl">Телефон получателя / Новое отделение и адрес</label>
+                    <input type="text" id="f_rec_tel" class="field-input" value="+79659826811" oninput="buildDoc()">
+                    <input type="text" id="f_addr" class="field-input" style="margin-top:4px;" value="Новокузнецк, Рудокопровая ул., 30А (Курако, 51Ак10)" oninput="buildDoc()">
+                </div>
+                <div class="field-group">
+                    <label class="field-lbl">Дата заполнения (День | Месяц | Год)</label>
+                    <input type="text" id="f_date" class="field-input" value="24 | февраля | 2026" oninput="buildDoc()">
+                </div>
+                <div class="field-group" style="display:flex; align-items:center; gap:8px; margin-top:10px;">
+                    <input type="checkbox" id="f_stamp" checked onchange="buildDoc()">
+                    <label for="f_stamp" style="font-size:12px; color:var(--neon-cyan); cursor:pointer;">Наложить печать и подпись ООО «ЗКК»</label>
+                </div>
+                <button class="action-btn" onclick="window.print()">🖨️ Печать / Сохранить в PDF (А4)</button>
+            </div>
+            <div class="preview-panel">
+                <div style="font-size: 12px; color: var(--neon-cyan); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px;">Оригинальный бланк ООО «ПЭК» (Формат А4)</div>
+                <div class="doc-sheet" id="docOutput"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleChk(el) { el.textContent = el.textContent === 'X' ? '' : 'X'; }
+        function chk(v) { return `<span class="pec-chk" onclick="toggleChk(this)">${v ? 'X' : ''}</span>`; }
+
+        function buildDoc() {
+            const type = document.getElementById('docType').value;
+            const num = document.getElementById('f_num').value;
+            const sFio = document.getElementById('f_sender_fio').value;
+            const sPass = document.getElementById('f_sender_pass').value.split('|');
+            const sTel = document.getElementById('f_sender_tel').value;
+            const rFio = document.getElementById('f_rec_fio').value;
+            const rPass = document.getElementById('f_rec_pass').value.split('|');
+            const rTel = document.getElementById('f_rec_tel').value;
+            const addr = document.getElementById('f_addr').value;
+            const dt = document.getElementById('f_date').value.split('|');
+            const useStamp = document.getElementById('f_stamp').checked;
+
+            const isJur = (type === 'consignee_jur' || type === 'redirect');
+            const jName = isJur ? 'ООО «ЗКК»' : '';
+            const jInn = isJur ? '5406845569' : '';
+            const jKpp = isJur ? '540601001' : '';
+            const jTel = isJur ? '89832263428' : '';
+
+            const pFio = !isJur ? sFio : '';
+            const pTel = !isJur ? sTel : '';
+            const pDoc = !isJur ? 'паспорт' : '';
+            const pSer = !isJur ? (sPass[0] || '') : '';
+            const pDat = !isJur ? (sPass[1] || '') : '';
+            const pKem = !isJur ? (sPass[2] || '') : '';
+
+            let hTitle = 'Заявление об изменении грузополучателя';
+            let block45 = '';
+            let legal = '';
+
+            if (type === 'consignee_jur' || type === 'consignee_phys') {
+                block45 = `
+                    <tr><td class="pec-num" rowspan="11">4.</td><td colspan="5" class="pec-sec-head">Сведения о новом грузополучателе (для юридических лиц и индивидуальных предпринимателей):</td></tr>
+                    <tr><td>Наименование</td><td colspan="4"></td></tr>
+                    <tr><td>ИНН</td><td colspan="2"></td><td>КПП ¹</td><td></td></tr>
+                    <tr><td>Телефон</td><td colspan="2"></td><td>Эл. почта</td><td></td></tr>
+                    <tr><td colspan="5" class="pec-sec-head">Сведения о новом грузополучателе (для физических лиц):</td></tr>
+                    <tr><td>ФИО</td><td colspan="4" class="pec-val">${rFio}</td></tr>
+                    <tr><td>Телефон</td><td colspan="2" class="pec-val">${rTel}</td><td>Эл. почта</td><td></td></tr>
+                    <tr><td colspan="3">Документ, удостоверяющий личность: наименование</td><td colspan="2" class="pec-val">паспорт</td></tr>
+                    <tr><td>серия и номер</td><td colspan="2" class="pec-val">${rPass[0] || ''}</td><td>дата выдачи</td><td class="pec-val">${rPass[1] || ''}</td></tr>
+                    <tr><td>кем</td><td colspan="4" class="pec-val">${rPass[2] || ''}</td></tr>
+                    <tr><td colspan="5" style="height:2px; padding:0;"></td></tr>
+                    <tr><td class="pec-num" rowspan="2">5.</td><td><b>Заказать доставку:</b></td><td>${chk(false)} Нет &nbsp; ${chk(true)} Да</td><td><b>Адрес</b></td><td colspan="2" class="pec-val">${addr}</td></tr>
+                    <tr><td colspan="3"></td><td colspan="2" class="pec-sub">(город, улица, дом, подъезд, этаж, квартира)</td></tr>`;
+                legal = `Просим по Поручению изменить грузополучателя на указанного в настоящем Заявлении ³.<br>Настоящим гарантируем, что:<br>- грузополучатель уведомлен о предоставлении его персональных данных экспедитору и дал согласие на их предоставление;<br>- согласие грузоотправителя/грузополучателя/плательщика на изменение грузополучателя нами получено, принимаем на себя все претензии в случае предъявления их к экспедитору вследствие изменения грузополучателя на основании настоящего Заявления.`;
+            } else if (type === 'redirect') {
+                hTitle = 'Заявление о перенаправлении груза';
+                block45 = `
+                    <tr><td class="pec-num">4.</td><td><b>Новое отделение получения (адрес):</b></td><td colspan="4" class="pec-val">${addr}</td></tr>
+                    <tr><td class="pec-num">5.</td><td><b>Требуется изменение грузополучателя</b></td><td colspan="4">${chk(true)} Да &nbsp;&nbsp; ${chk(false)} Нет &nbsp; (Новый получатель: <b>${rFio}</b>, тел. ${rTel})</td></tr>
+                    <tr><td class="pec-num" rowspan="2">6.</td><td><b>Заказать доставку:</b></td><td>${chk(false)} Нет &nbsp; ${chk(true)} Да</td><td><b>Адрес</b></td><td colspan="2" class="pec-val">${addr}</td></tr>
+                    <tr><td colspan="3"></td><td colspan="2" class="pec-sub">(город, улица, дом, подъезд, этаж, квартира)</td></tr>`;
+                legal = `Просим по Поручению изменить отделение получения груза (изменить грузополучателя на указанного в этом Заявлении).<br>Настоящим гарантируем, что:<br>- нами будет осуществлена оплата услуг, связанных с изменением отделения получения груза;<br>- согласие грузоотправителя/грузополучателя/плательщика на перенаправление груза нами получено и принимаем на себя все претензии.`;
+            } else {
+                hTitle = 'Заявление о приостановке / снятии запрета выдачи груза';
+                block45 = `
+                    <tr><td class="pec-num">4.</td><td><b>Запрет выдачи груза</b></td><td>${chk(false)} Да &nbsp; ${chk(true)} Нет</td><td><b>Снятие запрета</b></td><td colspan="2">${chk(true)} Да &nbsp; ${chk(false)} Нет</td></tr>
+                    <tr><td class="pec-num">5.</td><td><b>Плательщик за хранение груза</b></td><td colspan="4">${chk(true)} Грузоотправитель &nbsp;&nbsp; ${chk(false)} Грузополучатель &nbsp;&nbsp; ${chk(false)} Иное лицо</td></tr>
+                    <tr><td class="pec-num">6.</td><td><b>Сведения о новом плательщике</b></td><td colspan="4" class="pec-val">${rFio} (${rPass[0] || ''}, тел. ${rTel})</td></tr>`;
+                legal = `Просим по Поручению приостановить выдачу груза до получения от нас нового распоряжения / снять запрет выдачи груза с даты настоящего заявления и изменить Плательщика на указанного в п. 6.<br>Настоящим подтверждаем, что уведомлены и согласны:<br>- с оплатой вынужденного хранения по тарифам Экспедитора на день получения груза;<br>- с тем, что срок вынужденного хранения не может превышать 35 календарных дней с момента передачи груза Экспедитору.`;
+            }
+
+            const stampsHTML = useStamp ? `<img src="pechat.jpg" class="stamp-img"><img src="podpis.jpg" class="sign-img">` : '';
+            const posText = isJur ? 'директор' : '';
+            const fioSign = isJur ? 'Муравлев Р.В.' : sFio;
+
+            document.getElementById('docOutput').innerHTML = `
+                <div class="pec-header">
+                    <div class="pec-header-title">${hTitle}</div>
+                    <img src="logopek.jpg" class="pec-header-logo" alt="ПЭК">
+                </div>
+                <table class="pec-grid">
+                    <tr><td class="pec-num" rowspan="2">1.</td><td style="width:28%;"><b>Поручение экспедитору:</b></td><td colspan="3" class="pec-val" style="font-size:10.5pt;">${num}</td><td style="width:22%;">(далее – Поручение)</td></tr>
+                    <tr><td colspan="5" class="pec-sub" style="text-align:left;">индекс(ы) груза(ов)</td></tr>
+                    <tr><td class="pec-num" rowspan="9">2.</td><td colspan="5" class="pec-sec-head">Сведения о грузоотправителе (для юридических лиц и индивидуальных предпринимателей):</td></tr>
+                    <tr><td>Наименование</td><td colspan="4" class="pec-val">${jName}</td></tr>
+                    <tr><td>ИНН</td><td colspan="2" class="pec-val">${jInn}</td><td>КПП ¹</td><td class="pec-val">${jKpp}</td></tr>
+                    <tr><td>Телефон</td><td colspan="2" class="pec-val">${jTel}</td><td>Эл. почта</td><td></td></tr>
+                    <tr><td colspan="5" class="pec-sec-head">Сведения о грузоотправителе (для физических лиц):</td></tr>
+                    <tr><td>ФИО</td><td colspan="4" class="pec-val">${pFio}</td></tr>
+                    <tr><td>Телефон</td><td colspan="2" class="pec-val">${pTel}</td><td>Эл. почта</td><td></td></tr>
+                    <tr><td colspan="3">Документ, удостоверяющий личность: наименование</td><td colspan="2" class="pec-val">${pDoc}</td></tr>
+                    <tr><td>серия и номер</td><td class="pec-val">${pSer}</td><td>дата выдачи</td><td class="pec-val">${pDat}</td><td class="pec-val" style="font-size:7.5pt;">${pKem}</td></tr>
+                    <tr><td class="pec-num" rowspan="2">3.</td><td colspan="5" class="pec-sec-head">Сведения об экспедиторе:</td></tr>
+                    <tr><td colspan="5">${chk(true)} <b>ООО «ПЭК»</b> &nbsp; ${chk(false)} ООО «ПЭК-Евразия» &nbsp; ${chk(false)} ООО «ПЭК-Лайн» &nbsp; ${chk(false)} ТОО «ПЭК Казахстан» ²</td></tr>
+                    ${block45}
+                </table>
+                <div class="pec-legal">${legal}</div>
+                <div class="pec-sign-wrap">
+                    ${stampsHTML}
+                    <table class="pec-grid">
+                        <tr><td style="width:38%;" class="pec-val">${posText}</td><td style="width:28%;"></td><td style="width:34%;" class="pec-val">${fioSign}</td></tr>
+                        <tr><td class="pec-sub">(для юридических лиц – должность, печать)</td><td class="pec-sub">(подпись)</td><td class="pec-sub">(фамилия, инициалы) ⁴</td></tr>
+                        <tr><td colspan="3">« <b class="pec-val">${dt[0] || ''}</b> » &nbsp; <b class="pec-val">${dt[1] || ''}</b> &nbsp; <b class="pec-val">${dt[2] || ''}</b> года</td></tr>
+                        <tr><td class="pec-sub">(дата заполнения)</td><td colspan="2"></td></tr>
+                    </table>
+                </div>
+                <div class="pec-footnotes">
+                    ¹ Для индивидуальных предпринимателей поле «КПП» не заполняется.<br>
+                    ² Указывается наименование той компании, с которой заключен договор. Для изменения состояния флажка кликните по нему мышью.<br>
+                    ³ Обращаем внимание, что настоящее заявление принимается только от грузоотправителя.<br>
+                    ⁴ Если лицо действует в качестве представителя, к настоящему заявлению прилагается заверенная копия доверенности или приказа.
+                </div>
+            `;
+        }
+        try {
+            const dCtx = JSON.parse(sessionStorage.getItem('cupol_active_deal') || 'null');
+            if (dCtx) {
+                if (dCtx.track) document.getElementById('f_num').value = dCtx.track;
+                if (dCtx.client) document.getElementById('f_rec_fio').value = dCtx.client;
+            }
+        } catch (e) {}
+        buildDoc();
+    </script>
+<script src="app.js"></script>
+</body>
+</html>

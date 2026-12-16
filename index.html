@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Единая Экосистема Базы Знаний</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --bg-card-hover: rgba(28, 39, 64, 0.85);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-gold: rgba(229, 199, 107, 0.38);
+            --border-hover: rgba(251, 113, 133, 0.45);
+            --gold-accent: #e5c76b;
+            --bronze-accent: #a89d8b;
+            --rose-accent: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --transition-smooth: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 8%, rgba(229, 199, 107, 0.06), transparent 42%),
+                              radial-gradient(circle at 12% 88%, rgba(251, 113, 133, 0.05), transparent 42%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 80px;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        a { text-decoration: none; color: inherit; }
+
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 80px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 24px; z-index: 100;
+        }
+        .nav-menu { display: flex; gap: 26px; align-items: center; }
+        .nav-item {
+            position: relative; font-size: 13px; letter-spacing: 0.7px;
+            color: var(--text-muted); padding: 8px 0; transition: var(--transition-smooth);
+        }
+        .nav-item::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px;
+            background: linear-gradient(90deg, var(--gold-accent), var(--rose-accent));
+            transition: var(--transition-smooth);
+        }
+        .nav-item:hover { color: var(--text-primary); }
+        .nav-item:hover::after { width: 100%; }
+        .admin-nav-btn {
+            font-size: 12px; letter-spacing: 0.7px; color: var(--gold-accent);
+            border: 1px solid var(--border-gold); background: rgba(229, 199, 107, 0.08);
+            padding: 7px 14px; transition: var(--transition-smooth);
+        }
+        .admin-nav-btn:hover { background: var(--gold-accent); color: #0b0f19; }
+
+        .main-container { max-width: 1400px; width: 100%; margin: 0 auto; padding: 34px 24px 64px 24px; flex: 1; }
+        .hero-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+        .hero-title { font-size: 24px; color: var(--text-primary); margin-bottom: 4px; }
+        .hero-sub { font-size: 13.5px; color: var(--text-muted); }
+        .shift-badge {
+            font-size: 12px; color: var(--gold-accent); background: rgba(229, 199, 107, 0.08);
+            border: 1px solid var(--border-gold); padding: 7px 14px;
+        }
+        .search-wrapper { position: relative; margin-bottom: 32px; }
+        .search-input-box { position: relative; display: flex; align-items: center; }
+        .search-input {
+            width: 100%; background: var(--bg-card); border: 1px solid var(--border-gold);
+            padding: 16px 24px 16px 50px; color: var(--text-primary); font-family: var(--font-core);
+            font-size: 14px; font-weight: 300; outline: none; transition: var(--transition-smooth);
+        }
+        .search-input:focus { border-color: var(--rose-accent); box-shadow: 0 0 24px rgba(251, 113, 133, 0.14); background: rgba(20, 28, 47, 0.88); }
+        .search-icon { position: absolute; left: 18px; width: 17px; height: 17px; stroke: var(--gold-accent); fill: none; stroke-width: 1.5; pointer-events: none; }
+
+        .role-switcher {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+            margin-bottom: 24px; padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .role-label {
+            font-size: 11px; color: var(--bronze-accent); text-transform: uppercase;
+            letter-spacing: 1.1px; margin-right: 6px;
+        }
+        .role-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            color: var(--text-muted); padding: 8px 15px; font-family: var(--font-core);
+            font-size: 12.5px; cursor: pointer; transition: var(--transition-smooth);
+        }
+        .role-btn:hover { border-color: var(--gold-accent); color: var(--text-primary); }
+        .role-btn.active {
+            border-color: var(--gold-accent); color: #0b0f19;
+            background: var(--gold-accent);
+        }
+
+        .top-order-banner {
+            background: linear-gradient(90deg, rgba(229, 199, 107, 0.09), rgba(20, 28, 47, 0.72));
+            border: 1px solid var(--border-gold); padding: 20px 26px; margin-bottom: 24px;
+            display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+        }
+        .top-order-info h2 { font-size: 18px; color: var(--text-primary); margin-bottom: 4px; }
+        .top-order-info p { font-size: 13px; color: var(--text-muted); }
+        .top-order-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .contours-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 42px; }
+        .contour-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); padding: 24px 24px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            transition: var(--transition-smooth); position: relative;
+        }        .contour-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, var(--gold-accent), var(--rose-accent));
+            opacity: 0; transition: var(--transition-smooth);
+        }
+        .contour-card:hover { background: var(--bg-card-hover); border-color: var(--border-gold); transform: translateY(-3px); box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.65); }
+        .contour-card:hover::before { opacity: 1; }
+        .contour-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .contour-tag { font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase; color: var(--gold-accent); }
+        .contour-pill { font-size: 11px; color: var(--bronze-accent); border: 1px solid var(--border-color); padding: 3px 9px; }
+        .contour-title { font-size: 19px; color: var(--text-primary); margin-bottom: 8px; }
+        .contour-desc { font-size: 13.5px; color: var(--text-muted); margin-bottom: 18px; }
+        .contour-links { display: flex; flex-wrap: wrap; gap: 9px; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 16px; }
+        .sub-link {
+            font-size: 12.5px; color: var(--text-primary); background: rgba(7, 10, 18, 0.65);
+            border: 1px solid var(--border-color); padding: 7px 13px; transition: var(--transition-smooth);
+        }
+        .sub-link:hover { border-color: var(--gold-accent); color: var(--gold-accent); }
+        .sub-link.primary { border-color: var(--border-gold); color: var(--gold-accent); background: rgba(229, 199, 107, 0.08); }
+        .sub-link.primary:hover { background: var(--gold-accent); color: #0b0f19; }
+
+        .section-heading { font-size: 15px; color: var(--gold-accent); text-transform: uppercase; letter-spacing: 1.1px; margin-bottom: 16px; }
+        .modules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .module-row {
+            background: var(--bg-card); border: 1px solid var(--border-color); padding: 18px 22px;
+            display: flex; justify-content: space-between; align-items: center; gap: 14px;
+            transition: var(--transition-smooth); cursor: pointer;
+        }
+        .module-row:hover { border-color: var(--border-hover); background: var(--bg-card-hover); }
+        .module-tag { font-size: 10.5px; color: var(--rose-accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+        .module-name { font-size: 14.5px; color: var(--text-primary); }
+        .module-action { font-size: 12px; color: var(--gold-accent); padding: 6px 14px; border: 1px solid var(--border-gold); transition: var(--transition-smooth); white-space: nowrap; }
+        .module-row:hover .module-action { background: var(--gold-accent); color: #0b0f19; }
+
+        .portal-footer { border-top: 1px solid rgba(255, 255, 255, 0.06); padding: 22px 24px; max-width: 1400px; width: 100%; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; gap: 10px; }
+
+        /* КИНЕМАТОГРАФИЧНАЯ ЗАСТАВКА ПРИ ВХОДЕ */
+        #cupolIntroOverlay {
+            position: fixed; inset: 0; z-index: 9500;
+            background: radial-gradient(circle at 50% 45%, #151d30 0%, #070a12 75%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: auto;
+        }
+        #cupolIntroOverlay.fade-out { opacity: 0; pointer-events: none; }
+        #introLogoStage {
+            display: flex; flex-direction: column; align-items: center; gap: 18px;
+            transform-origin: center center;
+            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+            animation: introZoomIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #introLogoStage img {
+            height: 128px; width: auto;
+            filter: drop-shadow(0 0 28px rgba(229, 199, 107, 0.35)) saturate(1.15) contrast(1.12);
+        }
+        #introTextBlock {
+            text-align: center; transition: opacity 0.45s ease;
+        }
+        .intro-brand {
+            font-family: 'Segoe UI Light', 'Inter', sans-serif;
+            font-size: 30px; font-weight: 200; letter-spacing: 9px; color: #e5c76b;
+        }
+        .intro-sub {
+            font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+            color: #a89d8b; margin-top: 6px;
+        }
+        @keyframes introZoomIn {
+            from { opacity: 0; transform: scale(0.84); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @media (max-width: 980px) { .contours-grid, .modules-grid { grid-template-columns: 1fr; } .nav-menu { display: none; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder"></div>
+        <nav class="nav-menu">
+            <a href="scripts-hub.html" class="nav-item">СКРИПТЫ</a>
+            <a href="simulator.html" class="nav-item">СЕРВИС</a>
+            <a href="instructions-tour.html" class="nav-item">ИНСТРУКЦИИ</a>
+            <a href="academy.html" class="nav-item">АКАДЕМИЯ</a>
+            <a href="admin-console.html" class="admin-nav-btn">⚙ Пульт управления</a>
+        </nav>
+    </header>
+    <main class="main-container">
+        <div class="hero-bar">
+            <div>
+                <h1 class="hero-title">База знаний Клиентского Сервиса CUPOL365</h1>
+                <p class="hero-sub">Стандарты ведения сделок, шаблоны ответов Radist.Online, техническая документация и тренажёры для сотрудников.</p>
+            </div>
+            <div class="shift-badge">Новокузнецк (+4 МСК) · График сервиса: пн–пт до 15:00 МСК</div>
+        </div>
+
+        <div class="search-wrapper">
+            <div class="search-input-box">
+                <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" class="search-input" id="globalSearchInput" placeholder="Поиск по базе (приветствие, ПЭК, сертификаты Минцифры, реквизиты, 3 секции, шибер, фундамент)...">
+            </div>
+        </div>
+
+        <div class="role-switcher">
+            <span class="role-label">Контур подразделения:</span>
+            <button class="role-btn active" onclick="filterPortalRole('ALL', this)">Вся компания</button>
+            <button class="role-btn" onclick="filterPortalRole('SERVICE', this)">Клиентский Сервис</button>
+            <button class="role-btn" onclick="filterPortalRole('SALES', this)">Отдел Продаж (ОП)</button>
+            <button class="role-btn" onclick="filterPortalRole('PROD', this)">Производство и Склад</button>
+            <button class="role-btn" onclick="filterPortalRole('LEAD', this)">Руководство и Развитие</button>
+        </div>
+
+        <section class="top-order-banner" data-roles="SERVICE SALES PROD LEAD">
+            <div class="top-order-info">
+                <div class="contour-tag" style="margin-bottom:4px;">Нормативная база · Обязательно к исполнению</div>
+                <h2>Приказы, Стандарты, Реквизиты и Канцелярия</h2>
+                <p>Действующие приказы и распоряжения руководства (сертификаты Минцифры, запрет факсимиле, серия «Бюджет», высота > 2 м) и карточка ИП Гутфройнд В.В.</p>
+            </div>
+            <div class="top-order-actions">
+                <a href="orders-standards.html" class="sub-link primary">Реестр Приказов и Реквизиты →</a>
+                <a href="structure.html" class="sub-link primary">Штатная структура и эскалация →</a>
+                <a href="admin-console.html" class="sub-link">Добавить материал / Приказ</a>
+            </div>
+        </section>
+        <section class="contours-grid">
+            <article class="contour-card" data-roles="SERVICE SALES">
+                <div>
+                    <div class="contour-top">
+                        <span class="contour-tag">Ежедневная работа с клиентом</span>
+                        <span class="contour-pill">Синкора · Radist · ТК</span>
+                    </div>
+                    <h2 class="contour-title">Служба Сервиса, Претензии и Скрипты</h2>
+                    <p class="contour-desc">Маршрут сделки после ОП, готовые скрипты Radist.Online, алгоритмы споров, матрица решений, правила досмотра ТК ПЭК и бланки А4.</p>
+                </div>
+                <div class="contour-links">
+                    <a href="simulator.html" class="sub-link primary">Служба Сервиса и Претензии →</a>
+                    <a href="scripts-hub.html" class="sub-link primary">Скрипты Radist</a>
+                    <a href="lemanapro.html" class="sub-link primary">Контур ЛеманаПРО</a>
+                    <a href="legal-shield.html" class="sub-link primary">Юр. щит, Сроки и Акции</a>
+                    <a href="logistic.html" class="sub-link">Логистика ПЭК</a>
+                    <a href="constructor.html" class="sub-link">Бланки А4</a>
+                    <a href="deal-calculator.html" class="sub-link" style="border-style:dashed;">Калькулятор [DEMO]</a>
+                </div>
+            </article>
+
+            <article class="contour-card" data-roles="SERVICE SALES PROD">
+                <div>
+                    <div class="contour-top">
+                        <span class="contour-tag">Техническая база завода</span>
+                        <span class="contour-pill">Паспорта · 3D · X-Ray</span>
+                    </div>
+                    <h2 class="contour-title">Инструкции, Инженерия и Фурнитура</h2>
+                    <p class="contour-desc">Умный поиск ответов по заводским инструкциям и паспортам, интерактивный атлас узлов X-Ray, калькулятор спецификаций 3–8 м и 3D-каталог деталей.</p>
+                </div>
+                <div class="contour-links">
+                    <a href="instructions-tour.html" class="sub-link primary">Инструкции по сборке →</a>
+                    <a href="docs_hub.html" class="sub-link primary">Техпаспорта и Сертификаты →</a>
+                    <a href="engineering-lab.html" class="sub-link">Инженерная лаборатория</a>
+                    <a href="hardware-catalog.html" class="sub-link">3D-Фурнитура</a>
+                </div>
+            </article>
+            <article class="contour-card" data-roles="SERVICE SALES PROD LEAD">
+                <div>
+                    <div class="contour-top">
+                        <span class="contour-tag">Подготовка и аттестация</span>
+                        <span class="contour-pill">Курс 14 дней</span>
+                    </div>
+                    <h2 class="contour-title">Академия и Тренажёры</h2>
+                    <p class="contour-desc">Дорожная карта стажёра, настройка рабочего места, спец-курс по конфликтологии с диалог-тренажёром и итоговая аттестация специалиста.</p>
+                </div>
+                <div class="contour-links">
+                    <a href="academy.html" class="sub-link primary">Программа стажировки →</a>
+                    <a href="conflictology.html" class="sub-link">Конфликтология</a>
+                    <a href="dispatch-sim.html" class="sub-link">Разнос отгрузок</a>
+                </div>
+            </article>
+        </section>
+        <h2 class="section-heading">Интерактивные тренажёры и полевая практика</h2>
+        <div class="modules-grid">
+            <div class="module-row" data-roles="SERVICE PROD" onclick="window.location.href='dispatch-sim.html'">
+                <div>
+                    <div class="module-tag">Симулятор рабочего стола Win11</div>
+                    <div class="module-name">Разнос отгрузок: MAX Web, Реестр, счёт ООО «ЗКК» и Radist.Online</div>
+                </div>
+                <span class="module-action">Запустить</span>
+            </div>
+
+            <div class="module-row" data-roles="SERVICE PROD LEAD" onclick="window.location.href='case-studio.html'">
+                <div>
+                    <div class="module-tag">Библиотека кейсов · Видео-студия</div>
+                    <div class="module-name">Библиотека реальных кейсов CUPOL365: монтаж, логистика ПЭК и сложные клиенты</div>
+                </div>
+                <span class="module-action">Открыть</span>
+            </div>
+
+            <div class="module-row" data-roles="SERVICE SALES PROD" onclick="window.location.href='incident-matrix.html'">
+                <div>
+                    <div class="module-tag">Симулятор ЧП · Шкалы рисков</div>
+                    <div class="module-name">Матрица инцидентов: вскрытие на ПЭК, переадресация и холод +10°C</div>
+                </div>
+                <span class="module-action">Тренировать</span>
+            </div>
+
+            <div class="module-row" data-roles="SERVICE SALES PROD LEAD" onclick="window.location.href='checklist-detail.html'">
+                <div>
+                    <div class="module-tag">Аттестация специалиста</div>
+                    <div class="module-name">Контрольный экзамен по конструктиву, логистике и деэскалации</div>
+                </div>
+                <span class="module-action">Пройти</span>
+            </div>
+        </div>
+    </main>
+
+    <footer class="portal-footer">
+        <div>© 2026 CUPOL365 · Единая база знаний и корпоративный стандарт</div>
+        <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
+            <a href="#" onclick="playPortalIntro(true); return false;" style="color:var(--bronze-accent);">✦ Повторить заставку</a>
+            <a href="admin-console.html" style="color:var(--gold-accent);">⚙ Пульт управления и канцелярия директоров</a>
+        </div>
+    </footer>
+
+    <script>
+        function filterPortalRole(role, btn) {
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('[data-roles]').forEach(el => {
+                const roles = el.dataset.roles.split(' ');
+                el.style.display = (role === 'ALL' || roles.includes(role)) ? '' : 'none';
+            });
+        }
+
+        function playPortalIntro(force) {
+            if (!force && sessionStorage.getItem('cupol_intro_played') === '1') return;
+            sessionStorage.setItem('cupol_intro_played', '1');
+
+            const old = document.getElementById('cupolIntroOverlay');
+            if (old) old.remove();
+
+            const overlay = document.createElement('div');
+            overlay.id = 'cupolIntroOverlay';
+            overlay.innerHTML = `
+                <div id="introLogoStage">
+                    <img id="introBigImg" src="media/LOGO.png" alt="CUPOL365">
+                    <div id="introTextBlock">
+                        <div class="intro-brand">CUPOL <span style="border:1px solid rgba(229,199,107,0.45); padding:2px 10px; font-size:20px;">365</span></div>
+                        <div class="intro-sub">Единая операционная база знаний завода</div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+
+            setTimeout(() => {
+                const bigImg = document.getElementById('introBigImg');
+                const txtBlock = document.getElementById('introTextBlock');
+                const targetLogo = document.querySelector('header .logo-placeholder img');
+
+                if (txtBlock) txtBlock.style.opacity = '0';
+
+                if (bigImg && targetLogo) {
+                    const srcRect = bigImg.getBoundingClientRect();
+                    const dstRect = targetLogo.getBoundingClientRect();
+                    if (dstRect.width > 0) {
+                        const dx = (dstRect.left + dstRect.width / 2) - (srcRect.left + srcRect.width / 2);
+                        const dy = (dstRect.top + dstRect.height / 2) - (srcRect.top + srcRect.height / 2);
+                        const scale = dstRect.height / srcRect.height;
+                        bigImg.style.transition = 'transform 0.9s cubic-bezier(0.22, 1, 0.36, 1)';
+                        bigImg.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+                    }
+                }
+
+                overlay.classList.add('fade-out');
+                setTimeout(() => overlay.remove(), 950);
+            }, 1350);
+        }
+
+        window.addEventListener('load', () => playPortalIntro(false));
+    </script>
+    <script src="data-vault.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

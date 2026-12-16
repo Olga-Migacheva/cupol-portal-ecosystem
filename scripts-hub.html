@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Книга готовых текстов и скриптов Radist.Online</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(255, 255, 255, 0.09);
+            --border-gold: rgba(229, 199, 107, 0.34);
+            --neon-cyan: #e5c76b;
+            --neon-rose: #fb7185;
+            --gold-accent: #e5c76b;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', -apple-system, sans-serif;
+            --transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 12%, rgba(229, 199, 107, 0.05), transparent 42%),
+                              radial-gradient(circle at 15% 88%, rgba(229, 199, 107, 0.04), transparent 42%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 104px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 80px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 48px; z-index: 100;
+        }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .back-link { font-size: 13px; color: var(--gold-accent); text-decoration: none; transition: var(--transition); }
+        .back-link:hover { color: var(--neon-rose); }
+
+        .hub-wrap { max-width: 1400px; margin: 0 auto; }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; }
+
+        .personalizer-bar {
+            position: sticky; top: 80px; z-index: 90;
+            background: rgba(13, 18, 31, 0.95); backdrop-filter: blur(14px);
+            border: 1px solid var(--border-gold); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            padding: 14px 20px; margin-bottom: 22px;
+            display: grid; grid-template-columns: 1.1fr 0.9fr 1.4fr; gap: 14px; align-items: end;
+        }        .p-lbl { display: block; font-size: 10.5px; color: var(--gold-accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .p-inp, .p-sel {
+            width: 100%; background: rgba(7, 10, 18, 0.85); border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 10px 12px; font-family: var(--font-core);
+            font-size: 13.5px; outline: none; transition: var(--transition);
+        }
+        .p-inp:focus, .p-sel:focus { border-color: var(--gold-accent); }
+        .type-nav {
+            display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px;
+            padding-bottom: 16px; border-bottom: 1px solid var(--border-color);
+        }
+        .type-jump {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 9px 16px; font-family: var(--font-core);
+            font-size: 13px; cursor: pointer; transition: var(--transition);
+        }
+        .type-jump:hover, .type-jump.active {
+            border-color: var(--gold-accent); color: var(--gold-accent);
+            background: rgba(229, 199, 107, 0.08);
+        }
+
+        .sec-group { margin-bottom: 34px; scroll-margin-top: 100px; }
+        .group-head {
+            font-size: 12px; color: var(--gold-accent); text-transform: uppercase;
+            letter-spacing: 1.2px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+        }
+        .cards-stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(620px, 1fr)); gap: 18px; }
+
+        .scr-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 22px; backdrop-filter: blur(12px); display: flex;
+            flex-direction: column; justify-content: space-between; transition: var(--transition);
+        }
+        .scr-card:hover { border-color: var(--border-gold); }
+        .scr-card.featured { border-color: rgba(229, 199, 107, 0.42); border-left: 3px solid var(--gold-accent); }
+
+        .reg-note {
+            background: rgba(229, 199, 107, 0.06); border-left: 2px solid var(--gold-accent);
+            padding: 10px 13px; font-size: 12.5px; color: #e2e8f0; margin-bottom: 14px; line-height: 1.5;
+        }
+        .msg-body {
+            background: rgba(7, 10, 18, 0.78); border: 1px solid rgba(255,255,255,0.06);
+            padding: 15px 17px; font-size: 13.5px; color: var(--text-primary);
+            line-height: 1.65; white-space: pre-line; margin-bottom: 14px;
+        }
+        .hl-var { color: var(--gold-accent); font-weight: 400; }
+
+        .btn-copy {
+            background: rgba(229, 199, 107, 0.1); border: 1px solid var(--gold-accent);
+            color: var(--gold-accent); padding: 8px 16px; font-family: var(--font-core);
+            font-size: 12.5px; cursor: pointer; transition: var(--transition); align-self: flex-start;
+        }
+        .btn-copy:hover { background: var(--gold-accent); color: #0b0f19; }
+        body.spotlight-active::before {
+            content: ''; position: fixed; inset: 0; background: rgba(4, 7, 14, 0.84);
+            z-index: 92; pointer-events: auto; transition: opacity 0.35s ease;
+        }
+        .scr-card.spotlight-card {
+            position: relative; z-index: 96; border-color: #e5c76b !important;
+            box-shadow: 0 0 0 2px #e5c76b, 0 0 36px rgba(229, 199, 107, 0.35);
+            background: #101729;
+        }
+        @media (max-width: 980px) { .personalizer-bar, .cards-stack { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder"></div>
+        <div class="nav-links">
+            <a href="simulator.html" class="back-link">Служба Сервиса</a>
+            <a href="conflictology.html" class="back-link">Конфликтология</a>
+            <a href="admin-console.html" class="back-link">Пульт Управления</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+    <main class="hub-wrap">
+        <h1 class="page-title">Книга готовых текстов и скриптов Radist.Online</h1>
+        <p class="page-sub">Введите имя клиента и выберите сервис-менеджера — все шаблоны ниже автоматически подстроятся под ваш диалог и скопируются одним нажатием.</p>
+
+        <div id="sincoraBridgeBar" style="background:linear-gradient(90deg, rgba(229,199,107,0.09), rgba(20,28,47,0.78)); border:1px solid var(--border-gold); padding:12px 18px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span style="font-size:10.5px; text-transform:uppercase; letter-spacing:1.1px; background:var(--gold-accent); color:#0b0f19; padding:3px 8px;">CRM API READY</span>
+                <span id="sincoraBridgeStatus" style="font-size:13px; color:var(--text-primary);">Готовность к сцепке с Синкорой: ожидание параметров карточки заказа</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-copy" style="padding:6px 12px; font-size:12px;" onclick="simulateSincoraSync()">⚡ Тест сцепки с Синкорой (Заказ № 12671)</button>
+                <button type="button" id="resetSincoraBtn" class="type-jump" style="display:none; padding:6px 12px; font-size:12px;" onclick="resetSincoraSync()">Сбросить</button>
+            </div>
+        </div>
+
+        <div class="personalizer-bar">
+            <div>
+                <label class="p-lbl">Имя клиента (автоподстановка)</label>
+                <input type="text" id="clientNameInp" class="p-inp" placeholder="Например: Иван" oninput="renderAllScripts()">
+            </div>
+            <div>
+                <label class="p-lbl">Сервис-менеджер (от кого отправка)</label>
+                <select id="managerSelect" class="p-sel" onchange="renderAllScripts()">
+                    <option value="Ольга">Ольга</option>
+                    <option value="Елизавета">Елизавета</option>
+                    <option value="Анастасия">Анастасия</option>
+                </select>
+            </div>
+            <div>
+                <label class="p-lbl">Быстрый поиск по скриптам</label>
+                <input type="text" id="scriptSearchInp" class="p-inp" placeholder="Приветствие, ПЭК, электрика, чек..." oninput="renderAllScripts()">
+            </div>
+        </div>
+
+        <nav class="type-nav">
+            <button class="type-jump active" onclick="jumpToSection('grp-welcome', this)">Приветствие и вход в производство</button>
+            <button class="type-jump" onclick="jumpToSection('grp-shipping', this)">Этапы отгрузки и ТК ПЭК</button>
+            <button class="type-jump" onclick="jumpToSection('grp-topfaq', this)">ТОПовые вопросы клиентов</button>
+            <button class="type-jump" onclick="jumpToSection('grp-closing', this)">Оплата, ЭДО и финал сделки</button>
+        </nav>
+
+        <div id="scriptsHost"></div>
+    </main>
+
+    <script src="data-vault.js"></script>
+    <script>
+        const DEFAULT_PORTAL_LINKS = {
+            pekTrack: 'https://pecom.ru/services-are/order-status/',
+            cdekTrack: 'https://www.cdek.ru/ru/tracking/',
+            nspkCerts: 'https://nspk.ru',
+            joinContract: 'https://cupol365.ru',
+            siteFaq: 'https://cupol365.ru',
+            vidDoor: 'https://vk.com',
+            vidHalf: 'https://vk.com',
+            vidOval: 'https://vk.com',
+            vidFound: 'https://vk.com'
+        };
+        function getVaultLink(key) {
+            const vLinks = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.links) ? window.CUPOL_VAULT_DEFAULT.links : {};
+            return vLinks[key] || DEFAULT_PORTAL_LINKS[key] || '';
+        }
+
+        function jumpToSection(id, btn) {
+            document.querySelectorAll('.type-jump').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const target = document.getElementById(id);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        const scriptSections = [
+            {
+                id: 'grp-welcome',
+                title: 'Приветствие при переходе сделки в производство',
+                items: [
+                    {
+                        featured: true,
+                        title: 'Первое приветствие клиента после перевода сделки в воронку «Производство»',
+                        reglament: 'Регламент входа (Битрикс24): При появлении нового договора в группе «ЗАКАЗЫ» в Битриксе сразу находим сделку в воронке «Производство» (после перевода из воронки продаж) и отправляем это приветствие в Radist.Online.',
+                        build: (cName, mgr) => `Добрый день, ${cName}!\nМеня зовут ${mgr}, я ваш сервис-менеджер в компании cupol365 🌸\n\nДальнейшее сопровождение вашего заказа буду осуществлять я.\nОбратите внимание: отдел клиентского сервиса работает до 15:00 по московскому времени – это связано с тем, что мы находимся в Новокузнецке (разница во времени составляет +4 часа относительно МСК).\n\nНаш отдел связывается с заказчиками, предварительно до отгрузки заказа в транспортную компанию. Как отгрузка произойдет, я направлю вам: трек-номер для отслеживания, фото и видеоматериалы, а также информацию по оплате.\n\nЕсли у вас будут вопросы – всегда рада помочь!`,
+                        buildHtml: (cHtml, mgrHtml) => `Добрый день, ${cHtml}!\nМеня зовут ${mgrHtml}, я ваш сервис-менеджер в компании cupol365 🌸\n\nДальнейшее сопровождение вашего заказа буду осуществлять я.\nОбратите внимание: отдел клиентского сервиса работает до 15:00 по московскому времени – это связано с тем, что мы находимся в Новокузнецке (разница во времени составляет +4 часа относительно МСК).\n\nНаш отдел связывается с заказчиками, предварительно до отгрузки заказа в транспортную компанию. Как отгрузка произойдет, я направлю вам: трек-номер для отслеживания, фото и видеоматериалы, а также информацию по оплате.\n\nЕсли у вас будут вопросы – всегда рада помочь!`
+                    }
+                ]
+            },
+            {
+                id: 'grp-shipping',
+                title: 'Этапы отгрузки и передача в ТК ПЭК',
+                items: [
+                    {
+                        featured: true,
+                        title: 'Уведомление клиента за сутки до отгрузки заказа',
+                        reglament: 'Направляем в мессенджер (Radist.Online) за 1 день до плановой сдачи заказа со склада в транспортную компанию.',
+                        localField: `<div style="margin-bottom:12px; max-width:240px;"><label class="p-lbl">Дата отгрузки (для этого шаблона)</label><input type="date" id="shipDateInp" class="p-inp" value="${window._savedShipDate || ''}" onchange="window._savedShipDate=this.value; refreshCardOnly(this)"></div>`,
+                        build: (cName, mgr, trk, sDate) => `Добрый день, ${cName}!\n\nОтгрузка вашего заказа запланирована на завтра (${sDate}). Как отгрузка произойдет, я направлю вам: трек-номер для отслеживания, фото и видеоматериалы, а также информацию по оплате. 🤝\n\nЕсли у вас будут вопросы – всегда рада помочь!`,
+                        buildHtml: (cHtml, mgrHtml, trkHtml, sDateHtml) => `Добрый день, ${cHtml}!\n\nОтгрузка вашего заказа запланирована на завтра (${sDateHtml}). Как отгрузка произойдет, я направлю вам: трек-номер для отслеживания, фото и видеоматериалы, а также информацию по оплате. 🤝\n\nЕсли у вас будут вопросы – всегда рада помочь!`
+                    },
+                    {
+     
+                        featured: true,
+                        title: 'Факт отгрузки заказа в ТК (ПЭК / СДЭК) с накладной и фото-видео',
+                        reglament: 'Применяем при разнесении отгрузок: отправляем этот текст в Radist.Online и сразу прикрепляем накладную, а также фото и видео готовности заказа перед закрытием коробов и погрузкой в машину. Если заказ уехал двумя местами — ставим галочку «2 трек-номера».',
+                        localField: () => `<div style="display:grid; grid-template-columns:${window._savedTwoTracks ? '110px 1fr 1fr' : '130px 1fr'}; gap:10px; margin-bottom:10px; max-width:620px; align-items:end;">
+                            <div><label class="p-lbl">ТК</label><select class="p-sel" onchange="window._savedTk=this.value; renderAllScripts()"><option value="ПЭК" ${(window._savedTk||'ПЭК')==='ПЭК'?'selected':''}>ПЭК</option><option value="СДЭК" ${window._savedTk==='СДЭК'?'selected':''}>СДЭК</option></select></div>
+                            <div><label class="p-lbl">${window._savedTwoTracks ? 'Трек-номер №1' : 'Трек-номер груза'}</label><input type="text" class="p-inp" placeholder="4299 7726 7783" value="${window._savedTrack || ''}" oninput="this.value=formatTrackInput(this.value); window._savedTrack=this.value; refreshCardOnly(this)"></div>
+                            ${window._savedTwoTracks ? `<div><label class="p-lbl">Трек-номер №2</label><input type="text" class="p-inp" placeholder="4299 7726 7784" value="${window._savedTrack2 || ''}" oninput="this.value=formatTrackInput(this.value); window._savedTrack2=this.value; refreshCardOnly(this)"></div>` : ''}
+                        </div>
+                        <label style="display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--gold-accent); margin-bottom:12px; cursor:pointer;">
+                            <input type="checkbox" ${window._savedTwoTracks ? 'checked' : ''} onchange="window._savedTwoTracks=this.checked; renderAllScripts()"> 2 трек-номера (заказ оформлен двумя отдельными отправлениями)
+                        </label>`,
+                        build: (cName, mgr, trk) => {
+                            const tk = window._savedTk || 'ПЭК';
+                            const link = tk === 'СДЭК' ? getVaultLink('cdekTrack') : getVaultLink('pekTrack');
+                            const trk2 = (window._savedTrack2 || '').trim();
+                            const allTracks = window._savedTwoTracks ? `${trk || '[Трек 1]'}, ${trk2 || '[Трек 2]'}` : trk;
+                            const twoNote = window._savedTwoTracks ? `\nОбратите внимание: заказ оформлен двумя отдельными отправлениями, поэтому трек-номеров ДВА! При получении и отслеживании проверяйте оба номера, чтобы не забрать только часть груза.` : '';
+                            return `${cName}, добрый день!\n\nОтгрузили сегодня Ваш заказ в ${tk}${twoNote}\nТрек номер груза - ${allTracks}\nСсылка на отслеживание - ${link}`;
+                        },
+                        buildHtml: (cHtml, mgrHtml, trkHtml) => {
+                            const tk = window._savedTk || 'ПЭК';
+                            const link = tk === 'СДЭК' ? getVaultLink('cdekTrack') : getVaultLink('pekTrack');
+                            const trk1 = (window._savedTrack || '').trim();
+                            const trk2 = (window._savedTrack2 || '').trim();
+                            const allTracksHtml = window._savedTwoTracks ? `<span class="hl-var">${trk1 || '[Трек 1]'}, ${trk2 || '[Трек 2]'}</span>` : trkHtml;
+                            const twoNote = window._savedTwoTracks ? `\n<span class="hl-var">Обратите внимание: заказ оформлен двумя отдельными отправлениями, поэтому трек-номеров ДВА! При получении и отслеживании проверяйте оба номера, чтобы не забрать только часть груза.</span>` : '';
+                            return `${cHtml}, добрый день!\n\nОтгрузили сегодня Ваш заказ в <span class="hl-var">${tk}</span>${twoNote}\nТрек номер груза - ${allTracksHtml}\nСсылка на отслеживание - <span class="hl-var">${link}</span>`;
+                        }
+                    },
+                    {
+                        featured: true,
+                        title: 'Доп. видео контрольной сборки каркаса (для нестандартных куполов)',
+                        reglament: 'Применяем при разнесении отгрузок ТОЛЬКО для нестандартных заказов: овальные купола, конструкции с добавочной высотой или диаметром свыше 8 метров. По таким заказам производство предварительно собирает каркас и снимает видео проверки эксплуатации дверей — направляем это сообщение отдельным блоком, прикрепив видеоролик со склада.',
+                        build: () => `Прикрепляю видео собранного каркаса Вашего купола на производстве. Проверяли эксплуатацию дверей 🤝`,
+                        buildHtml: () => `Прикрепляю видео собранного каркаса Вашего купола на производстве. Проверяли эксплуатацию дверей 🤝`
+                    },
+                    {
+                        featured: true,
+                        title: 'Самостоятельный монтаж (без нашей бригады): Видео + Инструкция + Контакт Григория',
+                        reglament: 'Направляем ТОЛЬКО если клиент не заказывал наш монтаж. Отправляем пошагово: 1) видеоинструкцию по типу купола (+ фундамент, если покупали наш подиум), 2) текстовую инструкцию из папки media/docs/, 3) контакт нашего монтажника Григория (MAX +7 977 089-83-31).',
+                        localField: () => {
+                            const curType = window._savedCupolType || 'door';
+                            const autoDocMap = {
+                                door: 'media/docs/dvernye.pdf',
+                                half: 'media/docs/polnopovorotnye.pdf',
+                                grill: 'media/docs/grill-besedki.pdf',
+                                oval: 'media/docs/recomend.pdf'
+                            };
+                            const curDoc = window._savedDocFile || autoDocMap[curType];
+                            return `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+                                <div><label class="p-lbl">Тип конструкции</label><select class="p-sel" onchange="window._savedCupolType=this.value; window._savedDocFile=''; renderAllScripts()">
+                                    <option value="door" ${curType==='door'?'selected':''}>Купол с дверью</option>
+                                    <option value="half" ${curType==='half'?'selected':''}>Купол с половиной открывания</option>
+                                    <option value="oval" ${curType==='oval'?'selected':''}>Овальный купол (только видео)</option>
+                                    <option value="grill" ${curType==='grill'?'selected':''}>Гриль-беседка (с поворотной частью)</option>
+                                </select></div>
+                                <div><label class="p-lbl">Скачать PDF-инструкцию (media/docs/)</label><div style="display:flex; gap:6px;">
+                                    <select id="docSelectBox" class="p-sel" style="padding:9px 8px;" onchange="window._savedDocFile=this.value; renderAllScripts()">
+                                        <option value="media/docs/dvernye.pdf" ${curDoc==='media/docs/dvernye.pdf'?'selected':''}>Купол с дверью</option>
+                                        <option value="media/docs/polnopovorotnye.pdf" ${curDoc==='media/docs/polnopovorotnye.pdf'?'selected':''}>Полноповоротные</option>
+                                        <option value="media/docs/grill-besedki.pdf" ${curDoc==='media/docs/grill-besedki.pdf'?'selected':''}>Сборка гриль беседок</option>
+                                        <option value="media/docs/fundament.pdf" ${curDoc==='media/docs/fundament.pdf'?'selected':''}>Фундамент-подиум</option>
+                                        <option value="media/docs/recomend.pdf" ${curDoc==='media/docs/recomend.pdf'?'selected':''}>Уход и эксплуатация (памятка)</option>
+                                    </select>
+                                    <a href="${curDoc}" download class="btn-copy" style="text-decoration:none; white-space:nowrap; display:inline-flex; align-items:center;">Скачать ↓</a>
+                                </div></div>
+                            </div>
+                            <label style="display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--gold-accent); margin-bottom:12px; cursor:pointer;">
+                                <input type="checkbox" ${window._savedHasBase?'checked':''} onchange="window._savedHasBase=this.checked; renderAllScripts()"> Клиент покупал наш подиум (фундамент-основание для купола)
+                            </label>`;
+                        },
+
+                        build: () => {
+                            const tp = window._savedCupolType || 'door';
+                            let vBlock = '';
+                            if (tp === 'door') vBlock = `Видео-инструкция купола с дверью\n${getVaultLink('vidDoor')}`;
+                            if (tp === 'half') vBlock = `Видео-инструкция купола с половиной открывания\n${getVaultLink('vidHalf')}`;
+                            if (tp === 'oval') vBlock = `Видео-инструкция купола овального\n${getVaultLink('vidOval')}`;
+                            if (tp === 'grill') vBlock = `Видео-инструкция купола с половиной открывания\n${getVaultLink('vidHalf')}`;
+                            if (window._savedHasBase) vBlock += `\n\nВидео-инструкция по монтажу нашего подиума (фундамента-основания для купола) -\n${getVaultLink('vidFound')}`;
+
+                            let tBlock = tp === 'oval'
+                                ? `(На овальный купол текстовая инструкция не требуется — ориентируемся на видео-инструкцию выше)`
+                                : `Также прикрепляю подробную текстовую инструкцию по сборке купола.`;
+                            if (tp === 'grill') {
+                                tBlock = `Обратите внимание, что монтаж гриль-беседки начинается с поворотной части!\n\nТакже прикрепляю подробную текстовую инструкцию по сборке купола.\nОриентируйтесь на инструкцию "Сборка гриль беседок", некоторые моменты (например, крепление поликарбоната) можно посмотреть в инструкции "полноповоротные"`;
+                            }
+                            const gBlock = `Перед монтажом можно связаться с нашим монтажником Григорием: MAX +7 977 089-83-31\n\nОн даст вводные данные по сборке, и любые вопросы по деталям и конструкции можно отправлять ему.`;
+                            return `${vBlock}\n\n---\n\n${tBlock}\n\n---\n\n${gBlock}`;
+                        },
+                        buildHtml: function() { return this.build(); }
+                    },
+                    {
+                        featured: true,
+                        title: 'Запрос остатка оплаты (после сверки по Реестру)',
+                        reglament: 'Перед отправкой обязательно сверяем сумму по договору, аванс и остаток в таблице «Реестр». Для юр. лиц при оплате материалами предварительно запрашиваем счёт у Анастасии Головачевой.',
+                        localField: `<div style="display:grid; grid-template-columns:1.3fr 1fr; gap:10px; margin-bottom:${(window._savedPayMode||'fiz_link')==='fiz_link'?'10px':'12px'}; align-items:end;">
+                            <div><label class="p-lbl">Форма расчёта по договору</label><select class="p-sel" onchange="window._savedPayMode=this.value; renderAllScripts()">
+                                <option value="fiz_link" ${(window._savedPayMode||'fiz_link')==='fiz_link'?'selected':''}>Физ. лицо · Оплата по ссылке (Синкора)</option>
+                                <option value="fiz_cash" ${window._savedPayMode==='fiz_cash'?'selected':''}>Физ. лицо · Наличными в офисе</option>
+                                <option value="ur_bill" ${window._savedPayMode==='ur_bill'?'selected':''}>Юр. лицо · По счёту из Синкоры</option>
+                                <option value="ur_mat" ${window._savedPayMode==='ur_mat'?'selected':''}>Юр. лицо · Материалами (счёт у А. Головачевой)</option>
+                            </select></div>
+                            <div><label class="p-lbl">Сумма остатка (рублей)</label><input type="text" class="p-inp" placeholder="Например: 321 750" value="${window._savedPaySum || ''}" oninput="this.value=formatMoneyInput(this.value); window._savedPaySum=this.value; refreshCardOnly(this)"></div>
+                        </div>
+                        ${(window._savedPayMode||'fiz_link')==='fiz_link' ? `<div style="margin-bottom:12px;"><label class="p-lbl">Ссылка на оплату из Синкоры</label><input type="text" class="p-inp" placeholder="Вставьте ссылку на оплату..." value="${window._savedPayLink || ''}" oninput="window._savedPayLink=this.value.trim(); refreshCardOnly(this)"></div>` : ''}`,
+                        build: () => {
+                            const mode = window._savedPayMode || 'fiz_link';
+                            const sum = (window._savedPaySum || '').trim() || '[СУММА]';
+                            const payUrl = (window._savedPayLink || '').trim() || '[ВСТАВЬТЕ_ССЫЛКУ_В_ПОЛЕ_ВЫШЕ]';
+                            if (mode === 'fiz_link') {
+                                return `Ожидаем от Вас оплату второй части суммы - ${sum} рублей.\n\nОплатить можно по ссылке - ${payUrl}\n\nИз-за перехода российских банков на отечественные сертификаты Минцифры некоторые браузеры могут показывать предупреждение или не открывать платёжную ссылку (подробнее ${getVaultLink('nspkCerts')}).\n\nКак оплатить:\nНажмите на ссылку. Если она не открывается - скопируйте её и откройте в Яндекс Браузере.\nИли напишите нам - пришлём QR-код для оплаты через приложение вашего банка.\n\nПосле оплаты отправьте, пожалуйста, чек или скрин оплаты в данный чат.`;
+                            }
+                            if (mode === 'fiz_cash') {
+                                return `Ожидаем от Вас оплату второй части суммы - ${sum} рублей.\n\nСообщите, пожалуйста, когда удобно будет подъехать в офис для внесения остатка суммы, передадим в офис, чтобы вас ожидали.`;
+                            }
+                            return `Ожидаем от Вас оплату второй части суммы - ${sum} рублей.\n\nСчёт прикрепляю.\n\nПосле оплаты отправьте, пожалуйста, платёжное поручение в данный чат.`;
+                        },
+                        buildHtml: function() { return this.build(); }
+                    },
+                    {
+                        featured: true,
+                        title: 'Блокировка груза в ТК ПЭК до оплаты остатка (с учётом рабочего времени)',
+                        reglament: 'Применяем, если груз уже в пути, остаток суммы не оплачен и наложена блокировка на выдачу. При выборе даты прибытия груза крайняя дата оплаты автоматически ставится за 1 день до прибытия (при необходимости её можно поправить вручную).',
+                        localField: `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; max-width:460px; align-items:end;">
+                            <div><label class="p-lbl">Дата прибытия груза</label><input type="date" id="arrDateInp" class="p-inp" value="${window._savedArrDate || ''}" onchange="setArrivalDateAuto(this)"></div>
+                            <div><label class="p-lbl">Оплата до (авто -1 день)</label><input type="date" id="payDeadDateInp" class="p-inp" value="${window._savedPayDeadDate || ''}" onchange="window._savedPayDeadDate=this.value; refreshCardOnly(this)"></div>
+                        </div>`,
+                        build: (cName) => {
+                            const arrD = window._savedArrDate ? window._savedArrDate.split('-').reverse().join('.') : '[ДД.ММ.ГГГГ]';
+                            const payD = window._savedPayDeadDate ? window._savedPayDeadDate.split('-').reverse().join('.') : '[ДД.ММ.ГГГГ]';
+                            return `${cName}, ожидаемая дата прибытия груза - ${arrD}, однако может прийти и раньше. Обратите внимание, вы не сможете вскрыть или получить груз в ТК ПЭК без оплаты остатка суммы, так как заказ блокируется и не выдается получателю.\n\nОжидаем от вас оплату оставшейся суммы - ${payD}. Пожалуйста, не забудьте отправить нам чек или скриншот оплаты, так как нам необходимо будет снять блокировку на выдачу 🤝\n\nТакже хочу отметить, что если оплата поступит позже – в выходные или праздничные дни, мы не сможем снять блокировку, так как это нерабочие дни.`;
+                        },
+                        buildHtml: (cHtml) => {
+                            const arrD = window._savedArrDate ? window._savedArrDate.split('-').reverse().join('.') : '[ДД.ММ.ГГГГ]';
+                            const payD = window._savedPayDeadDate ? window._savedPayDeadDate.split('-').reverse().join('.') : '[ДД.ММ.ГГГГ]';
+                            return `${cHtml}, ожидаемая дата прибытия груза - <span class="hl-var">${arrD}</span>, однако может прийти и раньше. Обратите внимание, вы не сможете вскрыть или получить груз в ТК ПЭК без оплаты остатка суммы, так как заказ блокируется и не выдается получателю.\n\nОжидаем от вас оплату оставшейся суммы - <span class="hl-var">${payD}</span>. Пожалуйста, не забудьте отправить нам чек или скриншот оплаты, так как нам необходимо будет снять блокировку на выдачу 🤝\n\nТакже хочу отметить, что если оплата поступит позже – в выходные или праздничные дни, мы не сможем снять блокировку, так как это нерабочие дни.`;
+                        }
+                    },
+                    {
+                        featured: false,
+                        title: 'Отказ в адресной доставке (не МСК / Питер) + габариты и вес короба',
+                        reglament: 'Применяем, если клиент просит адресную доставку в регион (кроме Москвы и Санкт-Петербурга). Выберите классический короб из справочника (1/2 открывания или летний фундамент) либо переключите на ручной ввод для нестандарта.',
+                        localField: () => `<div style="display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:12px;">
+                            <div><label class="p-lbl">Конструкция и габариты короба</label><select class="p-sel" onchange="window._savedBoxPreset=this.value; renderAllScripts()">
+                                <option value="2,81 × 0,91 × 0,29 — 294 кг" ${(window._savedBoxPreset||'2,81 × 0,91 × 0,29 — 294 кг')==='2,81 × 0,91 × 0,29 — 294 кг'?'selected':''}>Полноповоротный (1/2 откр.) 3 м · 2,81 × 0,91 × 0,29 — 294 кг</option>
+                                <option value="3,05 × 0,98 × 0,3 — 351 кг" ${window._savedBoxPreset==='3,05 × 0,98 × 0,3 — 351 кг'?'selected':''}>Полноповоротный (1/2 откр.) 4 м · 3,05 × 0,98 × 0,3 — 351 кг</option>
+                                <option value="3,19 × 0,94 × 0,298 — 403 кг" ${window._savedBoxPreset==='3,19 × 0,94 × 0,298 — 403 кг'?'selected':''}>Полноповоротный (1/2 откр.) 4,5 м · 3,19 × 0,94 × 0,298 — 403 кг</option>
+                                <option value="3,68 × 0,96 × 0,348 — 465 кг" ${window._savedBoxPreset==='3,68 × 0,96 × 0,348 — 465 кг'?'selected':''}>Полноповоротный (1/2 откр.) 5 м · 3,68 × 0,96 × 0,348 — 465 кг</option>
+                                <option value="3,98 × 0,98 × 0,388 — 541 кг" ${window._savedBoxPreset==='3,98 × 0,98 × 0,388 — 541 кг'?'selected':''}>Полноповоротный (1/2 откр.) 5,5 м · 3,98 × 0,98 × 0,388 — 541 кг</option>
+                                <option value="4,24 × 1,1 × 0,348 — 687 кг" ${window._savedBoxPreset==='4,24 × 1,1 × 0,348 — 687 кг'?'selected':''}>Полноповоротный (1/2 откр.) 6 м · 4,24 × 1,1 × 0,348 — 687 кг</option>
+                                <option value="4,57 × 1,22 × 0,418 — 783 кг" ${window._savedBoxPreset==='4,57 × 1,22 × 0,418 — 783 кг'?'selected':''}>Полноповоротный (1/2 откр.) 6,5 м · 4,57 × 1,22 × 0,418 — 783 кг</option>
+                                <option value="4,79 × 1,22 × 0,468 — 873 кг" ${window._savedBoxPreset==='4,79 × 1,22 × 0,468 — 873 кг'?'selected':''}>Полноповоротный (1/2 откр.) 7 м · 4,79 × 1,22 × 0,468 — 873 кг</option>
+                                <option value="5,43 × 1,22 × 0,6 — 1056 кг" ${window._savedBoxPreset==='5,43 × 1,22 × 0,6 — 1056 кг'?'selected':''}>Полноповоротный (1/2 откр.) 8 м · 5,43 × 1,22 × 0,6 — 1056 кг</option>
+                                <option value="1,4 × 0,8 × 0,4 — 200 кг" ${window._savedBoxPreset==='1,4 × 0,8 × 0,4 — 200 кг'?'selected':''}>Фундамент летний 3 м · 1,4 × 0,8 × 0,4 — 200 кг</option>
+                                <option value="1,85 × 0,8 × 0,45 — 250 кг" ${window._savedBoxPreset==='1,85 × 0,8 × 0,45 — 250 кг'?'selected':''}>Фундамент летний 4 м · 1,85 × 0,8 × 0,45 — 250 кг</option>
+                                <option value="2,2 × 0,8 × 0,45 — 300 кг" ${window._savedBoxPreset==='2,2 × 0,8 × 0,45 — 300 кг'?'selected':''}>Фундамент летний 4,5 м · 2,2 × 0,8 × 0,45 — 300 кг</option>
+                                <option value="2,4 × 0,8 × 0,5 — 350 кг" ${window._savedBoxPreset==='2,4 × 0,8 × 0,5 — 350 кг'?'selected':''}>Фундамент летний 5 м · 2,4 × 0,8 × 0,5 — 350 кг</option>
+                                <option value="2,6 × 0,8 × 0,55 — 400 кг" ${window._savedBoxPreset==='2,6 × 0,8 × 0,55 — 400 кг'?'selected':''}>Фундамент летний 5,5 м · 2,6 × 0,8 × 0,55 — 400 кг</option>
+                                <option value="2,85 × 0,8 × 0,6 — 450 кг" ${window._savedBoxPreset==='2,85 × 0,8 × 0,6 — 450 кг'?'selected':''}>Фундамент летний 6 м · 2,85 × 0,8 × 0,6 — 450 кг</option>
+                                <option value="custom" ${window._savedBoxPreset==='custom'?'selected':''}>✎ Ввести габариты и вес вручную (нестандарт)</option>
+                            </select></div>
+                            ${window._savedBoxPreset==='custom' ? `<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;">
+                                <div><label class="p-lbl">Длина (м)</label><input type="text" class="p-inp" placeholder="3,68" value="${window._savedBoxL || ''}" oninput="window._savedBoxL=this.value; refreshCardOnly(this)"></div>
+                                <div><label class="p-lbl">Ширина (м)</label><input type="text" class="p-inp" placeholder="0,96" value="${window._savedBoxW || ''}" oninput="window._savedBoxW=this.value; refreshCardOnly(this)"></div>
+                                <div><label class="p-lbl">Высота (м)</label><input type="text" class="p-inp" placeholder="0,348" value="${window._savedBoxH || ''}" oninput="window._savedBoxH=this.value; refreshCardOnly(this)"></div>
+                                <div><label class="p-lbl">Вес (кг)</label><input type="text" class="p-inp" placeholder="465" value="${window._savedBoxKg || ''}" oninput="window._savedBoxKg=this.value; refreshCardOnly(this)"></div>
+                            </div>` : ''}
+                        </div>`,
+                        build: (cName) => {
+                            const preset = window._savedBoxPreset || '2,81 × 0,91 × 0,29 — 294 кг';
+                            const dims = preset === 'custom' ? buildCustomBoxDims() : preset;
+                            return `${cName}, к сожалению, мы не можем организовать адресную доставку в ваш регион (наша прямая адресная доставка действует только по Москве и МО, Новосибирску и Новокузнецку).\n\nПо адресной доставке есть несколько вариантов оформления вами самостоятельно:\n1) Вы можете в ПЭК дооформить адресную доставку с доплатой с вашей стороны.\nНо хочу отметить, что они груз таких габаритов не разгружают.\nГабариты: ${dims}. Груз находится в коробе, при этом вес самого габаритного элемента внутри не превышает 30 кг.\nа) Если у вас есть кому разгрузить, то вы можете сделать это самостоятельно. На своем участке можно снять крышку короба и подетально вдвоем разгрузить.\nб) Если разгружать некому, то можно нанять грузчиков, также вскрыть короб и подетально вдвоем разгрузить.\n2) Также вы можете оформить адресную доставку у стороннего подрядчика.\nОбычно, с терминала ПЭК помогает от себя загрузить груз манипулятором в газель. Далее также можно действовать по вышеуказанному сценарию А или Б.\n\nНапоминаем, что бесплатный срок хранения на терминале ПЭК составляет 2 дня с момента прибытия.`;
+                        },
+                        buildHtml: function(cHtml) {
+                            const preset = window._savedBoxPreset || '2,81 × 0,91 × 0,29 — 294 кг';
+                            const dims = preset === 'custom' ? buildCustomBoxDims() : preset;
+                            return `${cHtml}, к сожалению, мы не можем организовать адресную доставку в ваш регион (наша прямая адресная доставка действует только по Москве и МО, Новосибирску и Новокузнецку).\n\nПо адресной доставке есть несколько вариантов оформления вами самостоятельно:\n1) Вы можете в ПЭК дооформить адресную доставку с доплатой с вашей стороны.\nНо хочу отметить, что они груз таких габаритов не разгружают.\nГабариты: <span class="hl-var">${dims}</span>. Груз находится в коробе, при этом вес самого габаритного элемента внутри <span class="hl-var">не превышает 30 кг</span>.\nа) Если у вас есть кому разгрузить, то вы можете сделать это самостоятельно. На своем участке можно снять крышку короба и подетально вдвоем разгрузить.\nб) Если разгружать некому, то можно нанять грузчиков, также вскрыть короб и подетально вдвоем разгрузить.\n2) Также вы можете оформить адресную доставку у стороннего подрядчика.\nОбычно, с терминала ПЭК помогает от себя загрузить груз манипулятором в газель. Далее также можно действовать по вышеуказанному сценарию А или Б.\n\nНапоминаем, что бесплатный срок хранения на терминале ПЭК составляет <span class="hl-var">2 дня</span> с момента прибытия.`;
+                        }
+                    },
+                    {
+                        featured: true,
+                        title: 'Монтаж — предварительные сроки и запрос фото площадки',
+                        reglament: 'Применяем при наличии монтажных работ в договоре: если клиент спрашивает о датах монтажа либо когда груз уже пришёл (или вот-вот придёт) в пункт назначения. Выберите любую дату начала и дату окончания интервала в календарях.',
+                        localField: `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; max-width:440px; align-items:end;">
+                            <div><label class="p-lbl">Дата монтажа ОТ</label><input type="date" class="p-inp" value="${window._savedMntFrom || ''}" onchange="window._savedMntFrom=this.value; refreshCardOnly(this)"></div>
+                            <div><label class="p-lbl">Дата монтажа ДО (необязательно)</label><input type="date" class="p-inp" value="${window._savedMntTo || ''}" onchange="window._savedMntTo=this.value; refreshCardOnly(this)"></div>
+                        </div>`,
+                        build: () => {
+                            const d1 = window._savedMntFrom ? window._savedMntFrom.split('-').reverse().join('.') : '[ДД.ММ.ГГГГ]';
+                            const d2 = window._savedMntTo ? window._savedMntTo.split('-').reverse().join('.') : '';
+                            const range = d2 ? `${d1} – ${d2}` : d1;
+                            return `Монтажные работы предварительно запланированы на ${range}. Эти даты являются ориентировочными, так как погодные условия переменчивы. В случае сильного ветра, осадков или низкой температуры монтаж не осуществляется, что в свою очередь, может повлиять на общий график.\n\nМы обязательно свяжемся с вами за несколько дней для уточнения дат.\nА также подскажите, площадка у вас готова? Прошу направить фотографию в данный чат (необходимо для понимания какие инструменты бригаде следует взять с собой).`;
+                        },
+                        buildHtml: () => {
+                            const d1 = window._savedMntFrom ? window._savedMntFrom.split('-').reverse().join('.') : '[ДД.ММ.ГГГГ]';
+                            const d2 = window._savedMntTo ? window._savedMntTo.split('-').reverse().join('.') : '';
+                            const range = d2 ? `${d1} – ${d2}` : d1;
+                            return `Монтажные работы предварительно запланированы на <span class="hl-var">${range}</span>. Эти даты являются ориентировочными, так как погодные условия переменчивы. В случае сильного ветра, осадков или низкой температуры монтаж не осуществляется, что в свою очередь, может повлиять на общий график.\n\nМы обязательно свяжемся с вами за несколько дней для уточнения дат.\nА также подскажите, площадка у вас готова? Прошу направить фотографию в данный чат (необходимо для понимания какие инструменты бригаде следует взять с собой).`;
+                        }
+                    },
+                    {
+                        featured: true,
+                        title: 'Дорожная карта: адресная доставка до двери + наш монтаж (ответ на вопрос клиента)',
+                        reglament: 'Применяем, когда по договору предусмотрена адресная доставка с ПРР и наш монтаж, а клиент уточняет («А у нас же доставка до двери и ваш монтаж? Как всё будет происходить?»). Выберите этап сделки и ориентировочные даты монтажа.',
+                        localField: `<div style="display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:10px; margin-bottom:12px; align-items:end;">
+                            <div><label class="p-lbl">Этап сделки</label><select class="p-sel" onchange="window._savedDoorStage=this.value; refreshCardOnly(this)">
+                                <option value="before" ${(window._savedDoorStage||'before')==='before'?'selected':''}>Заказ ещё не отгружен (отгрузка завтра)</option>
+                                <option value="shipped" ${window._savedDoorStage==='shipped'?'selected':''}>Заказ уже отгружен (груз в пути)</option>
+                            </select></div>
+                            <div><label class="p-lbl">Монтаж ОТ</label><input type="date" class="p-inp" value="${window._savedDoorFrom || ''}" onchange="window._savedDoorFrom=this.value; refreshCardOnly(this)"></div>
+                            <div><label class="p-lbl">Монтаж ДО (необязательно)</label><input type="date" class="p-inp" value="${window._savedDoorTo || ''}" onchange="window._savedDoorTo=this.value; refreshCardOnly(this)"></div>
+                        </div>`,
+                        build: (cName) => {
+                            const st = window._savedDoorStage || 'before';
+                            const d1 = window._savedDoorFrom ? window._savedDoorFrom.split('-').reverse().join('.') : '[ДД.ММ.ГГГГ]';
+                            const d2 = window._savedDoorTo ? window._savedDoorTo.split('-').reverse().join('.') : '';
+                            const range = d2 ? `${d1}–${d2}` : d1;
+                            const step1 = st === 'before'
+                                ? `1. Завтра после отгрузки я направлю вам трек-номер (для отслеживания движения груза), фото- и видеоматериалы вашего заказа перед отправкой, а также информацию по оплате остатка суммы.`
+                                : `1. Ваш заказ уже отгружен в ТК ПЭК (трек-номер для отслеживания и материалы перед отправкой направлены в данном чате).`;
+                            const req1 = st === 'before'
+                                ? `1. Внести остаток оплаты согласно договору (реквизиты и сумму пришлю завтра).`
+                                : `1. Внести остаток оплаты согласно договору (если ещё не внесён) и направить чек/платёжное поручение в данный чат.`;
+                            return `${cName}, добрый день! Подтверждаю: согласно вашему договору у вас оформлена адресная доставка с погрузо-разгрузочными работами и наш монтаж.\n\nПроцесс будет выглядеть так:\n${step1}\n2. По прибытии груза на терминал транспортной компании ПЭК мы с вами свяжемся, чтобы согласовать удобный день для доставки на ваш объект.\n3. После доставки заказа на объект мы повторно свяжемся с вами и утвердим точную дату монтажа. На данный момент планируемые даты - ${range}. Обратите внимание, что график монтажных работ напрямую зависит от погодных условий и возможных корректировок на предыдущих объектах, поэтому даты являются ориентировочными.\n\nЧто потребуется от вас:\n${req1}\n2. В согласованный день встретить груз на объекте и принять его.\n3. До начала монтажных работ направить нам в данный чат фото готовности площадки, где будет производиться монтаж конструкции.\n4. К приезду монтажной бригады обеспечить свободный доступ к месту установки.`;
+                        },
+                        buildHtml: (cHtml) => {
+                            const st = window._savedDoorStage || 'before';
+                            const d1 = window._savedDoorFrom ? window._savedDoorFrom.split('-').reverse().join('.') : '[ДД.ММ.ГГГГ]';
+                            const d2 = window._savedDoorTo ? window._savedDoorTo.split('-').reverse().join('.') : '';
+                            const range = d2 ? `${d1}–${d2}` : d1;
+                            const step1 = st === 'before'
+                                ? `1. Завтра после отгрузки я направлю вам трек-номер (для отслеживания движения груза), фото- и видеоматериалы вашего заказа перед отправкой, а также информацию по оплате остатка суммы.`
+                                : `1. Ваш заказ уже отгружен в ТК ПЭК (трек-номер для отслеживания и материалы перед отправкой направлены в данном чате).`;
+                            const req1 = st === 'before'
+                                ? `1. Внести остаток оплаты согласно договору (реквизиты и сумму пришлю завтра).`
+                                : `1. Внести остаток оплаты согласно договору (если ещё не внесён) и направить чек/платёжное поручение в данный чат.`;
+                            return `${cHtml}, добрый день! Подтверждаю: согласно вашему договору у вас оформлена адресная доставка с погрузо-разгрузочными работами и наш монтаж.\n\nПроцесс будет выглядеть так:\n${step1}\n2. По прибытии груза на терминал транспортной компании ПЭК мы с вами свяжемся, чтобы согласовать удобный день для доставки на ваш объект.\n3. После доставки заказа на объект мы повторно свяжемся с вами и утвердим точную дату монтажа. На данный момент планируемые даты - <span class="hl-var">${range}</span>. Обратите внимание, что график монтажных работ напрямую зависит от погодных условий и возможных корректировок на предыдущих объектах, поэтому даты являются ориентировочными.\n\nЧто потребуется от вас:\n${req1}\n2. В согласованный день встретить груз на объекте и принять его.\n3. До начала монтажных работ направить нам в данный чат фото готовности площадки, где будет производиться монтаж конструкции.\n4. К приезду монтажной бригады обеспечить свободный доступ к месту установки.`;
+                        }
+                    }
+                ]
+            },
+            {
+             id: 'grp-topfaq',
+                title: 'ТОПовые вопросы клиентов (монтаж, электрика, эксплуатация)',
+                items: [
+                    {
+                        featured: false,
+                        title: 'Вопрос по электрике (подключение дымососа, греющего кабеля, подсветки)',
+                        reglament: 'По регламенту компании электромонтажные работы выполняются на усмотрение Заказчика силами квалифицированного электрика.',
+                        build: (cName) => `${cName}, конструктив купола и дымохода полностью укомплектован согласно паспорту изделия. Все электромонтажные работы (прокладка кабеля, установка автоматов защиты, подключение дымососа и освещения) выполняются силами квалифицированного электрика со стороны Заказчика в соответствии с правилами электробезопасности.`,
+                        buildHtml: (cHtml) => `${cHtml}, конструктив купола и дымохода полностью укомплектован согласно паспорту изделия. Все электромонтажные работы (прокладка кабеля, установка автоматов защиты, подключение дымососа и освещения) выполняются силами квалифицированного электрика со стороны Заказчика в соответствии с правилами электробезопасности.`
+                    },
+                    {
+                        featured: false,
+                        title: 'Подготовка площадки, уклон и температурный режим сборки поликарбоната',
+                        reglament: 'Напоминаем ключевые ограничения паспорта до начала самостоятельного монтажа.',
+                        build: (cName) => `${cName}, перед началом сборки проверьте, пожалуйста, три ключевых условия из паспорта изделия:\n1. Перепад основания площадки должен быть не более 1 см.\n2. Монтаж монолитного поликарбоната выполняется строго при температуре не ниже +10°C.\n3. Высота установки конструкции от уровня земли — не более 2,4 м.`,
+                        buildHtml: (cHtml) => `${cHtml}, перед началом сборки проверьте, пожалуйста, три ключевых условия из паспорта изделия:\n1. Перепад основания площадки должен быть не более 1 см.\n2. Монтаж монолитного поликарбоната выполняется строго при температуре не ниже +10°C.\n3. Высота установки конструкции от уровня земли — не более 2,4 м.`
+                    },
+                    {
+                        featured: false,
+                        title: 'Уход за куполом, мойка поликарбоната и зимний прогрев от снега',
+                        reglament: 'Регламент бережной эксплуатации монолитного поликарбоната и ПВХ-ленты.',
+                       build: (cName) => `${cName}, для сохранения идеальной прозрачности купола рекомендуем бесконтактную мойку аппаратом высокого давления с нейтральным составом (например, Shine Systems MultiTec) без абразивных губок. В зимний период перед открытием двери достаточно прогреть внутренний контур в течение 10 минут, а уплотнительную ПВХ-ленту обрабатывать силиконовой смазкой.`,
+                        buildHtml: (cHtml) => `${cHtml}, для сохранения идеальной прозрачности купола рекомендуем бесконтактную мойку аппаратом высокого давления с нейтральным составом (например, Shine Systems MultiTec) без абразивных губок. В зимний период перед открытием двери достаточно прогреть внутренний контур в течение 10 минут, а уплотнительную ПВХ-ленту обрабатывать силиконовой смазкой.`
+                    },
+                    {
+                        featured: true,
+                        title: 'Рыжий налёт после первого дождя («ржавчина» на основании и герметичность)',
+                        reglament: 'Очень частый вопрос после первых осадков! Сама конструкция не ржавеет — после дождя смывается технологическое напыление изнутри дуг, и разовая протирка влажной тряпочкой полностью убирает следы. Если клиент монтировал купол самостоятельно (не наша бригада), ставим галочку ниже.',
+                        localField: `<label style="display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--gold-accent); margin-bottom:12px; cursor:pointer;">
+                            <input type="checkbox" ${window._savedSelfSeal ? 'checked' : ''} onchange="window._savedSelfSeal=this.checked; renderAllScripts()"> Самостоятельный монтаж заказчиком (добавить строку об ответственности за герметизацию)
+                        </label>`,
+                        build: (cName) => {
+                            const sealLine = window._savedSelfSeal ? `\nЧто касается герметичности купола – ответственность за герметизацию всегда лежит на заказчике.` : '';
+                            return `${cName}, касаемо ржавых участков: вся конструкция окрашена полимерно-порошковой краской, также идет рельс из нержавейки. Однако сами дуги внутри не прокрашены. В связи с чем после первого дождя внутреннее напыление из дуг стекает вниз, и образуется ржавый налет. То есть это не ржавчина и сама конструкция не подвергается ржавению.\n\nВы можете просто протереть основание влажной тряпочкой и налет уйдет. Данный эффект одноразовый - пройдет дождь и все напыление внутренних частей дуг смоет.\n\nСам рельс из нержавеющей стали – это не все основание, по которому катается дверь, а именно элемент приваренный к основанию, по которому ездят колесики.${sealLine}\n\nНапример, если у вас основание из тротуарной плитки, вода может просачиваться через швы между плитками. В некоторых случаях Заказчики используют террасную доску, и вода попадает через пазы. Поэтому заказчики обычно сами герметизируют площадку в месте примыкания к основанию.`;
+                        },
+                        buildHtml: (cHtml) => {
+                            const sealLine = window._savedSelfSeal ? `\n<span class="hl-var">Что касается герметичности купола – ответственность за герметизацию всегда лежит на заказчике.</span>` : '';
+                            return `${cHtml}, касаемо ржавых участков: вся конструкция окрашена полимерно-порошковой краской, также идет рельс из нержавейки. Однако сами дуги внутри не прокрашены. В связи с чем после первого дождя внутреннее напыление из дуг стекает вниз, и образуется ржавый налет. То есть это не ржавчина и сама конструкция не подвергается ржавению.\n\nВы можете просто протереть основание влажной тряпочкой и налет уйдет. Данный эффект одноразовый - пройдет дождь и все напыление внутренних частей дуг смоет.\n\nСам рельс из нержавеющей стали – это не все основание, по которому катается дверь, а именно элемент приваренный к основанию, по которому ездят колесики.${sealLine}\n\nНапример, если у вас основание из тротуарной плитки, вода может просачиваться через швы между плитками. В некоторых случаях Заказчики используют террасную доску, и вода попадает через пазы. Поэтому заказчики обычно сами герметизируют площадку в месте примыкания к основанию.`;
+                        }
+                    },
+                    {
+                        featured: false,
+                        title: 'Подготовка площадки и запрет установки на грунт (пучение в межсезонье)',
+                        reglament: 'Применяем как рекомендацию к подготовке площадки перед монтажом либо если по фото заказчика видно, что площадка оформлена некорректно (прямо на землю/траву).',
+                        build: () => `Обратите внимание, на грунт конструкцию ставить нельзя, так как в межсезонье возможно пучение грунта и фундамент (основание фундамента/беседки) поведет.\n\nТребования к основанию:\nФундамент может быть установлен только на:\n- Твердое основание (бетон, тротуарная плитка)\n- Основание из несжимаемого грунта (щебень, ПЩС, ПГС) глубиной не менее 400 мм с обязательным послойным уплотнением: 200 мм → уплотнение виброплитой, еще 200 мм → повторное уплотнение.\n\nРекомендации:\n- Отсыпать основание щебнем, песком или ПГС на глубину 400 мм с послойным уплотнением (каждые 200 мм).\n- Провести уплотнение виброплитой (рекомендуем оборудование с силой уплотнения не менее 15-20 кН).`,
+                        buildHtml: function() { return this.build(); }
+                    },
+                    {
+                        featured: false,
+                        title: 'Стыковка сегментов поликарбоната встык и внахлёст (технологическая норма)',
+                        reglament: 'Частый вопрос при сборке или осмотре купола: клиент спрашивает, почему листы поликарбоната ложатся внахлёст, а не встык. Объясняем, что оба варианта являются штатной технологической нормой и полностью герметичны.',
+                        build: () => `Сегменты поликарбоната могут идти как встык, так и с нахлестом – оба варианта обеспечивают герметичность. После чего проклеивается герметизирующий скотч и далее крепится планка.\n\nМы уже произвели множество монтажных работ, а наши заказчики успешно выполняли установку самостоятельно, и эта практика не вызывала никаких проблем. Планка хорошо прижимается без зазоров.`,
+                        buildHtml: function() { return this.build(); }
+                    },
+                    {
+                        featured: false,
+                        title: 'Овальный / нестандартный купол — требование индивидуальной инструкции',
+                        reglament: 'Применяем, если клиент по овальному или нестандартному куполу требует бумажную/текстовую или индивидуальную пошаговую инструкцию. Напоминаем про единую видеоинструкцию, видео сборки каркаса на производстве и прямую связь с шеф-монтажником Григорием.',
+                        build: (cName) => `${cName}, у нас есть единая видеоинструкция по овальному куполу, которую мы ранее отправляли. Ваш купол нестандартный, подготовка индивидуальной инструкции под каждый проект невозможна. Разработка таких инструкций занимает более месяца. Нестандартные купола мы собираем и фиксируем сборку на видео на производстве для проверки эксплуатации дверей. В видеоролике указаны базовые принципы сборки овального купола, то есть основные моменты, с помощью которых можно осуществить монтаж. Если у вас появляются дополнительные вопросы, то наш шеф-монтажник Григорий на связи и сможет ответить по сборке и вопросам по конструкции.`,
+                        buildHtml: (cHtml) => `${cHtml}, у нас есть единая видеоинструкция по овальному куполу, которую мы ранее отправляли. Ваш купол нестандартный, подготовка индивидуальной инструкции под каждый проект невозможна. Разработка таких инструкций занимает более месяца. Нестандартные купола мы собираем и фиксируем сборку на видео на производстве для проверки эксплуатации дверей. В видеоролике указаны базовые принципы сборки овального купола, то есть основные моменты, с помощью которых можно осуществить монтаж. Если у вас появляются дополнительные вопросы, то наш шеф-монтажник Григорий на связи и сможет ответить по сборке и вопросам по конструкции.`
+                    },
+                    {
+                        featured: false,
+                        title: 'Эксплуатация и уход за куполом (лето / зима, без абразива)',
+                        reglament: 'Короткая сводная памятка по сезонному уходу за куполом: запрет абразивов, мойка под высоким давлением утром/вечером без солнца и зимнее самоочищение от снега.',
+                        build: () => `Данную информацию по эксплуатации и уходу можете посмотреть на нашем сайте - https://cupol365.ru/about-us/faq/\n\nСамое главное – никакого абразива.\n\nВ летний период мы рекомендуем мыть купол с помощью установки с высоким давлением, предварительно нанести мыльный раствор. Делать это рекомендуем рано утром или вечером без попадания прямых солнечных лучей, чтобы избежать разводов от высыхания.\n\nВ зимний период снаружи делать почти ничего не требуется, так как выпавший снег скатывается, происходит самоочищение при нагреве купола изнутри. Оставшуюся снежную шапку можно убрать с помощью мягкой телескопической щетки (например, автомобильной).`,
+                        buildHtml: () => `Данную информацию по эксплуатации и уходу можете посмотреть на нашем сайте - <span class="hl-var">https://cupol365.ru/about-us/faq/</span>\n\nСамое главное – никакого абразива.\n\nВ летний период мы рекомендуем мыть купол с помощью установки с высоким давлением, предварительно нанести мыльный раствор. Делать это рекомендуем рано утром или вечером без попадания прямых солнечных лучей, чтобы избежать разводов от высыхания.\n\nВ зимний период снаружи делать почти ничего не требуется, так как выпавший снег скатывается, происходит самоочищение при нагреве купола изнутри. Оставшуюся снежную шапку можно убрать с помощью мягкой телескопической щетки (например, автомобильной).`
+                    },
+                    {
+                        featured: false,
+                        title: 'Гриль-беседка: слабо уходит или не уходит дым (естественная тяга и дымосос)',
+                        reglament: 'Применяем при обращении клиента по дымлению внутри гриль-беседки: разъясняем принцип естественной тяги в безветренную погоду и предлагаем дополнительное решение — установку дымососа.',
+                        build: () => `Работа вытяжной трубы в гриль-беседке основана на принципе естественной тяги. Это значит, что эффективное удаление дыма зависит от разницы температур и, в большей степени, от наличия ветра снаружи. В безветренную погоду тяга может значительно снижаться, из-за чего дым будет задерживаться под куполом.\n\nДля комфортного использования в любую погоду мы можем предложить дополнительное решение – установку дымососа. Он обеспечит принудительное и автоматическое удаление дыма из купола, независимо от погодных условий.`,
+                        buildHtml: function() { return this.build(); }
+                    },
+                    {
+                        featured: true,
+                        title: 'Требование официального документа о температурных условиях монтажа (п. 4.3 и 4.3.7)',
+                        reglament: 'Частый запрос: заказчик требует официальное письмо от завода о температурных ограничениях монтажа. Отправляем этот текст и обязательно прикрепляем в чат скриншот пункта 7 подписанного договора (где указана ссылка на Договор присоединения).',
+                        build: () => `Официальное письмо от завода-изготовителя не требуется, так как вся необходимая вам информация уже имеет юридическую силу и закреплена в Договоре присоединения (Общих правилах), который является неотъемлемой частью вашего подписанного договора.\n\nСсылка на данный договор расположена в вашем подписанном договоре в пункте 7 прямо над реквизитами указана активная ссылка на Договор присоединения: https://cupol365.ru/dogovor-prisoedinenia/. Скриншот с местоположением, где указана данная информация прилагаю.\n\nПерейдя по ссылке, откройте пункт 4 «Условия выполнения монтажных работ» (в частности, подпункт 4.3 и 4.3.7).`,
+                        buildHtml: () => `Официальное письмо от завода-изготовителя не требуется, так как вся необходимая вам информация уже имеет юридическую силу и закреплена в Договоре присоединения (Общих правилах), который является неотъемлемой частью вашего подписанного договора.\n\nСсылка на данный договор расположена в вашем подписанном договоре в пункте 7 прямо над реквизитами указана активная ссылка на Договор присоединения: <span class="hl-var">https://cupol365.ru/dogovor-prisoedinenia/</span>. Скриншот с местоположением, где указана данная информация прилагаю.\n\nПерейдя по ссылке, откройте пункт 4 «Условия выполнения монтажных работ» (в частности, подпункт 4.3 и 4.3.7).`
+                    }
+                ]
+            },            {
+                id: 'grp-closing',
+                title: 'Финальная оплата, ЭДО и закрытие сделки',
+                items: [
+                    {
+                        featured: false,
+                        title: 'Подписание закрывающих документов (УПД / Акт) через ЭДО или Подпислон',
+                        reglament: 'Приказ от 22.09: использование сканов подписей и факсимиле запрещено — оформляем через ЭДО (Контур Диадок), Подпислон или оригиналом.',
+                        build: (cName, mgr) => `${cName}, добрый день! Это ${mgr}, ваш сервис-менеджер cupol365.\n\nНаправляем вам закрывающие документы (УПД / Акт) по вашему заказу. По регламенту нашей компании документы подписываются в электронном документообороте (Контур Диадок / Подпислон) либо при обмене оригиналами. Как только подписание будет завершено, направим электронный чек.`,
+                        buildHtml: (cHtml, mgrHtml) => `${cHtml}, добрый день! Это ${mgrHtml}, ваш сервис-менеджер cupol365.\n\nНаправляем вам закрывающие документы (УПД / Акт) по вашему заказу. По регламенту нашей компании документы подписываются в электронном документообороте (Контур Диадок / Подпислон) либо при обмене оригиналами. Как только подписание будет завершено, направим электронный чек.`
+                    },
+                    {
+                        featured: false,
+                        title: 'Отправка чека и завершение сопровождения заказа',
+                        reglament: 'Отправляем после подтверждения оплаты бухгалтерией и подгрузки закрывающих документов в карточку сделки.',
+                        build: (cName, mgr) => `${cName}, направляю вам электронный чек по заказу. Благодарим за выбор компании cupol365! Пусть ваш купол радует вас в любую погоду. Если в процессе эксплуатации появятся вопросы — мы всегда на связи в рабочее время (пн–пт до 15:00 по МСК). Хорошего дня, ${mgr} 🌸`,
+                        buildHtml: (cHtml, mgrHtml) => `${cHtml}, направляю вам электронный чек по заказу. Благодарим за выбор компании cupol365! Пусть ваш купол радует вас в любую погоду. Если в процессе эксплуатации появятся вопросы — мы всегда на связи в рабочее время (пн–пт до 15:00 по МСК). Хорошего дня, ${mgrHtml} 🌸`
+                    },
+                    {
+                        featured: false,
+                        title: 'Подписание через СМС (сервис «podpislon») — для физ. лиц',
+                        reglament: 'Применяем ТОЛЬКО при работе с физическими лицами при подписании дополнительных соглашений и счетов-договоров через СМС-сервис Podpislon.',
+                        build: () => `Договор отправлен вам на подпись в виде смс-сообщения на телефон, отправитель "podpislon". Переходите по ссылке, нажимаете "Подписать", вам поступит код для подтверждения, далее вводите свою электронную почту и на нее отправляется договор уже подписанный с двух сторон (последний лист с электронными подписями – нашей и вашей). Такой договор имеет юридическую силу для обеих сторон.`,
+                        buildHtml: function() { return this.build(); }
+                    }
+                ]
+            }
+        ];
+
+        const vVaultKb = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.customKb) ? window.CUPOL_VAULT_DEFAULT.customKb : [];
+        const lLocalKb = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]');
+        const customScripts = [...vVaultKb, ...lLocalKb.filter(lk => !vVaultKb.some(vk => vk.id === lk.id))]
+            .filter(item => item.script && item.script.trim().length > 0);
+        if (customScripts.length) {
+            scriptSections.push({
+                id: 'grp-custom',
+                title: 'Дополнительные скрипты из Пульта Управления',
+                items: customScripts.map(cs => ({
+                    featured: false,
+                    title: `${cs.tag}: ${cs.title}`,
+                    reglament: cs.body,
+                    build: (cName) => `${cName}, ${cs.script}`,
+                    buildHtml: (cHtml) => `${cHtml}, ${cs.script}`
+                }))
+            });
+        }
+
+        const plainScriptsCache = {};
+
+        function renderAllScripts(activeField) {
+            const savedScroll = window.scrollY;
+            const activeTag = activeField ? activeField.dataset.fieldKey : null;
+            const activePos = activeField ? activeField.selectionStart : null;
+            const rawName = document.getElementById('clientNameInp').value.trim();            const mgr = document.getElementById('managerSelect').value;
+            const rawDate = window._savedShipDate || '';
+            const rawTrack = window._savedTrack || '';
+            const query = document.getElementById('scriptSearchInp').value.toLowerCase().trim();
+
+            const cName = rawName || '[Имя клиента]';
+            const trk = rawTrack || '';
+            const sDate = rawDate ? rawDate.split('-').reverse().join('.') : '[ДД.ММ.ГГГГ]';
+
+            const cHtml = `<span class="hl-var">${cName}</span>`;
+            const mgrHtml = `<span class="hl-var">${mgr}</span>`;
+            const trkHtml = `<span class="hl-var">${trk}</span>`;
+            const sDateHtml = `<span class="hl-var">${sDate}</span>`;
+
+            const host = document.getElementById('scriptsHost');
+            let html = '';
+
+            scriptSections.forEach((sec, sIdx) => {
+                if (query && !sec.items.some(it => (it.title + ' ' + it.reglament + ' ' + it.build(cName, mgr, trk, sDate)).toLowerCase().includes(query))) return;
+
+                html += `<section class="sec-group" id="${sec.id}">
+                    <div class="group-head">${sec.title}</div>
+                    <div class="cards-stack">`;
+
+                sec.items.forEach((it, iIdx) => {
+                    const fullText = (it.title + ' ' + it.reglament + ' ' + it.build(cName, mgr, trk, sDate)).toLowerCase();
+                    if (query && !fullText.includes(query)) return;
+                    const key = `${sIdx}_${iIdx}`;
+                    plainScriptsCache[key] = it.build(cName, mgr, trk, sDate);
+                    html += `<article class="scr-card ${it.featured ? 'featured' : ''}">
+                        <div>
+                            <h3 style="font-size:16.5px; margin-bottom:10px; color:var(--text-primary);">${it.title}</h3>
+                            <div class="reg-note">${it.reglament}</div>
+                            ${typeof it.localField === 'function' ? it.localField() : (it.localField || '')}
+                            <div class="msg-body">${it.buildHtml(cHtml, mgrHtml, trkHtml, sDateHtml)}</div>
+                        </div>
+                        <button class="btn-copy" onclick="copyScriptItem('${key}', this)">Скопировать в Radist.Online</button>
+                    </article>`;
+                });
+
+                html += `</div></section>`;
+            });
+
+            host.innerHTML = html || '<p style="color:var(--text-muted); font-size:14px;">По вашему запросу скрипты не найдены.</p>';
+            window.scrollTo(0, savedScroll);
+            if (activeTag) {
+                const restored = document.querySelector(`[data-field-key="${activeTag}"]`);
+                if (restored) {
+                    restored.focus();
+                    if (activePos !== null) restored.setSelectionRange(activePos, activePos);
+                }
+            }
+        }
+        function buildCustomBoxDims() {
+            const cleanNum = v => (v || '').trim().replace(/\./g, ',');
+            const l = cleanNum(window._savedBoxL) || '[Д]';
+            const w = cleanNum(window._savedBoxW) || '[Ш]';
+            const h = cleanNum(window._savedBoxH) || '[В]';
+            const kg = (window._savedBoxKg || '').trim().replace(/\D/g, '') || '[ВЕС]';
+            return `${l} × ${w} × ${h} — ${kg} кг`;
+        }
+
+        function formatMoneyInput(val) {
+            const digits = val.replace(/\D/g, '');
+            return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        function formatTrackInput(val) {
+            const clean = val.replace(/\s+/g, '');
+            if (/^\d+$/.test(clean)) {
+                return clean.replace(/(\d{4})(?=\d)/g, '$1 ');
+            }
+            return val;
+        }
+        function setArrivalDateAuto(el) {
+            window._savedArrDate = el.value;
+            if (el.value) {
+                const parts = el.value.split('-').map(Number);
+                const d = new Date(parts[0], parts[1] - 1, parts[2]);
+                d.setDate(d.getDate() - 1);
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                window._savedPayDeadDate = `${yyyy}-${mm}-${dd}`;
+                const payInp = document.getElementById('payDeadDateInp');
+                if (payInp) payInp.value = window._savedPayDeadDate;
+            }
+            refreshCardOnly(el);
+        }
+        function refreshCardOnly(el) {
+            const card = el.closest('.scr-card');
+            if (!card) return;
+            const btn = card.querySelector('.btn-copy');
+            const m = btn && btn.getAttribute('onclick').match(/'(\d+)_(\d+)'/);
+            if (!m) return;
+            const sIdx = Number(m[1]), iIdx = Number(m[2]);
+            const sec = scriptSections[sIdx];
+            const it = sec && sec.items[iIdx];
+            if (!it) return;
+
+            const cName = document.getElementById('clientNameInp').value.trim() || '[Имя клиента]';
+            const mgr = document.getElementById('managerSelect').value;
+            const trk = window._savedTrack || '';
+            const rawDate = window._savedShipDate || '';
+            const sDate = rawDate ? rawDate.split('-').reverse().join('.') : '[ДД.ММ.ГГГГ]';
+
+            const cHtml = `<span class="hl-var">${cName}</span>`;
+            const mgrHtml = `<span class="hl-var">${mgr}</span>`;
+            const trkHtml = `<span class="hl-var">${trk}</span>`;
+            const sDateHtml = `<span class="hl-var">${sDate}</span>`;
+
+            plainScriptsCache[`${sIdx}_${iIdx}`] = it.build(cName, mgr, trk, sDate);
+            const msgBox = card.querySelector('.msg-body');
+            if (msgBox) msgBox.innerHTML = it.buildHtml(cHtml, mgrHtml, trkHtml, sDateHtml);
+        }
+        function copyScriptItem(key, btn) {
+            const text = plainScriptsCache[key] || '';
+            navigator.clipboard.writeText(text).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Скопировано ✓';
+                setTimeout(() => btn.textContent = old, 1500);
+            });
+        }
+
+        function applySincoraContext(params) {
+            if (params.get('embed') === 'sincora') {
+                const hdr = document.querySelector('header');
+                if (hdr) hdr.style.display = 'none';
+                document.body.style.paddingTop = '24px';
+            }
+            const deal = params.get('deal');
+            const client = params.get('client');
+            const manager = params.get('manager');
+            const track = params.get('track');
+            const sum = params.get('sum');
+
+            if (client) document.getElementById('clientNameInp').value = client;
+            if (manager) document.getElementById('managerSelect').value = manager;
+            if (track) window._savedTrack = formatTrackInput(track);
+            if (sum) window._savedPaySum = formatMoneyInput(sum);
+
+            if (deal || client || track || sum) {
+                const st = document.getElementById('sincoraBridgeStatus');
+                const rb = document.getElementById('resetSincoraBtn');
+                if (st) st.innerHTML = `<strong style="color:var(--gold-accent);">Синхронизировано с Синкорой:</strong> Заказ № ${deal || '—'} · Клиент: ${client || '—'} · Трек: ${window._savedTrack || '—'} · Остаток: ${window._savedPaySum || '—'} ₽`;
+                if (rb) rb.style.display = 'inline-block';
+            }
+        }
+
+        function simulateSincoraSync() {
+            const demoParams = new URLSearchParams({
+                deal: '12671',
+                client: 'Александр',
+                manager: 'Ольга',
+                track: '429977267783',
+                sum: '656300'
+            });
+            applySincoraContext(demoParams);
+	    sessionStorage.setItem('cupol_active_deal', JSON.stringify({ deal: '12671', client: 'Александр', manager: 'Ольга', track: '4299 7726 7783', sum: '656 300', series: 'polnopovorot', diam: '5' }));
+            renderAllScripts();
+        }
+
+        function resetSincoraSync() {
+            document.getElementById('clientNameInp').value = '';
+            window._savedTrack = '';
+            window._savedPaySum = '';
+            document.getElementById('sincoraBridgeStatus').textContent = 'Готовность к сцепке с Синкорой: ожидание параметров карточки заказа';
+            document.getElementById('resetSincoraBtn').style.display = 'none';
+            renderAllScripts();
+        }
+
+        function applyLoggedInStaff() {
+            try {
+                const activeUser = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+                const mgrSel = document.getElementById('managerSelect');
+                if (activeUser && activeUser.firstName && mgrSel) {
+                    const exists = Array.from(mgrSel.options).some(o => o.value === activeUser.firstName);
+                    if (!exists) {
+                        const opt = document.createElement('option');
+                        opt.value = activeUser.firstName;
+                        opt.textContent = activeUser.firstName;
+                        mgrSel.prepend(opt);
+                    }
+                    mgrSel.value = activeUser.firstName;
+                }
+            } catch (e) {}
+        }
+
+        function applySpotlightFocus(params) {
+            const focusQuery = (params.get('focus') || '').trim().toLowerCase();
+            if (!focusQuery) return;
+            const cards = Array.from(document.querySelectorAll('.scr-card'));
+            const target = cards.find(c => c.textContent.toLowerCase().includes(focusQuery));
+            if (!target) return;
+
+            document.body.classList.add('spotlight-active');
+            target.classList.add('spotlight-card');
+            setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+
+            const clearSpotlight = () => {
+                document.body.classList.remove('spotlight-active');
+                target.classList.remove('spotlight-card');
+                document.removeEventListener('click', clearSpotlight);
+            };
+            setTimeout(() => document.addEventListener('click', clearSpotlight), 400);
+            setTimeout(clearSpotlight, 8000);
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (!urlParams.get('deal') && !urlParams.get('client')) {
+            try {
+                const savedCtx = JSON.parse(sessionStorage.getItem('cupol_active_deal') || 'null');
+                if (savedCtx) Object.keys(savedCtx).forEach(k => { if (savedCtx[k]) urlParams.set(k, savedCtx[k]); });
+            } catch (e) {}
+        }
+        applyLoggedInStaff();
+        applySincoraContext(urlParams);
+        renderAllScripts();
+        applySpotlightFocus(urlParams);
+    </script>
+    <script src="data-vault.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

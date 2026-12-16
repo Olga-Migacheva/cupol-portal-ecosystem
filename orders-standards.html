@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Реестр Приказов, Стандартов и Реквизитов</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-hover: rgba(251, 113, 133, 0.42);
+            --neon-cyan: #e5c76b;
+            --neon-rose: #fb7185;
+            --gold-accent: #e5c76b;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 10%, rgba(229, 199, 107, 0.06), transparent 40%),
+                              radial-gradient(circle at 15% 85%, rgba(251, 113, 133, 0.05), transparent 40%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 88px 24px 60px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 70px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .logo-placeholder {
+            display: inline-flex; align-items: center; gap: 14px;
+            cursor: pointer; user-select: none; transition: 0.3s ease;
+            filter: drop-shadow(0 0 6px rgba(229, 199, 107, 0.2));
+        }
+        .cupol-word {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 18px; font-weight: 300; letter-spacing: 3.5px; line-height: 1;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .cupol-badge {
+            font-family: 'Inter', -apple-system, sans-serif;
+            font-size: 11px; font-weight: 400; letter-spacing: 1.5px; line-height: 1;
+            color: #e5c76b; padding: 3px 7px; border-radius: 4px;
+            border: 1px solid rgba(229, 199, 107, 0.4); background: rgba(229, 199, 107, 0.1);
+        }
+        .nav-links { display: flex; gap: 18px; }
+        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; transition: var(--transition); }
+        .back-link:hover { color: var(--neon-rose); }
+
+        .wrap { max-width: 1380px; margin: 0 auto; }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 22px; }
+
+        .req-box {
+            background: linear-gradient(135deg, rgba(20, 28, 47, 0.78), rgba(14, 19, 32, 0.9));
+            border: 1px solid rgba(229, 199, 107, 0.35);
+            padding: 20px 24px; margin-bottom: 24px;
+        }
+        .req-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .req-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; font-size: 12.5px; }
+        .req-item { background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.06); padding: 10px 14px; }
+        .req-item span { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+        .btn-gold { background: rgba(229, 199, 107, 0.12); border: 1px solid var(--gold-accent); color: var(--gold-accent); padding: 8px 14px; font-size: 12px; cursor: pointer; font-family: var(--font-core); text-decoration: none; transition: var(--transition); display: inline-block; }
+        .btn-gold:hover { background: var(--gold-accent); color: #0b0f19; }
+        .btn-cyan { background: rgba(0, 242, 254, 0.08); border: 1px solid var(--neon-cyan); color: var(--neon-cyan); padding: 8px 14px; font-size: 12px; cursor: pointer; font-family: var(--font-core); transition: var(--transition); }
+        .btn-cyan:hover { background: var(--neon-cyan); color: #0b0f19; }
+
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--bg-card); border: 1px solid var(--border-color); padding: 14px 18px; margin-bottom: 20px; }
+        .search-inp { flex: 1; min-width: 240px; background: #070a12; border: 1px solid var(--border-color); color: var(--text-primary); padding: 10px 14px; font-family: var(--font-core); font-size: 13px; outline: none; }
+        .search-inp:focus { border-color: var(--neon-rose); }
+        .f-pill { background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); color: var(--text-muted); padding: 8px 13px; font-size: 12px; cursor: pointer; font-family: var(--font-core); transition: var(--transition); }
+        .f-pill:hover, .f-pill.active { border-color: var(--neon-rose); color: var(--neon-rose); background: rgba(251, 113, 133, 0.08); }
+
+        .orders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 18px; }
+        .ord-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition); }
+        .ord-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+        .ord-card.crit { border-left: 3px solid var(--neon-rose); }
+        .ord-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 8px; }
+        .ord-date { color: var(--gold-accent); letter-spacing: 0.6px; }
+        .ord-dept { color: var(--neon-cyan); border: 1px solid rgba(0, 242, 254, 0.25); padding: 2px 8px; }
+        .ord-title { font-size: 16px; margin-bottom: 10px; color: var(--text-primary); }
+        .ord-body { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+        .ord-sanction { background: rgba(251, 113, 133, 0.06); border-left: 2px solid var(--neon-rose); padding: 9px 12px; font-size: 12px; color: var(--text-primary); }
+        @media (max-width: 900px) { .orders-grid { grid-template-columns: 1fr; } }
+        .author-note {
+            background: rgba(229, 199, 107, 0.06); border: 1px dashed rgba(229, 199, 107, 0.35);
+            padding: 10px 13px; font-size: 12.5px; color: #e2e8f0; margin-bottom: 12px;
+        }
+        .author-note strong { color: var(--gold-accent); }
+        .sign-sheet-box {
+            margin-top: 12px; background: rgba(7, 10, 18, 0.78);
+            border: 1px solid rgba(168, 157, 139, 0.25); padding: 12px 14px; font-size: 12px;
+        }
+        .sign-row {
+            display: flex; justify-content: space-between; padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .sign-row:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder">CUPOL365 // ORDERS</div>
+        <div class="nav-links">
+            <a href="academy.html" class="back-link">Академия</a>
+            <a href="admin-console.html" class="back-link" style="color:var(--gold-accent);">Пульт управления</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <h1 class="page-title">Реестр Приказов, Стандартов и Реквизитов</h1>
+        <p class="page-sub">Официальные распоряжения руководства CUPOL365, технические запреты и актуальная карточка предприятия.</p>
+
+        <section class="req-box">
+            <div class="req-head">
+                <div>
+                    <div style="font-size:11px; color:var(--gold-accent); letter-spacing:1px; text-transform:uppercase;">Утверждено 02.11 · Действующая карточка</div>
+                    <h2 style="font-size:18px; margin-top:2px;">ИП Гутфройнд Виктор Владимирович</h2>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn-cyan" onclick="copyRequisites(this)">📋 Скопировать полные реквизиты</button>
+                    <a href="media/docs/card_gutfroynd.pdf" target="_blank" class="btn-gold">📄 Открыть скан карточки (PDF) ↗</a>
+                </div>
+            </div>
+            <div class="req-grid">
+                <div class="req-item"><span>ИНН / ОГРНИП / ЭДО</span><strong>421717411105 · 313421703200041 · Контур Диадок</strong></div>
+                <div class="req-item"><span>Банк и БИК</span><strong>ООО «Банк Точка» · БИК 044525104</strong></div>
+                <div class="req-item"><span>Расчётный и корр. счёт</span><strong>Р/С 40802810520001128483 · К/С 30101810745374525104</strong></div>
+                <div class="req-item"><span>Юридический адрес</span><strong>115280, г. Москва, ул. 1-я Машиностроения, д. 7, кв. 6</strong></div>
+                <div class="req-item"><span>Фактический адрес</span><strong>115280, г. Москва, ул. Ленинская Слобода, д. 26, стр. 2, 2-й эт.</strong></div>
+                <div class="req-item"><span>Почтовый адрес и контакты</span><strong>630099, г. Новосибирск, а/я 22 · +7 (993) 370-44-00 · info@cupol365.ru</strong></div>
+            </div>
+        </section>
+
+        <div class="filter-bar">
+            <input type="text" class="search-inp" id="ordSearch" placeholder="Поиск по приказам (факсимиле, бюджет, 3 секции, переписка, 2 метра)..." oninput="renderOrders()">
+            <button class="f-pill active" onclick="setOrdCat('ALL', this)">Все распоряжения (9)</button>
+            <button class="f-pill" onclick="setOrdCat('CRIT', this)">Критично / Запреты</button>
+            <button class="f-pill" onclick="setOrdCat('SERVICE', this)">Сервисный отдел</button>
+            <button class="f-pill" onclick="setOrdCat('SALES', this)">Продажи и договоры</button>
+        </div>
+
+        <div class="orders-grid" id="ordersGrid"></div>
+    </main>
+    <script src="data-vault.js"></script>
+    <script>
+        const defaultOrders = [
+            {
+                id: 'polozhenie_oznak_2026_12_08',
+                date: 'Положение от 08.12.2026 · Опубликовал: Коган Евгений (руководитель ОП МСК)',
+                dept: 'Все отделы',
+                tags: ['SALES', 'SERVICE', 'CRIT'],
+                crit: true,
+                authorComment: 'Коллеги, доброе утро! С сегодняшнего дня вступает в силу Положение о порядке ознакомления с приказами и ЛНА. Ознакомиться необходимо в течение 1 рабочего дня — отсутствие отметки не освобождает от ответственности за соблюдение регламентов. Прошу всех изучить и поставить отметку!',
+                docFile: 'media/official_docs/polozhenie_oznak.docx',
+                docLabel: 'Скачать Положение об ознакомлении (.docx)',
+                title: 'Положение о порядке ознакомления сотрудников с приказами и ЛНА Купол365',
+                body: '1. Все приказы, положения и регламенты публикуются в группе CRM «Приказы, ознакомление с положениями, правилами, регламентами» и вступают в силу с момента публикации.\n2. Срок обязательного ознакомления для всех сотрудников — 1 рабочий день с момента публикации (для сотрудников в отпуске/на больничном/в командировке — 1 рабочий день после выхода).\n3. Новые сотрудники знакомятся со всеми ранее опубликованными актами подразделения в течение 1 месяца.\n4. Отсутствие отметки об ознакомлении или ссылка на незнание документа не освобождают сотрудника от ответственности.',
+                sanction: 'Обязательное ознакомление в течение 1 рабочего дня с фиксацией в Листе согласования.'
+            },
+            {
+                id: 'polozhenie_deliv_2026_12_08',
+                date: 'Положение от 08.12.2026 · Опубликовал: Коган Евгений (руководитель ОП МСК)',
+                dept: 'ОП, Сервис и Логистика',
+                tags: ['SALES', 'SERVICE', 'CRIT'],
+                crit: true,
+                authorComment: 'Коллеги, также утверждено и вступает в силу единое Положение о порядке организации и согласования доставки заказов Купол365. Обратите особое внимание: стоимость доставки в договор НЕ включается (исключение — только риск потери сделки по согласованию с РОПом), бесплатное хранение в ПЭК — 2 дня, а вес самого крупного элемента при разгрузке короба не превышает 30 кг.',
+                docFile: 'media/official_docs/polozhenie_deliv.docx',
+                docLabel: 'Скачать Положение о доставке (.docx)',
+                title: 'Положение о порядке организации и согласования доставки заказов Купол365',
+                body: '1. Бесплатная доставка ТК «ПЭК» до терминала действует для куполов 1/2 открывания (и гриль-беседок 1/2 по акции «Гриль в подарок»), кроме: Калининградской обл., Крыма, Сахалина, Якутии и Камчатки. Доставка фундамента, куполов со сварной дверью, дверью 3 секции и овальных — всегда платная.\n2. Адресная доставка силами Купол365 (МСК и МО, Новосибирск, Новокузнецк): 30 000 ₽ для круглых и 35 000 ₽ для овальных куполов.\n3. Стоимость доставки НЕ включается в договор (исключение — только риск потери сделки по предварительному согласованию с РОПом).\n4. Сервисный отдел: фото/видео перед отправкой, трек в течение 2 дней, блокировка выдачи при неоплате до прибытия на терминал, бесплатное хранение в ПЭК — 2 дня. При разгрузке короба на терминале вес самого габаритного элемента <= 30 кг.',
+                sanction: 'Запрещено включать стоимость доставки в договор без согласования с РОПом; обязательная блокировка выдачи в ПЭК при неоплате остатка.'
+            },
+            {
+                date: 'Распоряжение от 27.11.2026 · Директор по развитию Никита Супрун', dept: 'Продажи и Сервис', tags: ['SALES', 'SERVICE', 'CRIT'], crit: true,
+                title: 'Предупреждения браузера при оплате по ссылкам (Банк Точка / сертификаты Минцифры)',
+                body: 'Из-за перехода российских банков на отечественные сертификаты безопасности у клиентов могут не открываться платёжные ссылки Банка Точка или появляться предупреждения браузера. Вместе с каждой платёжной ссылкой обязательно направляем клиенту пояснение про сертификаты Минцифры (подробнее https://www.nspk.ru/certificates) и инструкцию открыть ссылку в Яндекс Браузере либо запросить QR-код. Если клиент просит QR-код — отправляем скриншот QR-кода с платёжной страницы заказа и подсказываем: сохранить картинку → открыть приложение банка → «Оплата по QR-коду» → «Из галереи».',
+                sanction: 'Обязательно прикладывать пояснение к каждой платёжной ссылке. Источник: Директор по развитию Никита Супрун.'
+            },
+            {
+                date: 'Приказ от 26.08.2026', dept: 'Продажи и Сервис', tags: ['SALES', 'SERVICE', 'CRIT'], crit: true,
+                title: 'Заполнение поля «Стоимость» и загрузка КП / Договора в сделку',
+                body: 'С этапа «КП отправлено» и далее обязательно указывать реальную корректную стоимость сделки. Сформированные в конструкторе КП и Договор в обязательном порядке загружаются в карточку сделки до передачи в сервисный отдел.',
+                sanction: 'За некорректное заполнение стоимости или отсутствие КП/Договора в сделке — административные непопулярные меры.'
+            },
+            {
+                date: 'Приказ от 26.08.2026', dept: 'Продажи и Сервис', tags: ['SALES', 'SERVICE', 'CRIT'], crit: true,
+                title: 'Архив переписки с личных номеров в таймлайне сделки',
+                body: 'По всем сделкам на этапе «Аванс получен» скрины переписки с личных номеров должны быть загружены в таймлайн сделки. Если сделка уже в «Победе» без скринов — ОП формирует архив и высылает в общий чат с тегом сервисного отдела и номером договора, а сервис прикрепляет к сделке.',
+                sanction: 'При возникновении спора на постпродажном этапе без истории переписки в сделке — субсидиарная материальная ответственность виновного.'
+            },
+            {
+                date: 'Приказ от 26.08.2026', dept: 'Все отделы', tags: ['SALES', 'SERVICE'], crit: false,
+                title: 'Запрет общения с личных номеров и протокол блокировки',
+                body: 'Все новые диалоги с клиентами заводятся строго с рабочих номеров, общение с личных номеров прекращается. При возникновении блокировки мессенджера на рабочем номере — немедленно сообщить руководителю в Telegram (@gutfroynd).',
+                sanction: 'Контроль ведения переписки только в корпоративных каналах.'
+            },
+            {
+                date: 'Приказ от 28.08.2026', dept: 'Продажи и Производство', tags: ['SALES', 'SERVICE', 'CRIT'], crit: true,
+                title: 'Ограничения на купола с дверью в 3 секции на всю высоту',
+                body: '1. Дверь шириной в 3 секции на всю высоту можно ставить ТОЛЬКО на изделия диаметром до 6 метров включительно (на купола более 6 м технически невозможно). 2. Узел под гриль в изделия с такими дверьми установить НЕВОЗМОЖНО.',
+                sanction: 'Запрещено продавать и запускать в работу модификацию «3 секции» свыше 6 м или в связке с грилем.'
+            },
+            {
+                date: 'Приказ от 01.09.2026', dept: 'Договорной отдел и ОП', tags: ['SALES'], crit: false,
+                title: 'Обязательная агентская формулировка в шапке договора',
+                body: 'В преамбуле договора используется формулировка: «Индивидуальный предприниматель Гутфройнд Виктор Владимирович, действующий на основании Агентского Договора №1 от 01.04.2025 года, заключенного с ООО «ЗКК» (ИНН 5406845569, далее - Принципал), от своего имени, но за счет Принципала, именуемый в дальнейшем «Исполнитель»...».',
+                sanction: 'Сверять актуальность шапки при проверке нестандартных договоров.'
+            },
+            {
+                date: 'Приказ от 03.09.2026', dept: 'Продажи и Логистика', tags: ['SALES', 'SERVICE', 'CRIT'], crit: true,
+                title: 'Жёсткая матрица линейки «Купол Бюджет» (бывш. «Эконом»)',
+                body: 'Для линейки «Купол Бюджет» действуют строго 5 позиций: 1) Купол 3м; 2) Купол 4м; 3) Опорное основание 3м; 4) Опорное основание 4м; 5) Доставка до терминала ТК по фиксированной цене 9 900 р. по РФ. Иные позиции (допы, гриль, адресная доставка, монтаж) продаже НЕ подлежат.',
+                sanction: 'Любые дополнительные опции из основной матрицы к серии «Бюджет» категорически запрещены.'
+            },
+            {
+                date: 'Приказ от 22.09.2026', dept: 'Все отделы', tags: ['SALES', 'SERVICE', 'CRIT'], crit: true,
+                title: 'Категорический запрет факсимиле и сканов подписей/печатей',
+                body: 'Использование факсимильных подписей и сканов печати/подписи запрещено. Допустимы только: собственноручная подпись по доверенности, Подпислон, ЭДО (Контур Диадок) с ЭЦП и МЧД, либо личная подпись Гутфройнда или Муравлёва.',
+                sanction: 'За каждый выявленный случай подстановки скана подписи или печати — депремирование.'
+            },
+            {
+                date: 'Приказ от 01.10.2026', dept: 'Продажи и Сервис', tags: ['SALES', 'SERVICE', 'CRIT'], crit: true,
+                title: 'Личное согласование установки купола на возвышении более 2 метров',
+                body: 'Каждый договор, в котором купол ставится на любое возвышение с перепадом высоты более 2 метров от уровня земли, должен быть согласован лично с В.В. Гутфройндом до подписания и запуска.',
+                sanction: 'Нарушение указания — увольнение без выяснения причин.'
+            }
+        ];
+
+        const ordersList = (() => {
+            try {
+                const draft = localStorage.getItem('cupol365_vault_draft');
+                if (draft) {
+                    const parsed = JSON.parse(draft);
+                    if (parsed.orders && parsed.orders.length) return parsed.orders;
+                }
+            } catch (e) {}
+            return (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.orders) || defaultOrders;
+        })();
+
+        let activeOrdCat = 'ALL';
+
+        function copyRequisites(btn) {
+            const text = [
+                'Индивидуальный предприниматель Гутфройнд Виктор Владимирович (CUPOL365)',
+                'ИНН: 421717411105 | ОГРНИП: 313421703200041 | ЭДО: Контур Диадок',
+                'Юр. адрес: 115280, Россия, г. Москва, ул. 1-я Машиностроения, д. 7, кв. 6',
+                'Факт. адрес: 115280, Россия, г. Москва, ул. Ленинская Слобода, д. 26, стр. 2, 2-й этаж',
+                'Почтовый адрес: 630099, Россия, г. Новосибирск, а/я 22',
+                'Банк: ООО «Банк Точка» | БИК: 044525104',
+                'Р/С: 40802810520001128483 | К/С: 30101810745374525104',
+                'Тел.: +7 (993) 370-44-00 | E-mail: info@cupol365.ru | Сайт: cupol365.ru'
+            ].join('\n');
+            navigator.clipboard.writeText(text).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Реквизиты скопированы ✓';
+                setTimeout(() => btn.textContent = old, 1600);
+            });
+        }
+
+        function setOrdCat(cat, btn) {
+            activeOrdCat = cat;
+            document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const q = document.getElementById('ordSearch').value.toLowerCase().trim();
+            const grid = document.getElementById('ordersGrid');
+            grid.innerHTML = '';
+            ordersList.forEach(item => {
+                if (activeOrdCat !== 'ALL' && !item.tags.includes(activeOrdCat)) return;
+                const hay = (item.title + ' ' + item.body + ' ' + item.sanction + ' ' + item.dept).toLowerCase();
+                if (q && !hay.includes(q)) return;
+                const card = document.createElement('div');
+                card.className = 'ord-card' + (item.crit ? ' crit' : '');
+                card.innerHTML = `
+                    <div>
+                    <div class="ord-meta">
+                        <span class="ord-date">${item.date}</span>
+                        <span class="ord-dept">${item.dept}</span>
+                    </div>
+                    <h3 class="ord-title">${item.title}</h3>
+                    ${item.authorComment ? `<div class="author-note"><strong>Комментарий публикации:</strong> ${item.authorComment}</div>` : ''}
+                    <p class="ord-body" style="white-space:pre-line;">${item.body}</p>
+                    ${item.docFile ? `<div style="margin-bottom:12px;"><a href="${item.docFile}" target="_blank" style="display:inline-block; font-size:12px; color:var(--gold-accent); border:1px solid var(--border-gold); background:rgba(229,199,107,0.08); padding:6px 12px; text-decoration:none;">📄 ${item.docLabel || 'Открыть оригинал документа'} ↗</a></div>` : ''}
+                </div>
+                <div>
+                    <div class="ord-sanction"><strong>Контроль / Санкции:</strong> ${item.sanction}</div>
+                    ${renderAckBlock(item.id || item.title)}
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function getAckStore() {
+        try {
+            const vAcks = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.orderAcks) ? window.CUPOL_VAULT_DEFAULT.orderAcks : {};
+            const lAcks = JSON.parse(localStorage.getItem('cupol_order_acks') || '{}');
+            const merged = Object.assign({}, vAcks);
+            Object.keys(lAcks).forEach(k => {
+                const baseList = merged[k] || [];
+                const localList = lAcks[k] || [];
+                merged[k] = [...baseList, ...localList.filter(lr => !baseList.some(br => br.fio.toLowerCase() === lr.fio.toLowerCase()))];
+            });
+            return merged;
+        } catch(e) { return {}; }
+    }
+
+    function signOrderAck(orderKey) {
+        const roleLabels = { trainee: 'Стажёр', specialist: 'Специалист', lead: 'Руководитель / Наставник', sysadmin: 'Специалист · Администратор базы знаний' };
+        let user = null;
+        try { user = JSON.parse(localStorage.getItem('cupol_active_user')); } catch(e) {}
+        let fio = (user && (user.fullName || user.name)) ? (user.fullName || user.name) : prompt('Введите ваши ФИО для Листа ознакомления:');
+        if (!fio || !fio.trim()) return;
+        let role = user
+            ? `${user.dept || 'CUPOL365'} · ${roleLabels[user.role] || user.role || 'Специалист'}`
+            : (prompt('Укажите вашу должность / отдел:') || 'Сотрудник');
+        const store = getAckStore();
+        if (!store[orderKey]) store[orderKey] = [];
+        if (store[orderKey].some(r => r.fio.toLowerCase() === fio.trim().toLowerCase())) {
+            alert('Ваша отметка об ознакомлении уже зафиксирована в Листе!');
+            return;
+        }
+        const now = new Date().toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+        store[orderKey].push({ fio: fio.trim(), role: role.trim(), time: now });
+        localStorage.setItem('cupol_order_acks', JSON.stringify(store));
+        renderOrders();
+    }
+
+    function renderAckBlock(orderKey) {
+        const safeKey = String(orderKey).replace(/'/g, '');
+        const list = getAckStore()[safeKey] || [];
+        const rows = list.length
+            ? list.map((r, idx) => `<div class="sign-row"><span>${idx + 1}. <strong>${r.fio}</strong> (${r.role})</span><span style="color:var(--gold-accent);">${r.time} ✓</span></div>`).join('')
+            : '<div style="color:var(--text-muted);">Отметок об ознакомлении пока нет</div>';
+        return `
+            <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <button onclick="signOrderAck('${safeKey}')" style="background:rgba(229,199,107,0.12); border:1px solid var(--gold-accent); color:var(--gold-accent); padding:7px 14px; font-size:12px; cursor:pointer; font-family:inherit;">✍ Подтвердить ознакомление</button>
+                <span style="font-size:11.5px; color:var(--text-muted);">Ознакомились: <strong style="color:var(--gold-accent);">${list.length}</strong> чел.</span>
+            </div>
+            <details class="sign-sheet-box">
+                <summary style="cursor:pointer; color:var(--gold-accent); font-size:12px;">📋 Лист ознакомления сотрудников (просмотр для руководства)</summary>
+                <div style="margin-top:8px;">${rows}</div>
+            </details>
+        `;
+    }
+
+    renderOrders();
+    </script>
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const vaultOrders = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.customOrders) ? window.CUPOL_VAULT_DEFAULT.customOrders : [];
+            const localOrders = JSON.parse(localStorage.getItem('cupol_custom_orders') || '[]');
+            const customOrders = [...vaultOrders, ...localOrders.filter(lo => !vaultOrders.some(vo => vo.id === lo.id))];
+            if (!customOrders.length) return;
+            const host = document.querySelector('main') || document.body;
+            const wrap = document.createElement('section');
+            wrap.style.cssText = 'max-width:1400px; margin:0 auto 28px auto;';
+            wrap.innerHTML = `<div style="font-size:11.5px; color:#e5c76b; text-transform:uppercase; letter-spacing:1.2px; margin-bottom:12px;">Новые приказы и распоряжения из Канцелярии (${customOrders.length})</div>` +
+                customOrders.map(o => `
+                    <article style="background:rgba(20, 28, 47, 0.62); border:1px solid rgba(229, 199, 107, 0.35); border-left:3px solid #e5c76b; padding:20px 24px; margin-bottom:14px;">
+                        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px; color:#94a3b8; margin-bottom:8px;">
+                            <span><strong style="color:#e5c76b;">${o.num}</strong> · от ${o.date}</span>
+                            <span style="color:#fb7185; border:1px solid rgba(251,113,133,0.35); padding:2px 8px; font-size:11px;">${o.badge}</span>
+                        </div>
+                        <h3 style="font-size:17px; font-weight:400; color:#f1f5f9; margin-bottom:8px;">${o.title}</h3>
+                        <p style="font-size:13.5px; color:#cbd5e1; line-height:1.6; white-space:pre-line; margin-bottom:12px;">${o.text}</p>
+                        <div style="display:inline-block; font-size:11.5px; color:#e5c76b; background:rgba(229,199,107,0.08); border:1px solid rgba(229,199,107,0.3); padding:5px 12px;">
+                            УТВЕРЖДЕНО ВИЗОЙ: ${o.director}
+                        </div>
+                    </article>
+                `).join('');
+            const firstChild = host.querySelector('h1, .page-header, .orders-grid, section, div');
+            if (firstChild && firstChild.nextSibling) {
+                host.insertBefore(wrap, firstChild.nextSibling);
+            } else {
+                host.prepend(wrap);
+            }
+        });
+    </script>
+</body>
+</html>

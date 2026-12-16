@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Служба Сервиса и Претензии</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --bg-card-hover: rgba(28, 39, 64, 0.82);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-hover: rgba(251, 113, 133, 0.42);
+            --neon-cyan: #e5c76b;
+            --neon-rose: #fb7185;
+            --gold-accent: #e5c76b;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', -apple-system, sans-serif;
+            --transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 10%, rgba(229, 199, 107, 0.05), transparent 40%),
+                              radial-gradient(circle at 15% 85%, rgba(251, 113, 133, 0.05), transparent 40%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 88px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 70px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .logo-placeholder {
+            display: inline-flex; align-items: center; gap: 14px;
+            cursor: pointer; user-select: none; transition: 0.3s ease;
+        }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; transition: var(--transition); }
+        .back-link:hover { color: var(--neon-rose); }
+
+        .srv-wrap { max-width: 1400px; margin: 0 auto; }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; }
+
+        .hub-tabs {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+            margin-bottom: 24px;
+        }
+        .hub-tab {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 14px 16px; text-align: left; color: var(--text-muted);
+            font-family: var(--font-core); font-size: 13px; cursor: pointer;
+            transition: var(--transition);
+        }
+        .hub-tab small { display: block; font-size: 10.5px; color: var(--neon-cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+        .hub-tab:hover { border-color: var(--neon-cyan); color: var(--text-primary); }
+        .hub-tab.active {
+            border-color: var(--neon-rose); color: var(--text-primary);
+            background: rgba(251, 113, 133, 0.08); box-shadow: 0 0 20px rgba(251, 113, 133, 0.14);
+        }
+        .hub-tab.active small { color: var(--neon-rose); }
+        .tab-view { display: none; }
+        .tab-view.active { display: block; }
+        .cycle-steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 22px; }
+        .step-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 16px; cursor: pointer; transition: var(--transition);
+        }
+        .step-card:hover { border-color: var(--neon-cyan); }
+        .step-card.active {
+            border-color: var(--neon-cyan); background: rgba(229, 199, 107, 0.07);
+            box-shadow: 0 0 18px rgba(229, 199, 107, 0.14);
+        }
+        .step-num { font-size: 11px; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .step-name { font-size: 14px; color: var(--text-primary); }
+
+        .work-box { background: var(--bg-card); border: 1px solid var(--border-color); padding: 26px; backdrop-filter: blur(12px); }
+        .sec-lbl { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--neon-cyan); margin: 18px 0 10px 0; }
+        .sec-lbl:first-child { margin-top: 0; }
+        .body-txt { font-size: 14px; color: var(--text-primary); line-height: 1.65; margin-bottom: 12px; }
+
+        .alert-strip {
+            background: rgba(251, 113, 133, 0.06); border: 1px solid rgba(251, 113, 133, 0.25);
+            border-left: 3px solid var(--neon-rose); padding: 15px 18px;
+            margin-top: 14px; font-size: 13.5px; color: #fecdd3;
+        }
+        .gold-strip {
+            background: rgba(229, 199, 107, 0.06); border: 1px solid rgba(229, 199, 107, 0.28);
+            border-left: 3px solid var(--gold-accent); padding: 15px 18px;
+            margin-top: 14px; font-size: 13.5px; color: var(--text-primary);
+        }
+        .script-box {
+            background: rgba(7, 10, 18, 0.72); border: 1px solid var(--border-color);
+            padding: 14px 16px; font-size: 13px; color: #e2e8f0; line-height: 1.6;
+            margin-top: 8px; position: relative;
+        }
+        .btn-cyan {
+            background: rgba(229, 199, 107, 0.08); border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan); padding: 7px 14px; font-family: var(--font-core);
+            font-size: 12px; cursor: pointer; transition: var(--transition);
+        }
+        .btn-cyan:hover { background: var(--neon-cyan); color: #0b0f19; }
+        .btn-rose {
+            background: rgba(251, 113, 133, 0.08); border: 1px solid var(--neon-rose);
+            color: var(--neon-rose); padding: 7px 14px; font-family: var(--font-core);
+            font-size: 12px; cursor: pointer; transition: var(--transition); text-decoration: none; display: inline-block;
+        }
+        .btn-rose:hover { background: var(--neon-rose); color: #fff; }
+        .btn-act {
+            background: rgba(229, 199, 107, 0.09); border: 1px solid var(--gold-accent);
+            color: var(--gold-accent); font-family: var(--font-core); transition: var(--transition);
+        }
+        .btn-act:hover { background: var(--gold-accent); color: #0b0f19; }
+
+        .claims-grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+        .claim-menu { display: flex; flex-direction: column; gap: 10px; }
+        .claim-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 14px 16px; text-align: left; color: var(--text-muted);
+            font-family: var(--font-core); font-size: 13px; cursor: pointer; transition: var(--transition);
+        }
+        .claim-btn:hover, .claim-btn.active { border-color: var(--neon-cyan); color: var(--text-primary); background: rgba(229, 199, 107, 0.06); }
+        .claim-btn.active { border-left: 3px solid var(--neon-rose); }
+
+        .matrix-tbl { width: 100%; border-collapse: collapse; background: var(--bg-card); font-size: 13px; }
+        .matrix-tbl th, .matrix-tbl td { border: 1px solid var(--border-color); padding: 13px 15px; text-align: left; vertical-align: top; }
+        .matrix-tbl th { color: var(--gold-accent); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; background: rgba(229, 199, 107, 0.06); }
+
+        .cases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 18px; }
+        .case-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 22px; display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition); }
+        .case-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+        @media (max-width: 1000px) { .hub-tabs, .cycle-steps, .claims-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder">CUPOL365 // SERVICE HUB</div>
+        <div class="nav-links">
+            <a href="orders-standards.html" class="back-link">Приказы</a>
+            <a href="instructions-tour.html" class="back-link">Инструкции</a>
+            <a href="academy.html" class="back-link">Академия</a>
+            <a href="index.html" class="back-link">← На главную</a>
+        </div>
+    </header>
+    <main class="srv-wrap">
+        <h1 class="page-title">Служба Сервиса и Претензии CUPOL365</h1>
+        <p class="page-sub">Единый центр сопровождения сделок в Синкоре, регламенты претензионной работы, матрица решений и реальные кейсы отдела.</p>
+
+        <div class="hub-tabs">
+            <button class="hub-tab active" onclick="switchServiceTab('cycle', this)">
+                <small>Маршрут в Синкоре</small>Сопровождение сделки от ОП до чека
+            </button>
+            <button class="hub-tab" onclick="switchServiceTab('claims', this)">
+                <small>Алгоритмы разбора</small>Претензии, недокомплект и спорные ситуации
+            </button>
+            <button class="hub-tab" onclick="switchServiceTab('matrix', this)">
+                <small>Баланс и регламент</small>Матрица решений и ответственности
+            </button>
+            <button class="hub-tab" onclick="switchServiceTab('cases', this)">
+                <small>Полевая практика</small>Видео-разборы объектов и тренажёры
+            </button>
+        </div>
+        <!-- ВКЛАДКА 01: СКВОЗНОЙ ЦИКЛ В СИНКОРЕ -->
+        <section class="tab-view active" id="view-cycle">
+            <div class="cycle-steps">
+                <div class="step-card active" onclick="openCycleStep(1, this)">
+                    <div class="step-num">Этап 01</div>
+                    <div class="step-name">Приём сделки из ОП</div>
+                </div>
+                <div class="step-card" onclick="openCycleStep(2, this)">
+                    <div class="step-num">Этап 02</div>
+                    <div class="step-name">Отгрузка и контроль ТК</div>
+                </div>
+                <div class="step-card" onclick="openCycleStep(3, this)">
+                    <div class="step-num">Этап 03</div>
+                    <div class="step-name">Коммуникация в Radist</div>
+                </div>
+                <div class="step-card" onclick="openCycleStep(4, this)">
+                    <div class="step-num">Этап 04</div>
+                    <div class="step-name">Финальная оплата и ЭДО</div>
+                </div>
+                <div class="step-card" onclick="openCycleStep(5, this)">
+                    <div class="step-num">Этап 05</div>
+                    <div class="step-name">Чек, закрытие и сервис</div>
+                </div>
+                <div class="step-card" onclick="openCycleStep(6, this)" style="border-color:rgba(229,199,107,0.4);">
+                    <div class="step-num">ДОП · Физ. лицо</div>
+                    <div class="step-name">Конвейер ДОП (Подпислон)</div>
+                </div>
+                <div class="step-card" onclick="openCycleStep(7, this)" style="border-color:rgba(251,113,133,0.4);">
+                    <div class="step-num">ДОП · Юр. лицо</div>
+                    <div class="step-name">Конвейер ДОП (ЭДО / Счёт)</div>
+                </div>
+            </div>
+            <div class="work-box" id="cycleWorkspace"></div>
+
+            <div class="work-box" style="margin-top:20px; border-left:3px solid var(--gold-accent);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                    <div>
+                        <div class="sec-lbl" style="margin:0 0 3px 0;">Генератор внутренних согласований и эскалаций</div>
+                        <div style="font-size:13px; color:var(--text-muted);">Быстрое формирование текста для РОПа, директора ООО «ЗКК» Р.В. Муравлёва, А. Головачевой или бухгалтерии</div>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1.4fr 0.8fr 1fr; gap:10px; margin-bottom:12px;">
+                    <div>
+                        <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Тип согласования / запроса</label>
+                        <select id="escTypeSel" onchange="buildEscMsg()" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:9px 11px; font-size:13px; outline:none;">
+                            <option value="rop_deliv">РОП (Слитиков С.) · Включение доставки в договор (Положение 08.12)</option>
+                            <option value="muravlev_loyal">Директор ООО «ЗКК» (Муравлев Р.В.) · Согласование лояльности</option>
+                            <option value="golovacheva_mat">Ст. сервис-менеджер (Головачева А.) · Счёт на материалы</option>
+                            <option value="zkk_bill">Бухгалтерия ООО «ЗКК» (Перевалова Т.) · Счёт по договору</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">№ Договора</label>
+                        <input type="text" id="escDealInp" placeholder="Например: 3056" oninput="buildEscMsg()" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:9px 11px; font-size:13px; outline:none;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Сумма / Детали</label>
+                        <input type="text" id="escSumInp" placeholder="Например: 30 000 ₽ / дымосос" oninput="buildEscMsg()" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:9px 11px; font-size:13px; outline:none;">
+                    </div>
+                </div>
+                <div class="script-box" id="escOutBox" style="white-space:pre-line; margin-bottom:10px;"></div>
+                <button class="btn-cyan" onclick="copyTextById('escOutBox', this)">Скопировать запрос для чата</button>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 02: АТЛАС ПРЕТЕНЗИЙ И РЕКЛАМАЦИЙ -->
+        <section class="tab-view" id="view-claims">
+            <div class="claims-grid">
+                <div class="claim-menu" id="claimMenu"></div>
+                <div class="work-box" id="claimDetail"></div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 03: МАТРИЦА РЕШЕНИЙ И КОМПЕНСАЦИЙ -->
+        <section class="tab-view" id="view-matrix">
+            <div class="gold-strip" style="margin-top:0; margin-bottom:18px;">
+                <strong>Золотой стандарт CUPOL365:</strong> Мы защищаем и лояльность клиента, и коммерческие интересы компании в равной мере. Любое финансовое решение принимается строго на основании фото/видео фиксации, акта приёмки ТК и проверки таймлайна переписки в сделке.
+            </div>
+            <table class="matrix-tbl">
+                <thead>
+                    <tr>
+                        <th style="width:22%;">Категория ситуации</th>
+                        <th style="width:26%;">За счёт завода / компании (100%)</th>
+                        <th style="width:26%;">Компромисс 50/50 или за счёт клиента</th>
+                        <th style="width:26%;">Порядок согласования и документы</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Повреждение при перевозке ТК ПЭК</strong><br><span style="color:var(--text-muted); font-size:12px;">Вмятины на дугах, царапины МПК, вскрытая обрешётка</span></td>
+                        <td>Если груз вскрыт на терминале ПЭК <strong>до подписания накладной</strong>, составлен коммерческий акт ТК и сделаны фото/видео дефекта на складе перевозчика.</td>
+                        <td>Если клиент забрал груз с терминала без осмотра, подписал чистую накладную без замечаний и обнаружил повреждения дома через несколько дней — изготовление деталей за счёт клиента (возможна скидка на повторный выпуск).</td>
+                        <td>Фото/видео + скан коммерческого акта ПЭК. Претензию в ТК оформляем только через ЭДО / оригинал подписи (сканы и факсимиле запрещены приказом от 22.09).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Недокомплект или пересорт метизов / фурнитуры</strong></td>
+                        <td>Подтверждённое расхождение со спецификацией по видео сборочного стола или фото разложенного комплекта на объекте — бесплатный досыл СДЭК/ПЭК в течение 24 часов.</td>
+                        <td>Если деталь утеряна монтажниками на участке (например, болты Ф.13 или пластины Ф.7) — отправка ремкомплекта с оплатой доставки клиентом.</td>
+                        <td>Сверка по ведомости отгрузки в папке дня и видео упаковки из чата MAX.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>«Менеджер обещал на словах»</strong><br><span style="color:var(--text-muted); font-size:12px;">Опции, сроки или допы, которых нет в договоре</span></td>
+                        <td>Если в таймлайне сделки есть скрины переписки ОП (приказ от 26.08), где менеджер письменно пообещал клиенту опцию — выполняем перед клиентом, вопрос удержания решается внутри компании.</td>
+                        <td>Если переписки с личного номера в сделке нет и обещание ничем не подтверждено — опираемся строго на подписанную Спецификацию и Договор; доп. опции оформляются доп. соглашением.</td>
+                        <td>При отсутствии скринов переписки в сделке наступает субсидиарная ответственность виновного сотрудника (приказ от 26.08).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Сложности при монтаже своими силами</strong><br><span style="color:var(--text-muted); font-size:12px;">Перекос «Солнышка», зазоры двери, складки плёнки</span></td>
+                        <td>Бесплатная дистанционная видео-консультация инженера, отправка схемы из паспорта и доп. уплотнительных щёток при подтверждённом зазоре.</td>
+                        <td>Попытка гнуть каркас силой, сверление дуг, монтаж плёнки ниже +10°C, установка на неровную площадку (> 1 см) или высоту > 2,4 м — не является гарантийным случаем.</td>
+                        <td>Сверка с чек-листом монтажа и запретами паспорта (высота > 2 м согласуется лично с В.В. Гутфройндом).</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        <!-- ВКЛАДКА 04: ЖИВЫЕ КЕЙСЫ И ТРЕНАЖЁРЫ ОТДЕЛА -->
+        <section class="tab-view" id="view-cases">
+            <div class="cases-grid">
+                <div class="case-card">
+                    <div>
+                        <div class="sec-lbl" style="margin-top:0;">Видео-разбор объекта · 12 материалов</div>
+                        <h3 style="font-size:17px; margin-bottom:10px;">Кейс №1: Овальный купол (Владимир)</h3>
+                        <p class="body-txt" style="font-size:13px; color:var(--text-muted);">Разбор реальных видео с монтажа: зазор («банан») на откатной двери, подрезка 4 верхних листов поликарбоната у «солнышка», 4 монтажных болта М8х140 и попытка выгнуть перекос силой.</p>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <a href="case-studio.html" class="btn-rose">Открыть Видео-студию с наставником →</a>
+                    </div>
+                </div>
+
+                <div class="case-card">
+                    <div>
+                        <div class="sec-lbl" style="margin-top:0;">Симулятор ЧП · Шкалы рисков</div>
+                        <h3 style="font-size:17px; margin-bottom:10px;">Матрица Инцидентов и Терминал ПЭК</h3>
+                        <p class="body-txt" style="font-size:13px; color:var(--text-muted);">Отработка критических сценариев в реальном времени с контролем индекса лояльности и юридического риска: вскрытые коробки, запрет выдачи, переадресация ООО «ЗКК» и холод ниже +10°C.</p>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <a href="incident-matrix.html" class="btn-rose">Запустить Матрицу Инцидентов →</a>
+                    </div>
+                </div>
+
+                <div class="case-card">
+                    <div>
+                        <div class="sec-lbl" style="margin-top:0;">Документооборот ТК ПЭК · Приказ 22.09</div>
+                        <h3 style="font-size:17px; margin-bottom:10px;">Конструктор Официальных Бланков А4</h3>
+                        <p class="body-txt" style="font-size:13px; color:var(--text-muted);">Подготовка заявлений на смену грузополучателя, перенаправление и снятие запрета выдачи. Помни: по приказу от 22.09 использование сканов/факсимиле запрещено — подписываем через ЭДО (Контур Диадок), Подпислон или оригиналом.</p>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <a href="constructor.html" class="btn-rose">Перейти в Конструктор бланков →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div style="margin-top:34px; margin-bottom:14px; font-size:12px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.2px;">
+            Юридическая опора: ключевые пункты Договора присоединения и Гарантии (в 1 клик в чат)
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:16px; margin-bottom:24px;">
+            <div class="case-card" style="padding:20px;">
+                <div style="font-size:11px; color:var(--gold-accent); margin-bottom:6px;">П. 3.13 И П. 8.8 ДОГОВОРА · СТ. 26.1 ЗОЗПП</div>
+                <div style="font-size:15px; color:var(--text-primary); margin-bottom:8px;">Отказ от качественного купола / возврат аванса</div>
+                <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">Изделие изготавливается по индивидуальной спецификации (индивидуально-определённые свойства). Отказ от качественного товара и возврат аванса не производятся.</p>
+                <button class="btn-act" style="padding:8px 12px; font-size:12px; cursor:pointer;" onclick="navigator.clipboard.writeText('Согласно п. 3.13 и п. 8.8 Договора присоединения (а также п. 4 ст. 26.1 Закона РФ «О защите прав потребителей»), изделие изготавливается по индивидуально-определённым параметрам согласно Спецификации, поэтому отказ от товара надлежащего качества и возврат авансового платежа не производятся.'); this.textContent='Скопировано ✓'; setTimeout(()=>this.textContent='Скопировать аргумент в чат',1400);">Скопировать аргумент в чат</button>
+            </div>
+
+            <div class="case-card" style="padding:20px;">
+                <div style="font-size:11px; color:var(--gold-accent); margin-bottom:6px;">ПОЛОЖЕНИЕ 08.12.2026 · ТК ПЭК (2 ДНЯ ХРАНЕНИЯ)</div>
+                <div style="font-size:15px; color:var(--text-primary); margin-bottom:8px;">Доставка, хранение 2 дня в ПЭК и вес элемента ≤ 30 кг</div>
+                <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">Бесплатное хранение в терминале ПЭК — 2 дня. Адресная доставка Купол365 (МСК/МО, НСК, НВКЗ): 30 000 ₽ (круглый) / 35 000 ₽ (овальный). При разгрузке короба макс. элемент ≤ 30 кг.</p>
+                <button class="btn-act" style="padding:8px 12px; font-size:12px; cursor:pointer;" onclick="navigator.clipboard.writeText('При получении груза в ТК ПЭК обязательна проверка целостности упаковки и составление коммерческого акта на месте до подписания накладной. Обращаем внимание: бесплатный срок хранения груза на терминале ПЭК составляет 2 дня с момента прибытия. При самостоятельной разгрузке короба на терминале вес самого габаритного элемента не превышает 30 кг.'); this.textContent='Скопировано ✓'; setTimeout(()=>this.textContent='Скопировать аргумент в чат',1400);">Скопировать аргумент в чат</button>
+            </div>
+
+            <div class="case-card" style="padding:20px;">
+                <div style="font-size:11px; color:var(--gold-accent); margin-bottom:6px;">П. 8.6, П. 9.6 И П. 12.5 ДОГОВОРА</div>
+                <div style="font-size:15px; color:var(--text-primary); margin-bottom:8px;">Сроки претензий (15 дней), устранение (14 р.д.) и ЭДО/чаты</div>
+                <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">Скрытые дефекты принимаются 15 дней; устранение по акту ТОРГ-2 — 14 рабочих дней. Переписка в MAX, Telegram, WhatsApp и e-mail имеет полную юридическую силу.</p>
+                <button class="btn-act" style="padding:8px 12px; font-size:12px; cursor:pointer;" onclick="navigator.clipboard.writeText('Согласно п. 9.6 и п. 8.6 Договора присоединения, претензии по скрытым дефектам и некомплектности принимаются в течение 15 календарных дней, а устранение подтверждённых недостатков производится в срок до 14 рабочих дней. Все уведомления в мессенджерах (MAX, Telegram, WhatsApp) имеют полную юридическую силу по п. 12.5 Договора.'); this.textContent='Скопировано ✓'; setTimeout(()=>this.textContent='Скопировать аргумент в чат',1400);">Скопировать аргумент в чат</button>
+            </div>
+        </div>
+    </main>
+    <script>
+        const cycleData = {
+            1: `
+                <div class="sec-lbl">Процесс: Перехват сделки из воронки продаж в Синкоре</div>
+                <p class="body-txt">Отдел продаж закрывает этап предоплаты, и сделка мигрирует в воронку <strong>«Производство / Сервис»</strong>. Наша задача — проверить полноту переданных данных до первого касания с клиентом.</p>
+                <div class="alert-strip">
+                    <strong>ЧЕК-ЛИСТ ВХОДНОГО КОНТРОЛЯ (ПРИКАЗЫ ОТ 26.08, 28.08, 03.09 И 01.10):</strong><br>
+                    1. В карточке сделки загружены актуальное КП, Договор с агентской преамбулой ИП Гутфройнд В.В. и акты замера.<br>
+                    2. Скрины переписки менеджера ОП с личного номера прикреплены в таймлайн сделки (если нет — запросить в общем чате с тегом отдела).<br>
+                    3. Проверены жёсткие запреты: дверь 3 секции только до 6 м и без гриля; серия «Бюджет» — строго без допов и монтажа; установка на высоте > 2 м согласована лично с В.В. Гутфройндом.<br>
+                    4. Подтверждена финансовая проводка аванса (ООО «ЗКК» или ИП Гутфройнд В.В.).
+                </div>
+            `,
+            2: `
+                <div class="sec-lbl">Процесс: Контроль производства, паспорта сборки и отгрузка ТК</div>
+                <p class="body-txt">Контролируем готовность каркаса и раскроя по спецификации и паспортам сборки. После формирования штрих-кодов склад передаёт фото/видео упаковки и накладную в чат отгрузки MAX.</p>
+                <div class="alert-strip">
+                    <strong>ПРАВИЛО ТК ПЭК (ДОСМОТР НА ТЕРМИНАЛЕ):</strong><br>
+                    Терминалы ПЭК практически всегда вскрывают коробки с купольными конструкциями для досмотра! Обязательно предупреждаем клиента заранее в Radist.Online и фиксируем фото/видео отгрузки в папке договора.
+                </div>
+                <div class="gold-strip">
+                    <strong>ИНТЕРАКТИВНАЯ ПРОВЕРКА НАКЛАДНОЙ ООО «ЗКК»:</strong><br>
+                    <span style="font-size:12.5px; color:var(--text-muted); display:block; margin:6px 0 10px 0;">Введите номер поручения экспедитору (например, 4299 7206 8051 или 4299 7335 8607) для симуляции сверки в Синкоре:</span>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <input type="text" id="pekCheckInput" placeholder="0000 0000 0000" style="background:#070a12; border:1px solid var(--border-color); color:#fff; padding:8px 12px; font-family:monospace; font-size:13px; width:190px; outline:none;">
+                        <button class="btn-cyan" onclick="verifyPekNumber()">Проверить в реестре</button>
+                    </div>
+                    <div id="pekCheckStatus" style="margin-top:8px; font-size:12.5px;"></div>
+                </div>
+            `,
+            3: `
+                <div class="sec-lbl">Процесс: Коммуникация в Radist.Online и график работы</div>
+                <p class="body-txt">Вся переписка с клиентом ведётся строго с рабочих номеров через Radist.Online (при блокировке номера немедленно пишем @gutfroynd). Обязательно информируем клиента о графике Службы Сервиса: до 15:00 по МСК (+4 часа с Новокузнецком).</p>
+                <div class="sec-lbl">Эталонный скрипт при передаче груза в ТК (нажмите «Скопировать»):</div>
+                <div class="script-box" id="shipScriptText">Добрый день! Ваш заказ полностью укомплектован и передан в терминал ТК ПЭК. Направляем вам накладную, фото и видео упаковки. Обращаем внимание, что по регламенту ТК груз проходит обязательный терминальный досмотр, поэтому коробки могут приехать со следами вскрытия — это штатная процедура. При получении обязательно проверьте целостность всех мест до подписания накладной. График работы Службы Сервиса: пн–пт до 15:00 по МСК.</div>
+                <div style="margin-top:10px;"><button class="btn-cyan" onclick="copyTextById('shipScriptText', this)">Скопировать скрипт в чат</button></div>
+            `,
+            4: `
+                <div class="sec-lbl">Процесс: Контроль финальной оплаты и документооборот ЭДО</div>
+                <p class="body-txt">Перед выдачей закрывающих документов и завершением монтажа проверяем поступление остатка оплаты по договору (ООО «ЗКК» или ИП Гутфройнд В.В., банк «Точка»).</p>
+                <div class="alert-strip">
+                    <strong>ЗАПРЕТ ФАКСИМИЛЕ И СКАНОВ (ПРИКАЗ ОТ 22.09):</strong><br>
+                    Категорически запрещено вставлять сканы подписи и печати в документы! Подписание закрывающих документов и заявлений выполняется строго через ЭДО (Контур Диадок с ЭЦП/МЧД), сервис Подпислон либо собственноручной подписью уполномоченного лица.
+                </div>
+            `,
+            5: `
+                <div class="sec-lbl">Процесс: Выдача чека, закрытие сделки и постпродажный сервис</div>
+                <p class="body-txt">После подтверждения оплаты бухгалтерией формируем чек и закрываем цикл сделки в Синкоре:</p>
+                <div class="gold-strip">
+                    1. Направляем клиенту электронный чек онлайн-кассы и памятку по уходу (мойка бесконтактно Karcher + Shine Systems MultiTec, прогрев от снега 10 мин, силикон на ПВХ-ленту).<br>
+                    2. Подгружаем подписанный УПД / Акт в карточку сделки.<br>
+                    3. Переводим сделку в финальный статус и напоминаем, что электромонтажные работы (кабель, автоматы, подключение дымососа и подсветки) выполняются силами квалифицированного электрика со стороны Заказчика.
+                </div>
+            `,
+            6: `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <div>
+                        <div class="sec-lbl" style="margin:0 0 4px 0;">Визуальный конвейер · Допродажа ДОПа физ. лицу (8 шагов)</div>
+                        <div style="font-size:13px; color:var(--text-muted);">Дымосос, сегмент МПК, вентилятор, гирлянда или любая доп. позиция к основному заказу</div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <a href="scripts-hub.html#grp-closing" class="btn-cyan">Скрипт Podpislon →</a>
+                        <a href="scripts-hub.html#grp-shipping" class="btn-cyan">Ссылка + Минцифры →</a>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px; margin-bottom:16px;">
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid var(--border-color); border-top:2px solid var(--gold-accent); padding:15px;">
+                        <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Шаг 1 · Чат с клиентом</div>
+                        <div style="font-size:14.5px; color:var(--text-primary); margin-bottom:8px;">Сверка реквизитов и терминала ТК</div>
+                        <div style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">• Оформляем на те же данные, что в основном договоре, или на новые?<br>• До какого терминала ТК доставка (или адрес для подбора ближайшего терминала)?</div>
+                    </div>
+
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid var(--border-color); border-top:2px solid var(--gold-accent); padding:15px;">
+                        <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Шаг 2 · Битрикс24 → Группа «№ ДОГОВОРОВ»</div>
+                        <div style="font-size:14.5px; color:var(--text-primary); margin-bottom:8px;">Бронь номера + привязка к основному</div>
+                        <div style="background:#111827; border:1px dashed rgba(229,199,107,0.45); padding:8px 10px; font-size:12px; color:#e5c76b; margin-bottom:6px;">Пример: <strong>3056 (доп. к 2923)</strong></div>
+                        <div style="font-size:12px; color:var(--text-muted);">Занимаем следующий порядковый номер и обязательно указываем в скобках основной договор.</div>
+                    </div>
+
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid var(--border-color); border-top:2px solid var(--gold-accent); padding:15px;">
+                        <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Шаг 3 · Синкора → Конфигуратор</div>
+                        <div style="font-size:14.5px; color:var(--text-primary); margin-bottom:8px;">Выбор ДОПа и удаление купола</div>
+                        <div style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">1. Выбираем диаметр купола клиента.<br>2. Внизу выбираем нужный ДОП (дымосос, сегмент МПК и т.д.).<br>3. <span style="color:#fb7185;">Удаляем саму конструкцию</span> (остаётся только ДОП) → <strong>«Создать заказ»</strong>.</div>
+                    </div>
+
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid rgba(251,113,133,0.45); border-top:2px solid var(--neon-rose); padding:15px;">
+                        <div style="font-size:10.5px; color:var(--neon-rose); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Шаг 4 · База заказов + DOCX + Согласование</div>
+                        <div style="font-size:14.5px; color:var(--text-primary); margin-bottom:8px;">Цена, срок в раб. днях и согласование</div>
+                        <div style="font-size:12px; color:#fecdd3; line-height:1.5;">1. <strong>ДО скачивания:</strong> Синкора → <strong>База заказов</strong> → открыть заказ → <strong>«Изменить цены»</strong> (если цена ставится вручную, чтобы бухгалтер увидел зачисление).<br>2. <strong>Документы → Договор</strong> → скачать → вручную поставить срок <strong>строго в рабочих днях</strong> (со дня после оплаты; при просьбе клиента можно больше 5 р.д.) и <strong>согласовать текст договора с клиентом</strong>.</div>
+                    </div>
+
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid var(--border-color); border-top:2px solid var(--gold-accent); padding:15px; display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Шаг 5 · Подпислон + Radist (только Физ. лица!)</div>
+                            <div style="font-size:14.5px; color:var(--text-primary); margin-bottom:8px;">Отправка договора на подпись по СМС</div>
+                            <div style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">• Через Подпислон подписываем <strong>только с физ. лицами</strong> (с юр. лицами — ЭДО или курьер).<br>• Подпислон → <strong>«+»</strong> → перетягиваем PDF → <strong>«Привязать к сущности CRM»</strong> (сделка) → ФИО, телефон → <span style="color:#e5c76b;">галочка согласия</span> → «Подписать и отправить» + скрипт про СМС <code>podpislon</code>.</div>
+                        </div>
+                        <a href="scripts-hub.html?focus=podpislon" class="btn-cyan" style="align-self:flex-start; padding:6px 11px; font-size:11.5px; text-decoration:none;">Открыть скрипт Podpislon с подсветкой →</a>
+                    </div>
+
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid var(--border-color); border-top:2px solid var(--gold-accent); padding:15px;">
+                        <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Шаг 6 · Битрикс24 → Новая сделка</div>
+                        <div style="font-size:14.5px; color:var(--text-primary); margin-bottom:8px;">Заведение сделки после подписания</div>
+                        <div style="font-size:12px; color:var(--text-muted); line-height:1.5;">• Название: <strong>3056 (доп. к 2923)</strong> · Тип: <em>Договор на доп.оборудование</em>.<br>• Юрлицо: <em>ИП Гутфройнд В.В.</em> · Галочка <strong>«Не отправлять в дубли»</strong>.<br>• Условия: <em>100 предоплата</em>, <em>за счет Заказчика</em>, форма оплаты <em>СБП (чек)</em>, срок в <em>раб. днях</em>.</div>
+                    </div>
+
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid var(--border-color); border-top:2px solid var(--gold-accent); padding:15px;">
+                        <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Шаг 7 · Синкора → Статус и Ссылка 100%</div>
+                        <div style="font-size:14.5px; color:var(--text-primary); margin-bottom:8px;">Статус «Подписан» и генерация оплаты</div>
+                        <div style="font-size:12px; color:var(--text-muted); line-height:1.5;">1. Синкора → <strong>Документы → Договор</strong> → меняем статус на <strong>«Подписан»</strong>.<br>2. <strong>Оплата → Физические лица → «+»</strong> → номер договора → <strong>100%</strong> → ставим галочку <strong>«Согласовано с бухгалтерией»</strong> → <strong>«Создать ссылку»</strong>.<br>3. Вставляем ссылку в Книгу скриптов (блок оплаты с текстом Минцифры) и отправляем в Radist.</div>
+                    </div>
+
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid var(--border-color); border-top:2px solid var(--gold-accent); padding:15px;">
+                        <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Шаг 8 · Чек клиенту + Группа «ЗАКАЗЫ ДОГОВОРЫ»</div>
+                        <div style="font-size:14.5px; color:var(--text-primary); margin-bottom:8px;">Чек из Синкоры и запуск в работу</div>
+                        <div style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:8px;">1. В Синкоре (Оплата → Физ. лица) жмём <strong>«Ссылка на чек → Копировать»</strong> и отправляем клиенту в Radist.<br>2. Скачиваем подписанный PDF из Подпислона и отправляем в группу <strong>«ЗАКАЗЫ ДОГОВОРЫ Купола»</strong> с текстом:</div>
+                        <div id="dopOrderPostTpl" style="background:#111827; border:1px dashed rgba(229,199,107,0.45); padding:8px 10px; font-size:11.5px; color:#e5c76b; white-space:pre-line; line-height:1.45; margin-bottom:8px;">Договор [№] (доп. к [№ осн.])
+Подписан Подпислон.
+Оплата 100%.
+[Наименование ДОПа и параметры]
+Срок отгрузки: [5] рабочих дней</div>
+                        <button class="btn-cyan" style="padding:5px 10px; font-size:11px;" onclick="copyTextById('dopOrderPostTpl', this)">Скопировать шаблон для группы</button>
+                    </div>
+                </div>
+            `,
+            7: `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <div>
+                        <div class="sec-lbl" style="margin:0 0 4px 0;">Визуальный конвейер · Допродажа ДОПа Юридическому лицу / ИП</div>
+                        <div style="font-size:13px; color:var(--text-muted);">Оформление доп. соглашения или нового договора на ДОП с безналичной оплатой и ЭДО (без Подпислона!)</div>
+                    </div>
+                    <a href="scripts-hub.html#grp-closing" class="btn-cyan">Скрипт ЭДО Диадок →</a>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px;">
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid var(--border-color); border-top:2px solid var(--gold-accent); padding:15px;">
+                        <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:6px;">Шаг 1 · Карточка реквизитов и ТК</div>
+                        <div style="font-size:14.5px; margin-bottom:8px;">Проверка ИНН/КПП и способа доставки</div>
+                        <div style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">Запрашиваем карточку предприятия (если реквизиты изменились) и терминал ТК ПЭК / СДЭК. Напоминаем: доставка оплачивается отдельно от договора.</div>
+                    </div>
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid var(--border-color); border-top:2px solid var(--gold-accent); padding:15px;">
+                        <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:6px;">Шаг 2 · Бронь номера и Синкора</div>
+                        <div style="font-size:14.5px; margin-bottom:8px;">Заказ в Конфигураторе + База заказов</div>
+                        <div style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">Бронируем номер в Битрикс24 (напр. <strong>3057 доп. к 2923</strong>), создаём заказ на ДОП в Синкоре (удалив конструкцию), правим цену в <strong>Базе заказов</strong> ДО скачивания и ставим срок строго в рабочих днях.</div>
+                    </div>
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid rgba(251,113,133,0.45); border-top:2px solid var(--neon-rose); padding:15px;">
+                        <div style="font-size:10.5px; color:var(--neon-rose); text-transform:uppercase; margin-bottom:6px;">Шаг 3 · Подписание ЭДО (Приказ 22.09)</div>
+                        <div style="font-size:14.5px; margin-bottom:8px;">Строго Контур Диадок или оригинал</div>
+                        <div style="font-size:12px; color:#fecdd3; line-height:1.5;"><strong>Запрещено:</strong> Подпислон для ЮЛ не используется, сканы подписей и факсимиле запрещены! Направляем договор/ДС через ЭДО (Контур Диадок с ЭЦП/МЧД).</div>
+                    </div>
+                    <div style="background:rgba(7,10,18,0.82); border:1px solid var(--border-color); border-top:2px solid var(--gold-accent); padding:15px;">
+                        <div style="font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:6px;">Шаг 4 · Счёт, Платёжное поручение и УПД</div>
+                        <div style="font-size:14.5px; margin-bottom:8px;">Оплата 100% и запуск в производство</div>
+                        <div style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">Выставляем счёт из Синкоры (или запрашиваем у А. Головачевой при оплате материалами). Получаем ПП в Radist, публикуем в группе <strong>«ЗАКАЗЫ ДОГОВОРЫ Купола»</strong>, после отгрузки закрываем УПД в ЭДО (15 дней по п. 6.2.2).</div>
+                    </div>
+                </div>
+            `
+        };
+        const claimsAtlas = [
+            {
+                tag: 'Сценарий 01 · Логистика ПЭК',
+                name: 'Бой, вмятины или вскрытая упаковка в ТК',
+                steps: '1. Попросить клиента НЕ подписывать чистую накладную ПЭК до осмотра мест.\n2. Зафиксировать на фото/видео номера грузовых мест, характер повреждения и оформить коммерческий акт на терминале ПЭК.\n3. Сверить повреждённый элемент со спецификацией и паспортом сборки.\n4. Оформить претензию в ТК (строго ЭДО или оригинал подписи, приказ 22.09) и запустить изготовление замены.',
+                guard: 'Если груз забран со склада ПЭК без замечаний в накладной, взыскать убыток с перевозчика невозможно — работаем по матрице компромиссов.',
+                script: 'Мы уже зафиксировали ваше обращение. Пожалуйста, сделайте фото и видео повреждений прямо на терминале ТК ПЭК вместе со штрих-кодами мест и попросите сотрудника оформить коммерческий акт до подписания накладной. Сразу после получения фото мы запустим вопрос замены повреждённой детали в приоритетном порядке.'
+            },
+            {
+                tag: 'Сценарий 02 · Комплектация',
+                name: 'Недокомплект, пересорт метизов или профилей',
+                steps: '1. Запросить фото разложенного комплекта и пачки метизов на объекте.\n2. Поднять из папки дня («ОТГРУЖЕНО») фото и видео отгрузки со склада.\n3. Проверить особые случаи: например, при профиле скрытого крепления на дугах двери нет доп. трубы 15х15 (это штатно по паспорту!).\n4. Если недовложение подтвердилось — отправить СДЭК/ПЭК за счёт компании в течение 24 часов.',
+                guard: 'Никогда не спорим на словах — сверяем строго по артикулам паспорта сборки (К, М, Ф, Г, А) и фото упаковки.',
+                script: 'Благодарим за фото! Мы сверили комплектацию со сборочной ведомостью и фото фиксацией со склада. Недостающие позиции уже переданы на комплектацию для срочной досылки, трек-номер направим вам в течение дня.'
+            },
+            {
+                tag: 'Сценарий 03 · Споры по условиям',
+                name: '«Менеджер обещал на словах» / Разночтения',
+                steps: '1. Открыть карточку сделки в Синкоре и проверить наличие скринов переписки ОП (приказ от 26.08).\n2. Сверить спорный пункт со Спецификацией и Договором.\n3. Если в таймлайне есть подтверждение от менеджера ОП — согласовываем решение в пользу клиента и передаём информацию о субсидиарной ответственности виновного.\n4. Если переписки в сделке нет и пункт противоречит договору — корректно опираемся на подписанную Спецификацию.',
+                guard: 'Запрещено озвучивать клиенту внутренние разборки с отделом продаж или упоминать технические миграции систем.',
+                script: 'Мы внимательно проверили карту вашего заказа и подписанную спецификацию. В базовый комплект по договору данная позиция не входит, однако мы готовы оперативно подготовить дополнительное соглашение на льготных условиях, чтобы вы могли завершить монтаж без задержек.'
+            },
+            {
+                tag: 'Сценарий 04 · Сроки производства',
+                name: 'Задержка отгрузки или сдвиг графика ТК',
+                steps: '1. Уточнить реальную дату выхода заказа с производства и сопоставить с рабочими днями по договору.\n2. Назвать клиенту конкретную дату и время следующего контакта (до 15:00 по МСК).\n3. После передачи в ТК выслать фото/видео упаковки и трек-номер.',
+                guard: 'Не даём пустых обещаний «завтра точно уедет», если заказ ещё в покраске или раскрое — называем только подтверждённый срок.',
+                script: 'Мы держим ваш заказ на личном контроле Службы Сервиса. На текущий момент конструктив проходит финальную проверку комплектации перед передачей в ТК. Точный трек-номер и фотоотчёт по упаковке я направлю вам [дата] до 15:00 по МСК.'
+            },
+            {
+                tag: 'Сценарий 05 · Границы ответственности',
+                name: 'Монтаж, электрика, уклон площадки и высота > 2,4 м',
+                steps: '1. Проверить соблюдение требований паспорта: перепад площадки не более 1 см, высота установки не более 2,4 м от земли.\n2. При вопросах по подключению дымососа, греющего кабеля, подсветки или автоматов — разъяснить границы ответственности.\n3. При технических сложностях сборки (зазор двери, подрезка 4 листов у солнышка, шибер) — выслать выдержку из паспорта сборки.',
+                guard: 'Электромонтажные работы всегда выполняются на усмотрение Заказчика силами квалифицированного электрика — наша компания не ведёт и не покрывает вопросы электрики.',
+                script: 'Согласно паспорту эксплуатации изделия, все электромонтажные работы (прокладка кабеля, установка автоматов, подключение дымососа и освещения) выполняются силами квалифицированного электрика со стороны Заказчика. По конструктивной части купола направляем вам схему узла из заводского руководства.'
+            }
+        ];
+
+        function switchServiceTab(tabId, btn) {
+            document.querySelectorAll('.hub-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('view-' + tabId).classList.add('active');
+        }
+
+        function openCycleStep(num, el) {
+            document.querySelectorAll('.step-card').forEach(c => c.classList.remove('active'));
+            if (el) el.classList.add('active');
+            document.getElementById('cycleWorkspace').innerHTML = cycleData[num];
+        }
+
+        function verifyPekNumber() {
+            const val = document.getElementById('pekCheckInput').value.replace(/\s+/g, '');
+            const st = document.getElementById('pekCheckStatus');
+            if (val === '429972068051' || val === '429973358607') {
+                st.style.color = 'var(--neon-cyan)';
+                st.textContent = '✓ Поручение ООО «ЗКК» подтверждено. Отметка о досмотре ТК ПЭК и фото упаковки привязаны к сделке.';
+            } else {
+                st.style.color = 'var(--neon-rose)';
+                st.textContent = '✕ Номер не найден в тестовой базе ЗКК. Проверьте цифры (например: 4299 7206 8051).';
+            }
+        }
+
+        function copyTextById(id, btn) {
+            const txt = document.getElementById(id).textContent;
+            navigator.clipboard.writeText(txt).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Скопировано ✓';
+                setTimeout(() => btn.textContent = old, 1500);
+            });
+        }
+
+        function renderClaim(idx) {
+            document.getElementById('claimMenu').innerHTML = claimsAtlas.map((c, i) => `
+                <button class="claim-btn ${i === idx ? 'active' : ''}" onclick="renderClaim(${i})">
+                    <small style="display:block; color:var(--neon-cyan); font-size:10.5px; margin-bottom:2px;">${c.tag}</small>
+                    ${c.name}
+                </button>`).join('');
+            const item = claimsAtlas[idx];
+            document.getElementById('claimDetail').innerHTML = `
+                <div class="sec-lbl" style="margin-top:0;">${item.tag}</div>
+                <h2 style="font-size:18px; margin-bottom:14px;">${item.name}</h2>
+                <div class="sec-lbl">Пошаговый алгоритм специалиста Сервиса:</div>
+                <div class="body-txt" style="white-space:pre-line;">${item.steps}</div>
+                <div class="alert-strip"><strong>Контроль рисков и приказов:</strong> ${item.guard}</div>
+                <div class="sec-lbl">Готовый ответ клиенту в Radist.Online:</div>
+                <div class="script-box" id="claimScriptBox">${item.script}</div>
+                <div style="margin-top:10px;"><button class="btn-cyan" onclick="copyTextById('claimScriptBox', this)">Скопировать ответ в чат</button></div>
+            `;
+        }
+        function buildEscMsg() {
+            const tp = document.getElementById('escTypeSel').value;
+            const deal = document.getElementById('escDealInp').value.trim() || '[№ договора]';
+            const sum = document.getElementById('escSumInp').value.trim() || '[сумма / детали]';
+            const templates = {
+                rop_deliv: `Сергей, добрый день! Прошу согласовать включение стоимости доставки в договор № ${deal} на основании Положения от 08.12.2026 в связи с высоким риском потери сделки. Параметры и сумма доставки: ${sum}.`,
+                muravlev_loyal: `Родион Вадимович, добрый день! Прошу согласовать решение по лояльности по договору № ${deal}. Суть ситуации и предлагаемый вариант: ${sum}. Фото/видео фиксация и хронология в сделке проверены.`,
+                golovacheva_mat: `Анастасия, добрый день! Прошу оформить счёт на материалы по договору № ${deal}. Сумма / перечень: ${sum}.`,
+                zkk_bill: `Татьяна, добрый день! Прошу выставить счёт по договору № ${deal} от ООО «ЗКК». Сумма к оплате: ${sum}.`
+            };
+            document.getElementById('escOutBox').textContent = templates[tp];
+        }
+        buildEscMsg();
+
+        openCycleStep(1, null);
+        renderClaim(0);
+        const vaultKb = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.customKb) ? window.CUPOL_VAULT_DEFAULT.customKb : [];
+        const localKb = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]');
+        const customServiceKb = [...vaultKb, ...localKb.filter(lk => !vaultKb.some(vk => vk.id === lk.id))]
+            .filter(item => item.target === 'service');
+        if (customServiceKb.length) {
+            customServiceKb.reverse().forEach(item => {
+                claimsAtlas.unshift({
+                    tag: item.tag,
+                    name: item.title,
+                    steps: item.body,
+                    guard: 'Материал добавлен через Пульт Управления CUPOL365 и обязателен к применению.',
+                    script: item.script || 'Используйте стандартный протокол информирования в Radist.Online.'
+                });
+            });
+            renderClaim(0);
+        }
+    </script>
+    <script src="data-vault.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

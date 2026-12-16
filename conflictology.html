@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 — Спец-курс: Конфликтология</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.56);
+            --bg-card-hover: rgba(28, 39, 64, 0.82);
+            --border-color: rgba(168, 157, 139, 0.22);
+            --border-hover: rgba(251, 113, 133, 0.42);
+            --neon-cyan: #e5c76b;
+            --neon-rose: #fb7185;
+            --gold-accent: #e5c76b;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', -apple-system, sans-serif;
+            --transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 85% 10%, rgba(251, 113, 133, 0.06), transparent 40%),
+                              radial-gradient(circle at 15% 85%, rgba(229, 199, 107, 0.05), transparent 40%);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.55;
+            padding: 88px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 70px;
+            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 100;
+        }
+        .logo-placeholder {
+            display: inline-flex; align-items: center; gap: 14px;
+            cursor: pointer; user-select: none; transition: 0.3s ease;
+        }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; transition: var(--transition); }
+        .back-link:hover { color: var(--neon-rose); }
+
+        .conf-wrap { max-width: 1400px; margin: 0 auto; }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; }
+
+        .course-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+        .nav-pill {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 14px 16px; text-align: left; color: var(--text-muted);
+            font-family: var(--font-core); font-size: 13px; cursor: pointer;
+            transition: var(--transition);
+        }
+        .nav-pill small { display: block; font-size: 10.5px; color: var(--neon-cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+        .nav-pill:hover { border-color: var(--neon-cyan); color: var(--text-primary); }
+        .nav-pill.active {
+            border-color: var(--neon-rose); color: var(--text-primary);
+            background: rgba(251, 113, 133, 0.08); box-shadow: 0 0 20px rgba(251, 113, 133, 0.14);
+        }
+        .nav-pill.active small { color: var(--neon-rose); }
+        .course-sec { display: none; }
+        .course-sec.active { display: block; }
+        .formula-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 24px; }
+        .formula-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 22px; backdrop-filter: blur(12px); transition: var(--transition);
+        }
+        .formula-card:hover { border-color: var(--neon-cyan); transform: translateY(-2px); }
+        .step-tag { font-size: 11px; color: var(--gold-accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+        .card-h { font-size: 17px; margin-bottom: 10px; color: var(--text-primary); }
+        .card-p { font-size: 13.5px; color: var(--text-muted); line-height: 1.6; }
+
+        .types-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+        .type-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; }
+        .alert-strip {
+            background: rgba(251, 113, 133, 0.06); border-left: 3px solid var(--neon-rose);
+            padding: 12px 14px; font-size: 13px; color: #fecdd3; margin-top: 12px;
+        }
+        .cyan-strip {
+            background: rgba(229, 199, 107, 0.06); border-left: 3px solid var(--gold-accent);
+            padding: 12px 14px; font-size: 13px; color: var(--text-primary); margin-top: 10px;
+        }
+
+        .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+        .f-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            color: var(--text-muted); padding: 8px 15px; font-family: var(--font-core);
+            font-size: 12.5px; cursor: pointer; transition: var(--transition);
+        }
+        .f-btn:hover, .f-btn.active { border-color: var(--gold-accent); color: var(--gold-accent); background: rgba(229, 199, 107, 0.08); }
+
+        .phrase-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 20px; margin-bottom: 14px; display: grid;
+            grid-template-columns: 1fr 1fr; gap: 18px; align-items: start;
+        }
+        .bad-box { background: rgba(251, 113, 133, 0.06); border: 1px solid rgba(251, 113, 133, 0.25); padding: 14px; font-size: 13px; }
+        .good-box { background: rgba(229, 199, 107, 0.05); border: 1px solid rgba(229, 199, 107, 0.28); padding: 14px; font-size: 13px; }
+
+        .sim-box { background: var(--bg-card); border: 1px solid var(--border-color); padding: 24px; }
+        .meters-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .meter-bar { background: rgba(255,255,255,0.06); height: 8px; margin-top: 6px; overflow: hidden; }
+        .meter-fill { height: 100%; transition: width 0.4s ease; }
+        .chat-bubble { background: rgba(7, 10, 18, 0.78); border-left: 3px solid var(--neon-rose); padding: 16px; margin-bottom: 16px; font-size: 14px; }
+        .opt-btn {
+            width: 100%; text-align: left; background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color); color: var(--text-primary);
+            padding: 13px 16px; font-family: var(--font-core); font-size: 13.5px;
+            cursor: pointer; margin-bottom: 10px; transition: var(--transition);
+        }
+        .opt-btn:hover { border-color: var(--gold-accent); background: rgba(229, 199, 107, 0.07); }
+        .btn-cyan {
+            background: rgba(229, 199, 107, 0.09); border: 1px solid var(--gold-accent);
+            color: var(--gold-accent); padding: 7px 14px; font-family: var(--font-core);
+            font-size: 12px; cursor: pointer; transition: var(--transition); margin-top: 10px;
+        }
+        .btn-cyan:hover { background: var(--neon-cyan); color: #0b0f19; }
+
+        .exam-item { background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; margin-bottom: 16px; }
+        @media (max-width: 960px) { .course-nav, .formula-grid, .types-grid, .phrase-card, .meters-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder">CUPOL365 // CONFLICTOLOGY</div>
+        <div class="nav-links">
+            <a href="simulator.html" class="back-link">Служба Сервиса</a>
+            <a href="academy.html" class="back-link">← В Академию</a>
+        </div>
+    </header>
+    <main class="conf-wrap">
+        <h1 class="page-title">Спец-курс: Конфликтология и Деэскалация CUPOL365</h1>
+        <p class="page-sub">Психологические протоколы общения со сложными заказчиками, трансформации стоп-фраз, симулятор переписки в Radist.Online и зачёт.</p>
+
+        <div class="course-nav">
+            <button class="nav-pill active" onclick="switchCourseSec('theory', this)">
+                <small>Теория и психология</small>Формула деэскалации и типы клиентов
+            </button>
+            <button class="nav-pill" onclick="switchCourseSec('phrases', this)">
+                <small>Речевая защита</small>Банк трансформаций и стоп-фразы
+            </button>
+            <button class="nav-pill" onclick="switchCourseSec('dialog', this)">
+                <small>Живой тренажёр</small>Симулятор переписки со сложным клиентом
+            </button>
+            <button class="nav-pill" onclick="switchCourseSec('exam', this)">
+                <small>Итоговый зачёт</small>Аттестация по конфликтологии
+            </button>
+        </div>
+
+        <!-- ЗОНА 1: ТЕОРИЯ И ПСИХОЛОГИЯ -->
+        <section class="course-sec active" id="sec-theory">
+            <div class="formula-grid">
+                <div class="formula-card">
+                    <div class="step-tag">Такт первый · Амортизация</div>
+                    <h3 class="card-h">Присоединение без оправданий</h3>
+                    <p class="card-p">Клиент в гневе ждёт сопротивления. Снимите напряжение спокойным признанием важности его задачи, но не признавайте вину завода до технической проверки.</p>
+                    <div class="cyan-strip">«Понимаю, что запуск объекта горит, давайте спокойно разберём каждый пункт по порядку».</div>
+                </div>
+                <div class="formula-card">
+                    <div class="step-tag">Такт второй · Факты и фиксация</div>
+                    <h3 class="card-h">Перевод эмоций в плоскость замеров</h3>
+                    <p class="card-p">Разбейте поток претензий на конкретные вопросы: фото/видео узла, замер рулеткой в миллиметрах, номер места по накладной ПЭК.</p>
+                    <div class="cyan-strip">«Чтобы инженерный отдел принял решение за час, пришлите, пожалуйста, фото узла крупным планом».</div>
+                </div>
+                <div class="formula-card">
+                    <div class="step-tag">Такт третий · Границы и тайминг</div>
+                    <h3 class="card-h">Конкретное действие и срок ответа</h3>
+                    <p class="card-p">Фиксируем следующий шаг и точное время связи с учётом графика Службы Сервиса (пн–пт до 15:00 по МСК, +4 часа с Новокузнецком).</p>
+                    <div class="cyan-strip">«Передал материалы технологу, вернусь к вам с готовым решением сегодня до 14:30 по МСК».</div>
+                </div>
+            </div>
+
+            <div class="types-grid">
+                <div class="type-card">
+                    <div class="step-tag">Психотип · Эмоциональный / Взрывной</div>
+                    <h3 class="card-h">«У меня стройка встала! Вы всё испортили!»</h3>
+                    <p class="card-p">Пишет капсом, шлёт голосовые на эмоциях, угрожает судом из-за любого зазора или вскрытой коробки ПЭК.</p>
+                    <div class="alert-strip"><strong>Чего нельзя:</strong> спорить в ответ, перебивать, отвечать сухой отпиской или ссылаться на «кривых монтажников».</div>
+                    <div class="cyan-strip"><strong>Тактика:</strong> короткие спокойные абзацы, нумерованный список решений (1, 2) и перевод на реальные замеры.</div>
+                </div>
+                <div class="type-card">
+                    <div class="step-tag">Психотип · Контролёр / Скептик</div>
+                    <h3 class="card-h">«Докажите по ГОСТу и паспорту, почему так»</h3>
+                    <p class="card-p">Ищет несоответствия в спецификации, спрашивает про каждое отверстие в «Солнышке» и сторону укладки МПК.</p>
+                    <div class="alert-strip"><strong>Чего нельзя:</strong> угадывать технические параметры наугад или раскрывать внутренние миграции платформ.</div>
+                    <div class="cyan-strip"><strong>Тактика:</strong> точная ссылка на страницу паспорта сборки, артикулы (К, М, Ф, Г, А) и сухие инженерные факты.</div>
+                </div>
+                <div class="type-card">
+                    <div class="step-tag">Психотип · Манипулятор / Давление на уступки</div>
+                    <h3 class="card-h">«Мне менеджер обещал, иначе не подпишу акт»</h3>
+                    <p class="card-p">Пытается получить бесплатный досыл, скидку или электромонтаж, ссылаясь на устные договорённости.</p>
+                    <div class="alert-strip"><strong>Чего нельзя:</strong> соглашаться на бесплатные уступки без проверки таймлайна сделки и переписки ОП (приказ 26.08).</div>
+                    <div class="cyan-strip"><strong>Тактика:</strong> проверка скринов в Синкоре + опора на подписанную Спецификацию и матрицу баланса интересов.</div>
+                </div>
+                <div class="type-card">
+                    <div class="step-tag">Психотип · Тревожный заказчик</div>
+                    <h3 class="card-h">«Коробки в ПЭК вскрыты, вдруг не хватит деталей»</h3>
+                    <p class="card-p">Впервые собирает купол, боится ошибиться при обтяжке поликарбоната или подключении дымохода.</p>
+                    <div class="alert-strip"><strong>Чего нельзя:</strong> оставлять сообщение без ответа до следующего дня или перегружать сложным сленгом.</div>
+                    <div class="cyan-strip"><strong>Тактика:</strong> опережающее предупреждение о досмотре ПЭК, чек-лист приёмки и ссылка на понятную видео-инструкцию.</div>
+                </div>
+            </div>
+
+            <div style="margin-top:28px; margin-bottom:14px; font-size:12px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.2px;">
+                Единый стандарт деловой этики и переписки CUPOL365 (для ОП, Сервиса и Логистики)
+            </div>
+            <div class="types-grid">
+                <div class="type-card">
+                    <div class="step-tag">Стандарт 01 · Единый бренд</div>
+                    <h3 class="card-h">Запрет на «перевод стрелок» между отделами</h3>
+                    <p class="card-p">Для заказчика не существует отдельных «ОП», «Склада», «Производства» или «Бухгалтерии» — существует единая компания CUPOL365.</p>
+                    <div class="alert-strip"><strong>Запрещено:</strong> «Это менеджер продаж забыл вписать», «Производство опять задержало», «Это ПЭК виноват».</div>
+                    <div class="cyan-strip"><strong>Эталон:</strong> «Мы уже проверили карту вашего заказа и взяли вопрос в приоритетную работу. Решение направлю сегодня до 14:30 по МСК».</div>
+                </div>
+
+                <div class="type-card">
+                    <div class="step-tag">Стандарт 02 · Гигиена мессенджеров</div>
+                    <h3 class="card-h">Правила переписки в Radist.Online и MAX</h3>
+                    <p class="card-p">Деловой тон без канцелярита («согласно вышеизложенному»), короткие абзацы по 2–3 строки, обращение по имени и обязательное обозначение графика (+4 МСК, до 15:00 МСК).</p>
+                    <div class="alert-strip"><strong>Запрещено:</strong> отправлять голосовые сообщения без согласия клиента, писать полотном без абзацев или отвечать сухим «Ок / Принято».</div>
+                    <div class="cyan-strip"><strong>Эталон:</strong> структурированный ответ с нумерацией (1, 2) и открытым завершением: «Если останутся вопросы — всегда рада помочь».</div>
+                </div>
+
+                <div class="type-card">
+                    <div class="step-tag">Стандарт 03 · Принцип «Факт — Причина — Решение»</div>
+                    <h3 class="card-h">Аргументация через регламент, а не эмоции</h3>
+                    <p class="card-p">Любой отказ (адресная доставка, электрика, бумажная инструкция на нестандарт, изменение серии «Бюджет») строится по схеме: твёрдый факт → понятная причина → рабочий вариант для клиента.</p>
+                    <div class="alert-strip"><strong>Запрещено:</strong> «Мы так не делаем, читайте договор сами» или «По закону не положено».</div>
+                    <div class="cyan-strip"><strong>Эталон:</strong> «Электромонтаж выполняет квалифицированный электрик Заказчика (п. 4 паспорта), а по сборке каркаса наш шеф-монтажник Григорий на связи».</div>
+                </div>
+
+                <div class="type-card">
+                    <div class="step-tag">Стандарт 04 · Защита границ и смена менеджера</div>
+                    <h3 class="card-h">Устойчивость при давлении и передача клиента</h3>
+                    <p class="card-p">При переходе клиента на крик или угрозы сохраняем ровный деловой тон, не зеркалим агрессию и фиксируем все договорённости письменно в чате.</p>
+                    <div class="alert-strip"><strong>Запрещено:</strong> оправдываться за уволенного сотрудника («старый менеджер напутал») или вступать в личную перепалку.</div>
+                    <div class="cyan-strip"><strong>Эталон:</strong> «Теперь ваш заказ веду лично я, все параметры по спецификации проверены и находятся под контролем».</div>
+                </div>
+            </div>
+        </section>
+        <!-- ЗОНА 2: БАНК ТРАНСФОРМАЦИЙ И СТОП-ФРАЗЫ -->        <section class="course-sec" id="sec-phrases">
+            <div class="filter-row">
+                <button class="f-btn active" onclick="filterPhrases('ALL', this)">Все ситуации</button>
+                <button class="f-btn" onclick="filterPhrases('TK', this)">ТК ПЭК и логистика</button>
+                <button class="f-btn" onclick="filterPhrases('TECH', this)">Монтаж, зазоры и электрика</button>
+                <button class="f-btn" onclick="filterPhrases('DEAL', this)">Споры по договору и срокам</button>
+            </div>
+            <div id="phrasesList"></div>
+        </section>
+
+        <!-- ЗОНА 3: ЖИВОЙ СИМУЛЯТОР ПЕРЕПИСКИ -->
+        <section class="course-sec" id="sec-dialog">
+            <div class="filter-row" id="dialogTabs"></div>
+            <div class="sim-box">
+                <div class="meters-grid">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted);">
+                            <span>Температура конфликта</span><span id="heatVal" style="color:var(--neon-rose);">75%</span>
+                        </div>
+                        <div class="meter-bar"><div class="meter-fill" id="heatBar" style="width:75%; background:var(--neon-rose);"></div></div>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted);">
+                            <span>Доверие и управляемость диалога</span><span id="trustVal" style="color:var(--neon-cyan);">30%</span>
+                        </div>
+                        <div class="meter-bar"><div class="meter-fill" id="trustBar" style="width:30%; background:var(--neon-cyan);"></div></div>
+                    </div>
+                </div>
+                <div id="dialogStage"></div>
+            </div>
+        </section>
+
+        <!-- ЗОНА 4: ИТОГОВЫЙ ЗАЧЁТ -->
+        <section class="course-sec" id="sec-exam">
+            <div id="examContainer"></div>
+            <button class="btn-cyan" style="padding:11px 22px; font-size:13.5px;" onclick="gradeConflictExam()">Проверить зачёт по конфликтологии</button>
+            <div id="examResult" style="margin-top:16px; font-size:14px;"></div>
+        </section>
+    </main>
+
+    <script>
+        const phrasesDB = [
+            {
+                cat: 'TK', topic: 'Вскрытые коробки на терминале ПЭК',
+                bad: '«Ну это же ПЭК, они всегда всё вскрывают, мы за перевозчика не отвечаем, разберётесь сами на складе».',
+                good: '«Транспортная компания ПЭК проводит обязательный терминальный досмотр сборных грузов, поэтому заводской скотч может быть вскрыт — это штатный регламент ТК. Пожалуйста, сверьте количество мест и целостность элементов до подписания накладной; если заметите повреждение, сразу оформите коммерческий акт с сотрудником ПЭК и пришлите нам фото».'
+            },
+            {
+                cat: 'TK', topic: 'Начисление платного хранения в терминале ПЭК (после 2 дней)',
+                bad: '«Вы вовремя не забрали груз, вот ПЭК вам и насчитал деньги, мы тут ни при чём».',
+                good: '«Согласно Положению от 08.12.2026 бесплатный срок хранения груза в терминале ПЭК составляет 2 дня с момента прибытия. Чтобы остановить начисление хранения, рекомендуем получить заказ в ближайшее время либо оформить адресную доставку через терминал (вес самого крупного элемента при разгрузке короба не превышает 30 кг)».'
+            },
+            {
+                cat: 'TK', topic: 'Требование адресной доставки в регион (не МСК/СПб) за счёт компании',
+                bad: '«У нас бесплатная доставка только до терминала, до дома возить не обязаны».',
+                good: '«Бесплатная доставка ТК ПЭК распространяется до терминала в вашем городе (для моделей с половиной открывания). Доставку до адреса вы можете дооформить напрямую в ПЭК с указанием габаритов и веса короба либо заказать сторонний манипулятор с погрузкой на терминале».'
+            },
+            {
+                cat: 'TECH', topic: 'Зазор на откатной двери или перекос «Солнышка» при сборке',
+                bad: '«Вы сами криво собрали каркас и перетянули болты, теперь выгибайте дугу обратно как хотите».',
+                good: '«Пока каркас не обшит поликарбонатом и не стянут 4 монтажными болтами М8х140, люфт верхнего узла является нормой. Пожалуйста, не выгибайте металл силой: проверьте уровень основания (допуск до 1 см) и затяните временные болты по схеме паспорта».'
+            },
+            {
+                cat: 'TECH', topic: 'Требование подключить дымосос, подсветку или греющий кабель',
+                bad: '«Мы купола делаем, а не розетки крутим, электрика нас вообще не касается».',
+                good: '«Конструктив беседки и дымохода полностью укомплектован согласно паспорту. Все электромонтажные работы (прокладка кабеля, установка автоматов защиты, подключение дымососа и освещения) выполняются на усмотрение Заказчика силами квалифицированного электрика с допуском».'
+            },
+            {
+                cat: 'TECH', topic: 'Снеговая нагрузка зимой (> 100 кг/м²) и очистка купола',
+                bad: '«Чистите снег сами, если продавит — это не гарантия».',
+                good: '«По правилам эксплуатации предельная снеговая нагрузка составляет 100 кг/м². Не счищайте снег лопатой или жёсткой щёткой — достаточно включить внутри обогреватель на 10 минут (под присмотром), чтобы шапка подтаяла и безопасно сошла сама».'
+            },
+            {
+                cat: 'TECH', topic: 'Зимняя поставка: требование монтировать поликарбонат сразу на морозе',
+                bad: '«В мороз ничего собирать нельзя, ждите весны».',
+                good: '«При зимней поставке комплекту необходимо прогреться горизонтально в тёплом помещении не менее 24 часов, а монтаж монолитного поликарбоната выполняется при температуре не ниже +10°C (п. 4.3.7 Договора присоединения), чтобы избежать трещин при сверлении».'
+            },
+            {
+                cat: 'TECH', topic: 'Жалоба на рыжий налёт («ржавчину») после первого дождя',
+                bad: '«Это не ржавчина, просто протрите тряпкой, не придирайтесь».',
+                good: '«Снаружи каркас покрыт полимерно-порошковой краской, а рельс выполнен из нержавеющей стали. После первого дождя изнутри дуг однократно смывается технологическое напыление — достаточно протереть основание влажной тканью, и налёт полностью исчезнет».'
+            },
+            {
+                cat: 'TECH', topic: 'Слабая тяга в гриль-беседке в безветренную погоду',
+                bad: '«Дымоход сделан правильно, просто ветра нет, ждите погоду».',
+                good: '«Базовая вытяжная труба работает за счёт естественной тяги, которая в безветренную погоду снижается. Для стабильного отвода дыма в любую погоду мы можем доукомплектовать ваш купол принудительным дымососом».'
+            },
+            {
+                cat: 'DEAL', topic: 'Оплата по ссылке Банка Точка: предупреждение браузера (сертификаты Минцифры)',
+                bad: '«У нас всё работает, это ваш телефон глючит, разбирайтесь со своим браузером».',
+                good: '«Из-за перехода российских банков на отечественные сертификаты Минцифры некоторые браузеры показывают предупреждение при переходе по ссылке. Вы можете открыть ссылку в Яндекс Браузере либо оплатить по скриншоту QR-кода, который я направлю в чат (через меню «Оплата по QR-коду» → «Из галереи» в приложении банка)».'
+            },
+            {
+                cat: 'DEAL', topic: 'Требование отменить заказ и вернуть аванс без брака (ст. 26.1 ЗоЗПП)',
+                bad: '«Аванс не возвращается, читайте договор».',
+                good: '«Согласно п. 3.13 и п. 8.8 Договора присоединения (п. 4 ст. 26.1 ЗоЗПП) купол изготавливается по индивидуально-определённым параметрам вашей Спецификации, поэтому отказ от изделия надлежащего качества и возврат аванса не производятся. Готовы обсудить удобную дату отгрузки или хранения на складе».'
+            },
+            {
+                cat: 'DEAL', topic: '«Менеджер мне по телефону обещал бесплатный доп»',
+                bad: '«Ничего не знаю, в договоре этого нет, значит, менеджер вам наврал или вы сами придумали».',
+                good: '«Мы проверили историю вашего заказа и подписанную спецификацию. Чтобы предложить вам оптимальное решение, уточняем детали по карте сделки — вернусь к вам с конкретным вариантом сегодня до 14:30 по МСК».'
+            },
+            {
+                cat: 'DEAL', topic: 'Запрос на ускоренный скан печати или факсимиле в документах',
+                bad: '«Сейчас в фотошопе печать прилепим и скинем, чтобы быстрее было».',
+                good: '«По регламенту нашей компании использование сканов подписей и факсимиле запрещено. Мы подготовили официальный документ и направляем его на подписание через ЭДО (Контур Диадок) / Подпислон — это займёт 5 минут и имеет полную юридическую силу».'
+            },
+            {
+                cat: 'DEAL', topic: 'Вопрос клиента, почему не видно старую переписку или сменился канал',
+                bad: '«У нас старый сервис глючный и кривой, переезжаем на новую систему, поэтому ничего не подтягивается».',
+                good: '«Сейчас проводим плановое техническое обновление сервиса связи, чтобы сообщения доходили быстрее. Все данные по вашему заказу сохранены в карточке договора, продолжаем работу в штатном режиме».'
+            }
+        ];
+        const dialogScenarios = [
+            {
+                title: 'Вскрытые коробки ПЭК + агрессия в мессенджере',
+                clientMsg: '«Я приехал в ПЭК, тут все коробки вскрытые и обмотаны левым скотчем! Вы мне б/у конструкцию отправили?! Забирать не буду, возвращайте деньги!»',
+                options: [
+                    {
+                        text: '«Успокойтесь, ПЭК всегда вскрывает коробки на досмотре, забирайте спокойно, ничего страшного там нет».',
+                        heat: 85, trust: 20,
+                        feedback: 'Ошибка: слово «успокойтесь» и обесценивание тревоги клиента только усиливают гнев, а приёмка без осмотра лишает нас права на акт ТК.'
+                    },
+                    {
+                        text: '«Понимаю ваше возмущение. По регламенту ПЭК проводит обязательный досмотр сборных грузов, поэтому скотч вскрыт. Пожалуйста, не подписывайте накладную до осмотра: проверьте места на месте, а при любом повреждении оформите коммерческий акт ТК и пришлите фото — мы сразу решим вопрос».',
+                        heat: 20, trust: 90,
+                        feedback: 'Идеально: амортизировали эмоцию, объяснили регламент ПЭК, защитили юридическую позицию компании (осмотр до подписи) и дали чёткий алгоритм.'
+                    }
+                ]
+            },
+            {
+                title: '«Менеджер обещал бесплатный клапан и монтаж электрики»',
+                clientMsg: '«Мне ваш менеджер по телефону сказал, что приточно-вытяжной клапан идёт в подарок и ваши ребята заодно кабель к дымососу кинут! В коробке этого нет, жду завтра на объекте!»',
+                options: [
+                    {
+                        text: '«По проверенной спецификации и приказу компании электрику мы не делаем, а клапан в договор не входил. Давайте сверим переписку в сделке и предложим оптимальное решение по доукомплектации, электрику же выполняет ваш квалифицированный специалист».',
+                        heat: 25, trust: 85,
+                        feedback: 'Отлично: спокойно обозначили границы ответственности по электрике (строго силами электрика Заказчика) и перевели спор в проверку фактов по сделке.'
+                    },
+                    {
+                        text: '«Менеджер не имел права такое обещать, звоните ему и разбирайтесь сами, у меня в накладной этого нет».',
+                        heat: 95, trust: 10,
+                        feedback: 'Грубое нарушение стандарта: перекладывание ответственности на коллегу разрушает доверие к бренду CUPOL365.'
+                    }
+                ]
+            }
+        ];
+
+        const examQuestions = [
+            {
+                q: '1. Клиент прислал фото вмятины на дуге, но уже забрал груз с терминала ПЭК и подписал чистую накладную без замечаний. Какова корректная позиция?',
+                opts: [
+                    'Обещать, что мы сейчас взыщем убыток с ПЭК по скану претензии с печатью.',
+                    'Объяснить, что без коммерческого акта ТК, составленного до подписания накладной, взыскать убыток с перевозчика невозможно, и предложить компромиссное решение по матрице.',
+                    'Сказать клиенту, что он сам виноват и ничем помочь не можем.'
+                ],
+                ans: 1
+            },
+            {
+                q: '2. Какие 3 такта лежат в основе формулы деэскалации CUPOL365?',
+                opts: [
+                    'Оправдание → Перевод на отдел продаж → Ожидание.',
+                    'Амортизация без признания вины до проверки → Перевод эмоций в факты и замеры → Конкретный шаг и тайминг до 15:00 МСК.',
+                    'Немедленная скидка → Подписание акта факсимиле → Закрытие чата.'
+                ],
+                ans: 1
+            },
+            {
+                q: '3. Клиент требует, чтобы при сборке купола специалисты подключили греющий кабель, автоматы и дымосос. Как ответить по стандарту?',
+                opts: [
+                    'Пообещать, что монтажная бригада подключит всё на месте за наличные.',
+                    'Разъяснить, что все электромонтажные работы выполняются на усмотрение Заказчика силами квалифицированного электрика, а мы отвечаем за конструктив купола.',
+                    'Сказать, что электрика не нужна.'
+                ],
+                ans: 1
+            },
+            {
+                q: '4. Клиент пишет, что браузер ругается и не открывает платёжную ссылку Банка Точка (распоряжение от 27.11.2026). Как помочь?',
+                opts: [
+                    'Сказать, что у нас всё работает, пусть чинит свой телефон.',
+                    'Объяснить переход банков на сертификаты Минцифры, предложить открыть ссылку в Яндекс Браузере либо направить скриншот QR-кода для оплаты из галереи в приложении банка.',
+                    'Попросить перевести деньги на личную карту менеджера.'
+                ],
+                ans: 1
+            },
+            {
+                q: '5. Заказчик хочет отказаться от изготовленного по спецификации купола без недостатков и требует вернуть аванс. На какие нормы опираемся?',
+                opts: [
+                    'П. 3.13 и п. 8.8 Договора присоединения (п. 4 ст. 26.1 ЗоЗПП): изделие имеет индивидуально-определённые свойства, отказ от качественного товара и возврат аванса не производятся.',
+                    'Немедленно возвращаем 100% аванса без разговоров.',
+                    'Говорим, что договор не имеет юридической силы.'
+                ],
+                ans: 0
+            },
+            {
+                q: '6. Сколько дней составляет бесплатное хранение груза в терминале ТК ПЭК по Положению от 08.12.2026?',
+                opts: [
+                    '14 календарных дней.',
+                    '2 дня с момента прибытия груза на терминал, далее хранение оплачивается Заказчиком.',
+                    'Бесплатного хранения нет ни одного дня.'
+                ],
+                ans: 1
+            },
+            {
+                q: '7. Клиент жалуется, что после первого дождя на основании появился рыжий налёт («ржавчина»). Как корректно снять негатив?',
+                opts: [
+                    'Признать брак покраски и оформить возврат каркаса.',
+                    'Объяснить, что рельс из нержавейки, а внутри дуги не красятся — после первого дождя однократно смывается технологическое напыление, достаточно протереть влажной тканью.',
+                    'Посоветовать зачистить болгаркой и закрасить.'
+                ],
+                ans: 1
+            },
+            {
+                q: '8. Как правильно убирать снег с купола зимой и какая предельная снеговая нагрузка по паспорту?',
+                opts: [
+                    'Счищать железной лопатой; нагрузка до 500 кг/м².',
+                    'Предельная нагрузка — 100 кг/м²; счищать лопатой нельзя — включить внутри обогреватель на ~10 минут (под присмотром), чтобы шапка подтаяла и сошла сама.',
+                    'Сбивать лёд резиновой киянкой.'
+                ],
+                ans: 1
+            },
+            {
+                q: '9. На каком этапе допускается продажа двери в 3 секции на всю высоту (Приказ от 28.08.2026)?',
+                opts: [
+                    'На купола диаметром до 6 метров включительно и БЕЗ узла под гриль.',
+                    'На любые купола до 8 метров с грилем.',
+                    'Только на серию «Купол Бюджет».'
+                ],
+                ans: 0
+            },
+            {
+                q: '10. Как по стандарту деловой этики CUPOL365 реагировать на претензию «Мне менеджер продаж обещал бесплатную опцию»?',
+                opts: [
+                    'Сказать клиенту: «Вот звоните менеджеру ОП, он вечно путает».',
+                    'Не переводить стрелки между отделами: проверить скрины переписки в таймлайне Синкоры (Приказ 26.08) и вернуться с решением до 15:00 по МСК.',
+                    'Сразу бесплатно отправить всё, что просит клиент, без проверки сделки.'
+                ],
+                ans: 1
+            },
+            {
+                q: '11. В какой срок принимаются претензии по скрытым дефектам (п. 9.6) и устраняются подтверждённые недостатки по акту ТОРГ-2 (п. 8.6)?',
+                opts: [
+                    'Претензии — 3 дня, устранение — 60 дней.',
+                    'Претензии по скрытым дефектам — 15 календарных дней; устранение недостатков — до 14 рабочих дней.',
+                    'Сроки в договоре не указаны.'
+                ],
+                ans: 1
+            },
+            {
+                q: '12. Имеет ли переписка с клиентом в мессенджерах MAX и Telegram юридическую силу по Договору присоединения?',
+                opts: [
+                    'Нет, только бумажные заказные письма Почтой России.',
+                    'Да, согласно п. 12.5 Договора присоединения уведомления и переписка в мессенджерах и по e-mail имеют полную юридическую силу.',
+                    'Только если сообщения отправлены с личного номера сотрудника.'
+                ],
+                ans: 1
+            }
+        ];
+        function switchCourseSec(id, btn) {
+            document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.course-sec').forEach(s => s.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('sec-' + id).classList.add('active');
+        }
+
+        function filterPhrases(cat, btn) {
+            if (btn) {
+                document.querySelectorAll('#sec-phrases .f-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            const list = cat === 'ALL' ? phrasesDB : phrasesDB.filter(p => p.cat === cat);
+            document.getElementById('phrasesList').innerHTML = list.map((p, idx) => `
+                <div class="phrase-card">
+                    <div class="bad-box">
+                        <div class="step-tag" style="color:var(--neon-rose);">Стоп-фраза · ${p.topic}</div>
+                        <p style="color:#fecdd3;">${p.bad}</p>
+                    </div>
+                    <div class="good-box">
+                        <div class="step-tag" style="color:var(--neon-cyan);">Эталон CUPOL365</div>
+                        <p id="phGood_${idx}">${p.good}</p>
+                        <button class="btn-cyan" onclick="copyPhrase('phGood_${idx}', this)">Скопировать в Radist</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function copyPhrase(id, btn) {
+            navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+                btn.textContent = 'Скопировано ✓';
+                setTimeout(() => btn.textContent = 'Скопировать в Radist', 1400);
+            });
+        }
+
+        function loadDialogScenario(idx) {
+            document.getElementById('dialogTabs').innerHTML = dialogScenarios.map((s, i) => `
+                <button class="f-btn ${i === idx ? 'active' : ''}" onclick="loadDialogScenario(${i})">${s.title}</button>`).join('');
+            const sc = dialogScenarios[idx];
+            document.getElementById('heatVal').textContent = '75%';
+            document.getElementById('heatBar').style.width = '75%';
+            document.getElementById('trustVal').textContent = '30%';
+            document.getElementById('trustBar').style.width = '30%';
+            document.getElementById('dialogStage').innerHTML = `
+                <div class="chat-bubble"><strong>Сообщение клиента в Radist.Online:</strong><br>${sc.clientMsg}</div>
+                ${sc.options.map((o, oi) => `<button class="opt-btn" onclick="pickDialogOpt(${idx}, ${oi})">${o.text}</button>`).join('')}
+                <div id="dialogFeedback" style="margin-top:12px;"></div>`;
+        }
+
+        function pickDialogOpt(sIdx, oIdx) {
+            const opt = dialogScenarios[sIdx].options[oIdx];
+            document.getElementById('heatVal').textContent = opt.heat + '%';
+            document.getElementById('heatBar').style.width = opt.heat + '%';
+            document.getElementById('trustVal').textContent = opt.trust + '%';
+            document.getElementById('trustBar').style.width = opt.trust + '%';
+            const cls = opt.trust >= 70 ? 'cyan-strip' : 'alert-strip';
+            document.getElementById('dialogFeedback').innerHTML = `<div class="${cls}"><strong>Разбор наставника:</strong> ${opt.feedback}</div>`;
+        }
+
+        function renderConflictExam() {
+            document.getElementById('examContainer').innerHTML = examQuestions.map((q, qi) => `
+                <div class="exam-item">
+                    <div style="font-size:14.5px; margin-bottom:12px;"><strong>${q.q}</strong></div>
+                    ${q.opts.map((o, oi) => `
+                        <label style="display:block; margin-bottom:8px; font-size:13.5px; color:var(--text-muted); cursor:pointer;">
+                            <input type="radio" name="cq_${qi}" value="${oi}" style="margin-right:8px;"> ${o}
+                        </label>`).join('')}
+                </div>`).join('');
+        }
+
+        function gradeConflictExam() {
+            let score = 0;
+            const wrongNums = [];
+            examQuestions.forEach((q, qi) => {
+                const picked = document.querySelector(`input[name="cq_${qi}"]:checked`);
+                if (picked && Number(picked.value) === q.ans) score++;
+                else wrongNums.push(qi + 1);
+            });
+            const res = document.getElementById('examResult');
+            if (score === examQuestions.length) {
+                try {
+                    const u = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+                    const uid = u ? u.id : 'guest';
+                    const all = JSON.parse(localStorage.getItem('cupol_staff_progress') || '{}');
+                    all[uid] = Object.assign({}, all[uid] || {}, { conflictPassed: true, conflictDate: new Date().toLocaleDateString('ru-RU') });
+                    localStorage.setItem('cupol_staff_progress', JSON.stringify(all));
+                } catch (e) {}
+                res.innerHTML = `<div class="cyan-strip"><strong>Зачёт сдан (${score}/${examQuestions.length})!</strong> Все 12 протоколов деэскалации, приказов и Договора присоединения усвоены безупречно. Результат записан в Личный кабинет.</div>`;
+            } else {
+                res.innerHTML = `<div class="alert-strip"><strong>Результат: ${score}/${examQuestions.length}.</strong> Проверьте ответы в вопросах № ${wrongNums.join(', ')} и повторите попытку.</div>`;
+            }
+        }
+        filterPhrases('ALL', null);
+        loadDialogScenario(0);
+        renderConflictExam();
+        const customConflictKb = JSON.parse(localStorage.getItem('cupol_custom_kb') || '[]')
+            .filter(item => item.target === 'conflict');
+        if (customConflictKb.length) {
+            customConflictKb.reverse().forEach(item => {
+                phrasesDB.unshift({
+                    cat: 'DEAL',
+                    topic: `${item.tag} · ${item.title}`,
+                    bad: item.body,
+                    good: item.script || 'Используйте формулу трёх тактов: амортизация → факты и замеры → конкретный тайминг до 15:00 по МСК.'
+                });
+            });
+            filterPhrases('ALL', null);
+        }
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>
