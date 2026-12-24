@@ -398,13 +398,19 @@ window.syncCloudVaultDown = async function () {
         if (!r.ok) return;
         const cloud = await r.json();
         if (!cloud || !cloud.updatedAt) return;
-        const prevTs = localStorage.getItem('cupol_cloud_ts') || '';
         if (cloud.customOrders) localStorage.setItem('cupol_custom_orders', JSON.stringify(cloud.customOrders));
         if (cloud.customKb) localStorage.setItem('cupol_custom_kb', JSON.stringify(cloud.customKb));
         if (cloud.staffAccounts) localStorage.setItem('cupol_staff_accounts', JSON.stringify(cloud.staffAccounts));
         if (cloud.staffProgress) localStorage.setItem('cupol_staff_progress', JSON.stringify(cloud.staffProgress));
         if (cloud.orderAcks) localStorage.setItem('cupol_order_acks', JSON.stringify(cloud.orderAcks));
-        if (cloud.excelRegistry) localStorage.setItem('cupol_excel_registry', JSON.stringify(cloud.excelRegistry));
+        if (cloud.excelRegistry) {
+            const er = cloud.excelRegistry;
+            if (Array.isArray(er.packed)) {
+                er.rows = er.packed.map(p => ({ num: p[0], date: p[1], edo: p[2], upd: p[3], contact: p[4], phone: p[5], type: p[6], client: p[7], city: p[8], dome: p[9], sum: p[10], debt: p[11], track: p[12] }));
+                delete er.packed;
+            }
+            localStorage.setItem('cupol_excel_registry', JSON.stringify(er));
+        }
         if (cloud.structureOverrides) localStorage.setItem('cupol_structure_overrides', JSON.stringify(cloud.structureOverrides));
         if (cloud.structureExtra) localStorage.setItem('cupol_structure_extra', JSON.stringify(cloud.structureExtra));
         if (cloud.shipments) {
@@ -417,15 +423,13 @@ window.syncCloudVaultDown = async function () {
         }
         localStorage.setItem('cupol_cloud_ts', cloud.updatedAt);
 
-        if (prevTs !== cloud.updatedAt) {
-            if (typeof renderOrders === 'function') renderOrders();
-            if (typeof loadSavedRegistry === 'function') loadSavedRegistry();
-            if (typeof renderShipRegistry === 'function') renderShipRegistry();
-            if (typeof renderLiveShipmentsStrip === 'function') renderLiveShipmentsStrip();
-            if (typeof renderLpCards === 'function') renderLpCards();
-            if (typeof renderLogCards === 'function') renderLogCards();
-            if (typeof applySavedRoleOverrides === 'function') applySavedRoleOverrides();
-        }
+        if (typeof renderOrders === 'function') renderOrders();
+        if (typeof loadSavedRegistry === 'function') loadSavedRegistry();
+        if (typeof renderShipRegistry === 'function') renderShipRegistry();
+        if (typeof renderLiveShipmentsStrip === 'function') renderLiveShipmentsStrip();
+        if (typeof renderLpCards === 'function') renderLpCards();
+        if (typeof renderLogCards === 'function') renderLogCards();
+        if (typeof applySavedRoleOverrides === 'function') applySavedRoleOverrides();
     } catch (e) {}
 };
 window.syncCloudVaultDown();
@@ -435,6 +439,15 @@ window.pushCloudVaultUp = async function (pinCode) {
     const rawShips = JSON.parse(localStorage.getItem('cupol_shipments_reg') || 'null') || baseVault.shipments || [];
     const lightShips = rawShips.map(({ pdfData, ...rest }) => rest);
 
+    let lightExcel = JSON.parse(localStorage.getItem('cupol_excel_registry') || 'null');
+    if (lightExcel && Array.isArray(lightExcel.rows)) {
+        lightExcel = {
+            updatedAt: lightExcel.updatedAt,
+            fileName: lightExcel.fileName,
+            packed: lightExcel.rows.slice(-450).map(r => [r.num, r.date, r.edo, r.upd, r.contact, r.phone, r.type, r.client, r.city, r.dome, r.sum, r.debt, r.track])
+        };
+    }
+
     const payload = {
         updatedAt: new Date().toISOString(),
         customOrders: JSON.parse(localStorage.getItem('cupol_custom_orders') || '[]'),
@@ -442,7 +455,7 @@ window.pushCloudVaultUp = async function (pinCode) {
         staffAccounts: JSON.parse(localStorage.getItem('cupol_staff_accounts') || 'null') || baseVault.staffAccounts || [],
         staffProgress: JSON.parse(localStorage.getItem('cupol_staff_progress') || '{}'),
         orderAcks: JSON.parse(localStorage.getItem('cupol_order_acks') || '{}'),
-        excelRegistry: JSON.parse(localStorage.getItem('cupol_excel_registry') || 'null'),
+        excelRegistry: lightExcel,
         structureOverrides: JSON.parse(localStorage.getItem('cupol_structure_overrides') || '{}'),
         structureExtra: JSON.parse(localStorage.getItem('cupol_structure_extra') || '[]'),
         shipments: lightShips
