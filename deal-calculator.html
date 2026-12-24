@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CUPOL365 — Калькулятор сделки, сроков и КП</title>
+    <title>CUPOL365 - Калькулятор сделки, сроков и КП</title>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
@@ -182,11 +182,11 @@
                 <div class="res-cards">
                     <div class="stat-box">
                         <div class="stat-lbl">Габариты и вес короба</div>
-                        <div class="stat-val" id="resDims">—</div>
+                        <div class="stat-val" id="resDims">-</div>
                     </div>
                     <div class="stat-box">
                         <div class="stat-lbl">Условия доставки ТК ПЭК</div>
-                        <div class="stat-val" id="resDelivery">—</div>
+                        <div class="stat-val" id="resDelivery">-</div>
                     </div>
                     <div class="stat-box">
                         <div class="stat-lbl">Бесплатное хранение в ПЭК</div>
@@ -261,7 +261,7 @@
             if (hasAddress && model !== 'budget') {
                 const directTariff = model === 'oval' ? '35 000 ₽ (овальный)' : '30 000 ₽ (круглый)';
                 if (region === 'direct_city') {
-                    warns.push(`Положение 08.12.2026: Адресная доставка Купол365 (МСК/МО, НСК, НВКЗ) — ${directTariff}. Запрещено включать стоимость доставки в договор (исключение — риск потери сделки по согласованию с РОПом).`);
+                    warns.push(`Положение 08.12.2026: Адресная доставка Купол365 (МСК/МО, НСК, НВКЗ) - ${directTariff}. Запрещено включать стоимость доставки в договор (исключение - риск потери сделки по согласованию с РОПом).`);
                 } else {
                     warns.push('Положение 08.12.2026: Прямая адресная доставка Купол365 действует только в МСК/МО, Новосибирске и Новокузнецке. В остальные регионы клиент дооформляет её в ПЭК или через манипулятор (макс. вес элемента при разгрузке ≤ 30 кг).');
                 }
@@ -323,7 +323,7 @@
                 `• Срок изготовления на производстве: ${prodDays}\n` +
                 mntLine +
                 `• Габариты и вес транспортного короба: ${dims}\n` +
-                `• Условия доставки: ${deliv} (бесплатное хранение в терминале ПЭК — 2 дня с момента прибытия, макс. вес элемента при разгрузке ≤ 30 кг)\n` +
+                `• Условия доставки: ${deliv} (бесплатное хранение в терминале ПЭК - 2 дня с момента прибытия, макс. вес элемента при разгрузке ≤ 30 кг)\n` +
                 `• Требования к площадке: ровное твёрдое основание с перепадом не более 1 см; монтаж поликарбоната выполняется при температуре от +10°C.`;
         }
 

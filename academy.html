@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CUPOL365 — Академия и Подготовка Стажёра</title>
+    <title>CUPOL365 - Академия и Подготовка Стажёра</title>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
@@ -95,7 +95,9 @@
 
     <main class="academy-container">
         <h1 class="page-title">Академия Подготовки Специалиста Клиентского Сервиса</h1>
-        <p class="page-subtitle">Пошаговая программа ввода в должность за 14 дней: от изучения приказов и софта до полевых тренажёров и финального экзамена.</p>
+        <p class="page-subtitle">Пошаговая программа ввода в должность без участия наставника: проходите блоки по порядку, отвечайте на контрольные вопросы и открывайте доступ к следующим этапам.</p>
+
+        <section id="traineeAutopilotBox" style="background:rgba(13,18,31,0.92); border:1px solid var(--border-gold); padding:22px 24px; margin-bottom:26px;"></section>
 
         <section class="top-shortcuts">
             <a href="conflictology.html" class="shortcut-card">
@@ -130,14 +132,17 @@
                         <span class="stage-days">Дни 1–3 · Фундамент и рабочее место</span>
                         <span style="font-size:11px; color:var(--gold-accent);">Этап 1</span>
                     </div>
-                    <h2 class="stage-title">Законы компании, CRM Синкора и Radist.Online</h2>
+                    <h2 class="stage-title">Правила компании, CRM Синкора и Radist.Online</h2>
                     <ul class="stage-list">
-                        <li><strong>Рабочий контур:</strong> настройка доступа в Синкору, Radist.Online (общение с клиентами только через официальные мессенджеры), корпоративный Telegram и MAX Web.</li>
+                        <li><strong>Обязательный документ (ОП и Сервис):</strong> полное изучение Договора присоединения CUPOL365 (разделы 1–13: сроки, приёмка ПЭК, погода -10°C, штрафы за простой 20 000 ₽, гарантия и ЭДО).</li>
                         <li><strong>Официальные запреты:</strong> запрет факсимиле и сканов подписей, запрет личных номеров, запрет работы с электрикой.</li>
-                        <li><strong>Реквизиты и юрлица:</strong> отличие ИП Гутфройнд В.В. от агентского договора с ООО «ЗКК».</li>
+                        <li><strong>Реквизиты и юрлица:</strong> отличие ИП Гутфройнд В.В. от агентского договора №1 с ООО «ЗКК».</li>
                     </ul>
                 </div>
-                <a href="orders-standards.html" class="stage-btn">Изучить Приказы и Реквизиты →</a>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="legal-shield.html" class="stage-btn">Изучить Договор присоединения →</a>
+                    <a href="orders-standards.html" class="stage-btn">Приказы и Реквизиты →</a>
+                </div>
             </article>
 
             <article class="stage-card">
@@ -180,7 +185,7 @@
                     </div>
                     <h2 class="stage-title">Полевые тренажёры и финальная аттестация</h2>
                     <ul class="stage-list">
-                        <li><strong>Разбор реального объекта:</strong> изучение видео-кейса №1 (овальный купол Владимир — притвор двери, поликарбонат и деэскалация).</li>
+                        <li><strong>Разбор реального объекта:</strong> изучение видео-кейса №1 (овальный купол Владимир - притвор двери, поликарбонат и деэскалация).</li>
                         <li><strong>Тренировка ЧП:</strong> отработка кризисных сценариев в Матрице инцидентов и симуляторе конфликтологии.</li>
                         <li><strong>Допуск в линию:</strong> прохождение контрольного чек-листа аттестации на 100%.</li>
                     </ul>
@@ -190,6 +195,185 @@
         </div>
     </main>
 
+    <script>
+        const traineeBlocks = [
+            {
+                id: 'b1',
+                step: 'Блок 1 из 5 · Законы, приказы и границы компании',
+                title: 'Изучение нормативной базы, реквизитов и Договора присоединения',
+                task: 'Откройте Реестр Приказов и изучите запреты (факсимиле, личные номера, высота > 2 м, серия Бюджет, положения 08.12 и 18.12), затем проверьте разделы 1–13 Договора присоединения.',
+                links: [
+                    { url: 'orders-standards.html', label: '1. Открыть Приказы и Реквизиты ↗' },
+                    { url: 'legal-shield.html', label: '2. Открыть Договор и Сроки ↗' }
+                ],
+                q: 'Контрольный вопрос: разрешено ли вставлять скан печати/подписи в документ или включать доставку в договор без согласования с РОП?',
+                opts: [
+                    'Категорически запрещено: только ЭДО / оригинал подписи, а доставка не включается в договор без согласования с РОП',
+                    'Разрешено при срочной отгрузке в пятницу'
+                ],
+                ok: 0
+            },
+            {
+                id: 'b2',
+                step: 'Блок 2 из 5 · Продукт, видеоинструкции и 3D-фурнитура',
+                title: 'Устройство купола, 4 видеоинструкции сборки и справочник деталей',
+                task: 'Посмотрите 4 заводские видеоинструкции в разделе «Инструкции», изучите частые вопросы клиентов (мойка, снег 100 кг/м², рыжий налёт, электрика) и артикулы фурнитуры.',
+                links: [
+                    { url: 'instructions-tour.html', label: '1. Открыть Видеоинструкции и FAQ ↗' },
+                    { url: 'hardware-catalog.html', label: '2. Открыть 3D-Фурнитуру ↗' }
+                ],
+                q: 'Контрольный вопрос: до какой минимальной температуры допускается монтаж купола по регламенту и что нужно сделать с 4 монтажными болтами М8×140 после обшивки?',
+                opts: [
+                    'Монтаж при температуре до +10°C; болты М8×140 остаются затянутыми навсегда',
+                    'Монтаж до -10°C (при ветре до 5 м/с; после зимней перевозки прогрев 24 ч); 4 болта М8×140 обязательно выкручиваются после обшивки МПК'
+                ],
+                ok: 1
+            },
+            {
+                id: 'b3',
+                step: 'Блок 3 из 5 · Боевой цикл сделки в Синкоре и скрипты Radist.Online',
+                title: 'Сопровождение заказа, допродажа ДОПов и шаблоны ответов',
+                task: 'Разберите 7 этапов сделки в разделе «Сервис» (включая конвейеры ДОПов для ФЛ через Подпислон и для ЮЛ через ЭДО) и протестируйте подстановку данных в Книге скриптов.',
+                links: [
+                    { url: 'simulator.html', label: '1. Открыть Службу Сервиса ↗' },
+                    { url: 'scripts-hub.html', label: '2. Открыть Скрипты Radist ↗' }
+                ],
+                q: 'Контрольный вопрос: какое пояснение обязательно прикладывается к каждой платёжной ссылке Банка Точка?',
+                opts: [
+                    'Памятка про сертификаты Минцифры (открыть в Яндекс Браузере либо оплатить по скриншоту QR-кода из галереи)',
+                    'Пояснение не требуется'
+                ],
+                ok: 0
+            },
+            {
+                id: 'b4',
+                step: 'Блок 4 из 5 · Логистика ТК ПЭК, структура компании и эскалация',
+                title: 'Правила приёмки в ПЭК, бланки А4 и матрица ответственности отделов',
+                task: 'Изучите контур логистики (2 дня бесплатного хранения в ПЭК, досмотр коробов, вес элемента <= 30 кг) и штатную структуру (кому передавать вопросы по материалам, шеф-монтажу и лояльности).',
+                links: [
+                    { url: 'logistic.html', label: '1. Открыть Логистику ПЭК ↗' },
+                    { url: 'structure.html', label: '2. Открыть Структуру и Эскалацию ↗' }
+                ],
+                q: 'Контрольный вопрос: в какой момент клиент обязан составить коммерческий акт в ТК ПЭК при обнаружении повреждения груза?',
+                opts: [
+                    'Строго ДО подписания транспортной накладной на терминале ПЭК',
+                    'В течение 3 дней после привоза короба на участок'
+                ],
+                ok: 0
+            },
+            {
+                id: 'b5',
+                step: 'Блок 5 из 5 · Полевая практика, тренажёры и выпуск Сертификата',
+                title: 'Симулятор отгрузок Win11, Кейс №1, Конфликтология и итоговый экзамен',
+                task: 'Отработайте смену в симуляторе разноса отгрузок, пройдите видео-кейс №1 (Владимир), сдайте зачёт по конфликтологии (12 вопросов) и итоговую аттестацию (40 вопросов).',
+                links: [
+                    { url: 'dispatch-sim.html', label: '1. Симулятор отгрузок ↗' },
+                    { url: 'case-studio.html', label: '2. Кейс №1 Владимир ↗' },
+                    { url: 'conflictology.html', label: '3. Конфликтология ↗' },
+                    { url: 'checklist-detail.html', label: '4. Итоговый экзамен ↗' }
+                ],
+                q: 'Контрольный вопрос: что ставится в беседе MAX «Отгрузка КУПОЛ 365» после отправки всех материалов клиенту?',
+                opts: [
+                    'Реакция ✅ под сообщением об отгрузке и перевод стадии в Синкоре на «Товар отправлен клиенту»',
+                    'Ничего не ставится'
+                ],
+                ok: 0
+            }
+        ];
+
+        function getTraineeBlocksState() {
+            try {
+                const u = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+                const uid = u ? u.id : 'guest';
+                const all = JSON.parse(localStorage.getItem('cupol_staff_progress') || '{}');
+                return (all[uid] && all[uid].blocks) ? all[uid].blocks : {};
+            } catch (e) { return {}; }
+        }
+
+        function saveTraineeBlockDone(blockId) {
+            try {
+                const u = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+                const uid = u ? u.id : 'guest';
+                const all = JSON.parse(localStorage.getItem('cupol_staff_progress') || '{}');
+                if (!all[uid]) all[uid] = {};
+                if (!all[uid].blocks) all[uid].blocks = {};
+                all[uid].blocks[blockId] = true;
+                localStorage.setItem('cupol_staff_progress', JSON.stringify(all));
+            } catch (e) {}
+            renderTraineeAutopilot();
+        }
+
+        function checkBlockQuiz(bIdx, oIdx) {
+            const blk = traineeBlocks[bIdx];
+            const msg = document.getElementById(`blkMsg_${bIdx}`);
+            if (oIdx === blk.ok) {
+                saveTraineeBlockDone(blk.id);
+            } else if (msg) {
+                msg.style.color = 'var(--rose-accent)';
+                msg.textContent = '✕ Неверно. Откройте материалы блока по кнопке выше, проверьте регламент и повторите ответ.';
+            }
+        }
+
+        function launchBlockMission(bIdx) {
+            const blk = traineeBlocks[bIdx];
+            localStorage.setItem('cupol_active_mission', JSON.stringify({
+                idx: bIdx + 1,
+                title: blk.title,
+                task: blk.task
+            }));
+        }
+
+        function renderTraineeAutopilot() {
+            const box = document.getElementById('traineeAutopilotBox');
+            if (!box) return;
+            const doneMap = getTraineeBlocksState();
+            const doneCount = traineeBlocks.filter(b => doneMap[b.id]).length;
+            const curIdx = traineeBlocks.findIndex(b => !doneMap[b.id]);
+            const activeIdx = curIdx >= 0 ? curIdx : 0;
+
+            box.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <div>
+                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.1px;">Автопилот стажёра · Самостоятельное обучение</div>
+                        <h2 style="font-size:19px; margin-top:2px;">Маршрут изучения портала по блокам (${doneCount} из ${traineeBlocks.length} пройдено)</h2>
+                    </div>
+                    <div style="font-size:12.5px; color:${doneCount === traineeBlocks.length ? '#6ee7b7' : 'var(--gold-accent)'};">
+                        ${doneCount === traineeBlocks.length ? '✓ Все 5 блоков пройдены! Можно сдавать итоговый экзамен.' : `Текущий этап: Блок ${activeIdx + 1}`}
+                    </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    ${traineeBlocks.map((b, i) => {
+                        const isDone = Boolean(doneMap[b.id]);
+                        const isLocked = i > 0 && !doneMap[traineeBlocks[i - 1].id] && !isDone;
+                        return `<div style="background:rgba(7,10,18,0.82); border:1px solid ${isDone ? 'rgba(52,211,153,0.4)' : (i === activeIdx ? 'var(--gold-accent)' : 'var(--border-color)')}; padding:16px 18px; opacity:${isLocked ? '0.52' : '1'};">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                                <span style="font-size:11px; color:${isDone ? '#6ee7b7' : 'var(--gold-accent)'}; text-transform:uppercase; letter-spacing:0.9px;">${isDone ? '✓ ' : (isLocked ? '🔒 ' : '▶ ')}${b.step}</span>
+                                <span style="font-size:11.5px; color:${isDone ? '#6ee7b7' : 'var(--text-muted)'};">${isDone ? 'Зачтено' : (isLocked ? 'Откроется после предыдущего блока' : 'В работе')}</span>
+                            </div>
+                            <div style="font-size:16px; color:var(--text-primary); margin-bottom:6px;">${b.title}</div>
+                            ${isLocked ? '' : `
+                                <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">${b.task}</p>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                                    ${b.links.map(l => `<a href="${l.url}" onclick="launchBlockMission(${i})" class="stage-btn" style="font-size:12px;">${l.label}</a>`).join('')}
+                                </div>
+                                ${isDone ? '' : `
+                                    <div style="background:rgba(20,28,47,0.75); border-left:2px solid var(--rose-accent); padding:11px 13px;">
+                                        <div style="font-size:12.5px; color:var(--text-primary); margin-bottom:8px;"><strong>${b.q}</strong></div>
+                                        <div style="display:flex; flex-direction:column; gap:6px;">
+                                            ${b.opts.map((o, oi) => `<button type="button" onclick="checkBlockQuiz(${i}, ${oi})" style="text-align:left; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.12); color:#f1f5f9; padding:7px 10px; font-size:12px; cursor:pointer; font-family:inherit;">${o}</button>`).join('')}
+                                        </div>
+                                        <div id="blkMsg_${i}" style="font-size:12px; margin-top:6px;"></div>
+                                    </div>
+                                `}
+                            `}
+                        </div>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        renderTraineeAutopilot();
+    </script>
     <script src="app.js"></script>
 </body>
 </html>

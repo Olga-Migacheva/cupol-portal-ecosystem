@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CUPOL365 — Пульт Управления и Канцелярия</title>
+    <title>CUPOL365 - Пульт Управления и Канцелярия</title>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com/css2?family=Inter:wght@300;400&family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -159,17 +159,17 @@
             <section class="panel-view active" id="panel-kb">
                 <div class="work-card">
                     <h2 style="font-size:20px; margin-bottom:6px;">Пополнение разделов и модулей CUPOL365</h2>
-                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">Выберите целевой модуль портала — новая карточка, регламент или скрипт сохранятся в память и появятся в выбранном разделе.</p>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">Выберите целевой модуль портала - новая карточка, регламент или скрипт сохранятся в память и появятся в выбранном разделе.</p>
 
                     <div class="form-grid">
                         <div>
                             <label class="f-lbl">Целевой модуль портала</label>
                             <select id="kbTarget" class="f-sel">
-                                <option value="service">Служба Сервиса и Претензии (simulator.html)</option>
-                                <option value="cases">Библиотека реальных кейсов (case-studio.html)</option>
-                                <option value="logistics">Логистика — Проскурина Юлия (logistic.html)</option>
-                                <option value="lemanapro">ЛеманаПРО — Ширяева Елизавета (lemanapro.html)</option>
-                                <option value="conflict">Спец-курс: Конфликтология (conflictology.html)</option>
+                                <option value="service">Служба Сервиса и Претензии</option>
+                                <option value="cases">Библиотека реальных кейсов</option>
+                                <option value="logistics">Логистика - Проскурина Юлия</option>
+                                <option value="lemanapro">ЛеманаПРО - Ширяева Елизавета</option>
+                                <option value="conflict">Спец-курс: Конфликтология</option>
                                 <option value="general">Общая база регламентов и Q&A</option>
                             </select>
                         </div>
@@ -225,7 +225,6 @@
                                         <option value="Директор Д.А. Косинов">Директор Д.А. Косинов</option>
                                         <option value="Директор В.В. Гутфройнд">Директор В.В. Гутфройнд</option>
                                         <option value="Директор Р.В. Муравлев">Директор Р.В. Муравлев</option>
-                                        <option value="Директор М.С. Прокопьев">Директор М.С. Прокопьев</option>
                                     </select>
                                 </div>
                                 <div>
@@ -269,7 +268,7 @@
             <section class="panel-view" id="panel-staff">
                 <div class="work-card">
                     <h2 style="font-size:20px; margin-bottom:6px;">Создание именного Личного кабинета сотрудника</h2>
-                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">При приёме нового сотрудника создайте ему профиль — система сгенерирует персональный доступ для учёта аттестации и автоподстановки имени в скрипты.</p>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:18px;">При приёме нового сотрудника создайте ему профиль - система сгенерирует персональный доступ для учёта аттестации и автоподстановки имени в скрипты.</p>
 
                     <div class="form-grid">
                         <div>
@@ -332,7 +331,10 @@
                             <h2 style="font-size:20px; margin-bottom:4px;">Реестр выпущенных приказов и материалов</h2>
                             <p style="font-size:13px; color:var(--text-muted);">Выгрузите обновлённый файл базы данных, чтобы применить приказы и кабинеты сотрудников на всех ПК.</p>
                         </div>
-                        <button class="btn-gold" onclick="exportDataVaultFile()">⬇ Выгрузить data-vault.js</button>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button class="btn-gold" style="background:var(--gold-accent); color:#0b0f19;" onclick="pushVaultToCloud()">Опубликовать</button>
+                            <button class="btn-cyan" onclick="exportDataVaultFile()">⬇ Резервная копия</button>
+                        </div>
                     </div>
                     <div id="exportToast" class="toast-msg" style="margin-bottom:14px; color:var(--gold-accent);"></div>
                     <div id="registryContainer"></div>
@@ -516,7 +518,7 @@
             document.getElementById('stFirstName').value = '';
             document.getElementById('stPin').value = '';
             const toast = document.getElementById('staffToast');
-            toast.textContent = `✓ Личный кабинет для «${fullName}» создан (PIN: ${pin}). Выгрузите data-vault.js!`;
+            toast.textContent = `✓ Личный кабинет для «${fullName}» создан (PIN: ${pin}). Нажмите «Опубликовать» в Архиве публикаций.`;
             setTimeout(() => toast.textContent = '', 4000);
             renderStaffList();
         }
@@ -538,7 +540,7 @@
                 <div class="reg-item">
                     <div>
                         <div style="font-size:11px; color:var(--gold-accent);">${s.dept} · ${roleNames[s.role] || s.role} · PIN: <strong>${s.pin}</strong></div>
-                        <div style="font-size:14.5px; color:var(--text-primary); margin-top:2px;">${s.fullName} <span style="color:var(--text-muted); font-size:12px;">(в скриптах: ${s.firstName})</span></div>
+                        <div style="font-size:14.5px; color:var(--text-primary); margin-top:2px;">${s.fullName}</div>
                     </div>
                     <div style="display:flex; gap:8px; align-items:center;">
                         <button class="btn-cyan" style="padding:4px 10px; font-size:11.5px;" onclick="copyStaffInvite('${s.fullName}', '${s.pin}', this)">📋 Приглашение</button>
@@ -549,9 +551,19 @@
         }
         renderStaffList();
 
-       function exportDataVaultFile() {
+        async function pushVaultToCloud() {
+            const toast = document.getElementById('exportToast');
+            toast.textContent = 'Публикация изменений...';
+            const ok = typeof window.pushCloudVaultUp === 'function' ? await window.pushCloudVaultUp('3650') : false;
+            toast.style.color = ok ? 'var(--gold-accent)' : 'var(--neon-rose)';
+            toast.textContent = ok
+                ? '✓ Изменения опубликованы для всех сотрудников портала.'
+                : 'Ошибка публикации. Проверьте интернет или сохраните резервную копию.';
+        }
+
+        function exportDataVaultFile() {
             if (typeof window.exportCupolVault === 'function') window.exportCupolVault();
-            document.getElementById('exportToast').textContent = '✓ Полный файл data-vault.js (включая приказы, кадры и Листы ознакомления) сформирован!';
+            document.getElementById('exportToast').textContent = '✓ Резервная копия базы сформирована.';
         }
     </script>
     <script src="data-vault.js"></script>

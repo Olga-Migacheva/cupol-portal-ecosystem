@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CUPOL365 — Личный кабинет сотрудника</title>
+    <title>CUPOL365 - Личный кабинет сотрудника</title>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
@@ -118,9 +118,9 @@
         <section id="cabinetView" style="display:none;">
             <div class="cab-head">
                 <div>
-                    <div id="cabDeptRole" style="font-size:11.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">—</div>
-                    <h1 id="cabFullName" style="font-size:24px; margin-bottom:4px;">—</h1>
-                    <div id="cabStatusText" style="font-size:13px; color:var(--text-muted);">—</div>
+                    <div id="cabDeptRole" style="font-size:11.5px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">-</div>
+                    <h1 id="cabFullName" style="font-size:24px; margin-bottom:4px;">-</h1>
+                    <div id="cabStatusText" style="font-size:13px; color:var(--text-muted);">-</div>
                 </div>
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
                     <button type="button" class="btn-gold" onclick="exportMyStaffReport(this)">📤 Отчёт руководителю</button>
@@ -137,7 +137,7 @@
                     <div style="font-size:12px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.1px;">Сводка для ВКС · Журнал сотрудников и допусков</div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
                         <button type="button" class="btn-gold" style="padding:6px 12px; font-size:12px;" onclick="importColleagueReport()">📥 Принять отчёт сотрудника</button>
-                        <button type="button" class="btn-gold" style="padding:6px 12px; font-size:12px; background:transparent;" onclick="if(typeof window.exportCupolVault==='function') window.exportCupolVault()">⬇ Выгрузить data-vault.js</button>
+                        <button type="button" class="btn-gold" style="padding:6px 12px; font-size:12px;" onclick="publishJournalToTeam(this)">Опубликовать</button>
                         <button type="button" class="btn-out" style="padding:6px 12px; font-size:12px;" onclick="resetAllTestProgress()">🧹 Обнулить прогресс и подписи</button>
                     </div>
                 </div>
@@ -162,15 +162,14 @@
     <script src="data-vault.js"></script>
     <script>
         const fallbackStaff = [
-            { id: 'dir_1', fullName: 'Косинов Дмитрий Анатольевич', firstName: 'Дмитрий', dept: 'Директорский корпус', role: 'lead', pin: '0000', created: '15.12.2026' },
-            { id: 'dir_2', fullName: 'Гутфройнд Виктор Владимирович', firstName: 'Виктор', dept: 'Директорский корпус · ИП', role: 'lead', pin: '0000', created: '15.12.2026' },
-            { id: 'dir_3', fullName: 'Муравлев Родион Вадимович', firstName: 'Родион', dept: 'Директорский корпус · ООО «ЗКК»', role: 'lead', pin: '0000', created: '15.12.2026' },
-            { id: 'dir_4', fullName: 'Прокопьев Максим Сергеевич', firstName: 'Максим', dept: 'Директорский корпус', role: 'lead', pin: '0000', created: '15.12.2026' },
-            { id: 'lead_1', fullName: 'Супрун Никита', firstName: 'Никита', dept: 'Развитие и CRM (Синкора / Битрикс)', role: 'lead', pin: '0000', created: '15.12.2026' },
-            { id: 'st_1', fullName: 'Головачева Анастасия', firstName: 'Анастасия', dept: 'Клиентский Сервис', role: 'lead', pin: '0000', created: '02.12.2026' },
-            { id: 'st_2', fullName: 'Ширяева Елизавета', firstName: 'Елизавета', dept: 'Клиентский Сервис', role: 'specialist', pin: '0000', created: '02.12.2026' },
-            { id: 'st_3', fullName: 'Мигачева Ольга', firstName: 'Ольга', dept: 'Клиентский Сервис', role: 'sysadmin', pin: '0000', created: '02.12.2026' },
-            { id: 'st_4', fullName: 'Проскурина Юлия', firstName: 'Юлия', dept: 'Логистика и Производство', role: 'specialist', pin: '0000', created: '02.12.2026' }
+            { id: 'dir_1', fullName: 'Косинов Дмитрий Анатольевич', firstName: 'Дмитрий', dept: 'Директорский корпус', role: 'lead', pin: '2001', created: '15.12.2026' },
+            { id: 'dir_2', fullName: 'Гутфройнд Виктор Владимирович', firstName: 'Виктор', dept: 'Директорский корпус · ИП', role: 'lead', pin: '2002', created: '15.12.2026' },
+            { id: 'dir_3', fullName: 'Муравлев Родион Вадимович', firstName: 'Родион', dept: 'Директорский корпус · ООО «ЗКК»', role: 'lead', pin: '2003', created: '15.12.2026' },
+            { id: 'lead_1', fullName: 'Супрун Никита', firstName: 'Никита', dept: 'Развитие и CRM (Синкора / Битрикс)', role: 'lead', pin: '2005', created: '15.12.2026' },
+            { id: 'st_1', fullName: 'Головачева Анастасия', firstName: 'Анастасия', dept: 'Клиентский Сервис', role: 'lead', pin: '1001', created: '02.12.2026' },
+            { id: 'st_2', fullName: 'Ширяева Елизавета', firstName: 'Елизавета', dept: 'Клиентский Сервис', role: 'specialist', pin: '1002', created: '02.12.2026' },
+            { id: 'st_3', fullName: 'Мигачева Ольга', firstName: 'Ольга', dept: 'Клиентский Сервис', role: 'sysadmin', pin: '1003', created: '02.12.2026' },
+            { id: 'st_4', fullName: 'Проскурина Юлия', firstName: 'Юлия', dept: 'Логистика и Производство', role: 'specialist', pin: '1004', created: '02.12.2026' }
         ];
         function loadStaffRegistry() {
             const vStaff = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.staffAccounts) ? window.CUPOL_VAULT_DEFAULT.staffAccounts : fallbackStaff;
@@ -220,6 +219,7 @@
             document.getElementById('cabDeptRole').textContent = `${user.dept} · ${roleLabels[user.role] || user.role}`;
             document.getElementById('cabFullName').textContent = user.fullName;
 
+            const isExec = ['dir_1', 'dir_2', 'dir_3', 'dir_4', 'lead_1'].includes(user.id) || (user.dept || '').includes('Директорский') || (user.dept || '').includes('Развитие');
             const progMap = getAllProgressMap();
             const uProg = progMap[user.id] || {};
             const examDone = Boolean(uProg.examPassed);
@@ -227,69 +227,109 @@
             const confDone = Boolean(uProg.conflictPassed);
             const case1Done = Boolean(uProg.case1Passed);
 
-            document.getElementById('cabStatusText').innerHTML = examDone
-                ? `Статус аттестации: <strong style="color:var(--gold-accent);">Сдана (${uProg.examDate || '✓'}) · Допущен к самостоятельной работе</strong>`
-                : `Статус аттестации: <span style="color:var(--rose-accent);">Требуется сдача контрольного экзамена в Академии</span>`;
+            if (isExec) {
+                document.getElementById('cabStatusText').innerHTML = `Контур доступа: <strong style="color:var(--gold-accent);">Управленческий корпус CUPOL365 · Полный контроль приказов, реестров и аттестации команды</strong>`;
+                document.getElementById('progressCards').innerHTML = `
+                    <div class="mod-card done">
+                        <div>
+                            <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Канцелярия и регламенты</div>
+                            <h3 style="font-size:16px; margin-bottom:6px;">Выпуск приказов и распоряжений</h3>
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Оформление приказа с электронной визой руководителя и мгновенной публикацией в облако для всех отделов.</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <a href="admin-console.html" class="btn-gold" style="text-decoration:none;">Выпустить приказ →</a>
+                            <a href="orders-standards.html" class="btn-gold" style="text-decoration:none; background:transparent;">Реестр приказов</a>
+                        </div>
+                    </div>
 
-            document.getElementById('progressCards').innerHTML = `
-                <div class="mod-card ${examDone ? 'done' : ''}">
-                    <div>
-                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Модуль · База знаний</div>
-                        <h3 style="font-size:16px; margin-bottom:6px;">Контрольная аттестация (3 раздела)</h3>
-                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Синкора, конструктив купола, логистика ПЭК и психология деэскалации.</p>
+                    <div class="mod-card done">
+                        <div>
+                            <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Финансы и сделки</div>
+                            <h3 style="font-size:16px; margin-bottom:6px;">Единый реестр договоров и остатков</h3>
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Контроль дебиторской задолженности, статусов ЮЛ/ИП (ЭДО, УПД) и текущих отгрузок из актуального Excel-реестра.</p>
+                        </div>
+                        <div>
+                            <a href="registry-hub.html" class="btn-gold" style="text-decoration:none;">Открыть Реестр оплат →</a>
+                        </div>
                     </div>
-                    <div>
-                        <div style="font-size:12px; margin-bottom:10px; color:${examDone ? 'var(--gold-accent)' : 'var(--rose-accent)'};">${examDone ? `✓ Аттестация пройдена (${uProg.examDate || '100%'})` : '● Ожидает прохождения'}</div>
-                        <a href="checklist-detail.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Перейти к аттестации</a>
-                    </div>
-                </div>
 
-                <div class="mod-card ${certData ? 'done' : ''}">
-                    <div>
-                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Модуль · Допуск</div>
-                        <h3 style="font-size:16px; margin-bottom:6px;">Именной Сертификат CUPOL365</h3>
-                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">${certData ? `Выдан: ${certData.date} (${certData.reg})` : 'Открывается автоматически после сдачи контрольной аттестации на 100%.'}</p>
+                    <div class="mod-card done">
+                        <div>
+                            <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Организация и CRM</div>
+                            <h3 style="font-size:16px; margin-bottom:6px;">Штатная структура, эскалация и Синкора</h3>
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Зоны ответственности 20 узлов компании, матрица согласований и техническая документация завода (паспорта и ГОСТ).</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <a href="structure.html" class="btn-gold" style="text-decoration:none;">Структура компании →</a>
+                            <a href="docs_hub.html" class="btn-gold" style="text-decoration:none; background:transparent;">Паспорта и ГОСТ</a>
+                        </div>
                     </div>
-                    <div>
-                        <a href="checklist-detail.html" class="btn-gold" style="text-decoration:none; display:inline-block;">${certData ? 'Открыть / Распечатать Сертификат' : 'Сдать экзамен для выпуска'}</a>
-                    </div>
-                </div>
+                `;
+            } else {
+                document.getElementById('cabStatusText').innerHTML = examDone
+                    ? `Статус аттестации: <strong style="color:var(--gold-accent);">Сдана (${uProg.examDate || '✓'}) · Допущен к самостоятельной работе</strong>`
+                    : `Статус аттестации: <span style="color:var(--rose-accent);">Требуется сдача контрольного экзамена в Академии</span>`;
 
-                <div class="mod-card ${confDone ? 'done' : ''}">
-                    <div>
-                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Спец-курс · Этика и споры</div>
-                        <h3 style="font-size:16px; margin-bottom:6px;">Конфликтология и Деэскалация</h3>
-                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Формула 3 тактов, стоп-фразы Radist.Online и итоговый зачёт из 12 вопросов.</p>
+                document.getElementById('progressCards').innerHTML = `
+                    <div class="mod-card ${examDone ? 'done' : ''}">
+                        <div>
+                            <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Модуль · База знаний</div>
+                            <h3 style="font-size:16px; margin-bottom:6px;">Контрольная аттестация (4 раздела · 40 вопросов)</h3>
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Синкора, конструктив купола, логистика ПЭК и психология деэскалации.</p>
+                        </div>
+                        <div>
+                            <div style="font-size:12px; margin-bottom:10px; color:${examDone ? 'var(--gold-accent)' : 'var(--rose-accent)'};">${examDone ? `✓ Аттестация пройдена (${uProg.examDate || '100%'})` : '● Ожидает прохождения'}</div>
+                            <a href="checklist-detail.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Перейти к аттестации</a>
+                        </div>
                     </div>
-                    <div>
-                        <div style="font-size:12px; margin-bottom:10px; color:${confDone ? 'var(--gold-accent)' : 'var(--rose-accent)'};">${confDone ? `✓ Зачёт 12/12 сдан (${uProg.conflictDate || '✓'})` : '● Ожидает сдачи зачёта'}</div>
-                        <a href="conflictology.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Открыть Конфликтологию</a>
-                    </div>
-                </div>
 
-                <div class="mod-card ${case1Done ? 'done' : ''}">
-                    <div>
-                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Видео-студия · Практика</div>
-                        <h3 style="font-size:16px; margin-bottom:6px;">Кейс №1: Овальный купол (Владимир)</h3>
-                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Разбор 5 актов претензий с объекта: притвор двери, поликарбонат и узел «Солнышко».</p>
+                    <div class="mod-card ${certData ? 'done' : ''}">
+                        <div>
+                            <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Модуль · Допуск</div>
+                            <h3 style="font-size:16px; margin-bottom:6px;">Именной Сертификат CUPOL365</h3>
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">${certData ? `Выдан: ${certData.date} (${certData.reg})` : 'Открывается автоматически после сдачи контрольной аттестации на 100%.'}</p>
+                        </div>
+                        <div>
+                            <a href="checklist-detail.html" class="btn-gold" style="text-decoration:none; display:inline-block;">${certData ? 'Открыть / Распечатать Сертификат' : 'Сдать экзамен для выпуска'}</a>
+                        </div>
                     </div>
-                    <div>
-                        <div style="font-size:12px; margin-bottom:10px; color:${case1Done ? 'var(--gold-accent)' : 'var(--rose-accent)'};">${case1Done ? `✓ Все 5 актов разобраны (${uProg.case1Date || '✓'})` : '● Ожидает разбора'}</div>
-                        <a href="case-studio.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Открыть Видео-студию</a>
-                    </div>
-                </div>
 
-                <div class="mod-card done">
-                    <div>
-                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Рабочий инструмент</div>
-                        <h3 style="font-size:16px; margin-bottom:6px;">Автоподстановка в скрипты Radist</h3>
-                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Ваше имя (<strong>${user.firstName}</strong>) автоматически подставляется в шаблоны при открытии книги скриптов.</p>
+                    <div class="mod-card ${confDone ? 'done' : ''}">
+                        <div>
+                            <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Спец-курс · Этика и споры</div>
+                            <h3 style="font-size:16px; margin-bottom:6px;">Конфликтология и Деэскалация</h3>
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Формула 3 тактов, стоп-фразы Radist.Online и итоговый зачёт из 12 вопросов.</p>
+                        </div>
+                        <div>
+                            <div style="font-size:12px; margin-bottom:10px; color:${confDone ? 'var(--gold-accent)' : 'var(--rose-accent)'};">${confDone ? `✓ Зачёт 12/12 сдан (${uProg.conflictDate || '✓'})` : '● Ожидает сдачи зачёта'}</div>
+                            <a href="conflictology.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Открыть Конфликтологию</a>
+                        </div>
                     </div>
-                    <div>
-                        <a href="scripts-hub.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Открыть скрипты Radist</a>
+
+                    <div class="mod-card ${case1Done ? 'done' : ''}">
+                        <div>
+                            <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Видео-студия · Практика</div>
+                            <h3 style="font-size:16px; margin-bottom:6px;">Кейс №1: Овальный купол (Владимир)</h3>
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Разбор хроники с объекта: притвор двери, поликарбонат и узел «Солнышко».</p>
+                        </div>
+                        <div>
+                            <div style="font-size:12px; margin-bottom:10px; color:${case1Done ? 'var(--gold-accent)' : 'var(--rose-accent)'};">${case1Done ? `✓ Кейс разобран (${uProg.case1Date || '✓'})` : '● Ожидает разбора'}</div>
+                            <a href="case-studio.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Открыть Видео-студию</a>
+                        </div>
                     </div>
-                </div>
-            `;
+
+                    <div class="mod-card done">
+                        <div>
+                            <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:4px;">Рабочий инструмент</div>
+                            <h3 style="font-size:16px; margin-bottom:6px;">Автоподстановка в скрипты Radist</h3>
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Ваше имя (<strong>${user.firstName}</strong>) автоматически подставляется в шаблоны при открытии книги скриптов.</p>
+                        </div>
+                        <div>
+                            <a href="scripts-hub.html" class="btn-gold" style="text-decoration:none; display:inline-block;">Открыть скрипты Radist</a>
+                        </div>
+                    </div>
+                `;
+            }
 
             const journalBlock = document.getElementById('leadJournalBlock');
             if (user.role === 'lead' || user.role === 'sysadmin') {
@@ -297,14 +337,23 @@
                 const allStaff = loadStaffRegistry();
                 const vAcks = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.orderAcks) ? window.CUPOL_VAULT_DEFAULT.orderAcks : {};
                 const lAcks = JSON.parse(localStorage.getItem('cupol_order_acks') || '{}');
-                const k1 = [...(vAcks['polozhenie_oznak_2026_12_08'] || []), ...(lAcks['polozhenie_oznak_2026_12_08'] || [])];
-                const k2 = [...(vAcks['polozhenie_deliv_2026_12_08'] || []), ...(lAcks['polozhenie_deliv_2026_12_08'] || [])];
+                const vOrders = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.customOrders) ? window.CUPOL_VAULT_DEFAULT.customOrders : [];
+                const lOrders = JSON.parse(localStorage.getItem('cupol_custom_orders') || '[]');
+                const customOrders = [...vOrders, ...lOrders.filter(lo => !vOrders.some(vo => vo.id === lo.id))];
+
+                const reqKeys = [
+                    { key: 'polozhenie_oznak_2026_12_08', label: 'Положение об ознакомлении 08.12' },
+                    { key: 'polozhenie_deliv_2026_12_08', label: 'Положение о доставке 08.12' },
+                    { key: 'polozhenie_montazh_2026_12_18', label: 'Положение по монтажу 18.12' },
+                    ...customOrders.map(o => ({ key: 'custom_ord_' + o.id, label: o.num }))
+                ];
 
                 let ackCount = 0;
                 let examCount = 0;
                 allStaff.forEach(s => {
                     const fLow = s.fullName.toLowerCase();
-                    if (k1.some(r => r.fio.toLowerCase() === fLow) && k2.some(r => r.fio.toLowerCase() === fLow)) ackCount++;
+                    const allSigned = reqKeys.every(rk => [...(vAcks[rk.key] || []), ...(lAcks[rk.key] || [])].some(r => r.fio.toLowerCase() === fLow));
+                    if (allSigned) ackCount++;
                     if ((progMap[s.id] || {}).examPassed) examCount++;
                 });
                 const vKb = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.customKb) ? window.CUPOL_VAULT_DEFAULT.customKb : [];
@@ -336,22 +385,24 @@
                 document.getElementById('staffJournalBody').innerHTML = allStaff.map(s => {
                     const sp = progMap[s.id] || {};
                     const fLow = s.fullName.toLowerCase();
-                    const signed1 = k1.find(r => r.fio.toLowerCase() === fLow);
-                    const signed2 = k2.find(r => r.fio.toLowerCase() === fLow);
-                    const ackTxt = (signed1 && signed2)
-                        ? `<span style="color:var(--gold-accent);">✓ Подписаны оба (${signed1.time.split(',')[0]})</span>`
-                        : `<span style="color:var(--rose-accent);">● Ожидает подписи</span>`;
-                    const examTxt = sp.examPassed
-                        ? `<span style="color:var(--gold-accent);">✓ Сдана (${sp.examDate || '100%'})</span>${sp.cert ? `<br><small style="color:var(--text-muted);">${sp.cert.reg}</small>` : ''}`
-                        : `<span style="color:var(--text-muted);">Не сдана</span>`;
+                    const signedList = reqKeys.filter(rk => [...(vAcks[rk.key] || []), ...(lAcks[rk.key] || [])].some(r => r.fio.toLowerCase() === fLow));
+                    const ackTxt = signedList.length === reqKeys.length
+                        ? `<span style="color:var(--gold-accent);">✓ Подписаны все (${signedList.length}/${reqKeys.length})</span>`
+                        : `<span style="color:var(--rose-accent);">● Подписано ${signedList.length} из ${reqKeys.length}</span>`;
+                    const isRowExec = ['dir_1', 'dir_2', 'dir_3', 'dir_4', 'lead_1'].includes(s.id);
+                    const examTxt = isRowExec
+                        ? `<span style="color:var(--bronze-accent);">Руководство (не требуется)</span>`
+                        : (sp.examPassed
+                            ? `<span style="color:var(--gold-accent);">✓ Сдана (${sp.examDate || '100%'})</span>${sp.cert ? `<br><small style="color:var(--text-muted);">${sp.cert.reg}</small>` : ''}`
+                            : `<span style="color:var(--text-muted);">Не сдана</span>`);
                     const extraTxt = [
-                        sp.conflictPassed ? '✓ Конфликтология (12/12)' : '— Конфликтология',
-                        sp.case1Passed ? '✓ Кейс №1' : '— Кейс №1',
-                        sp.dispatchPassed ? '✓ Симулятор отгрузок' : '— Симулятор отгрузок'
+                        sp.conflictPassed ? '✓ Конфликтология (12/12)' : '- Конфликтология',
+                        sp.case1Passed ? '✓ Кейс №1' : '- Кейс №1',
+                        sp.dispatchPassed ? '✓ Симулятор отгрузок' : '- Симулятор отгрузок'
                     ].join('<br>');
                     return `
                         <tr>
-                            <td><strong>${s.fullName}</strong><br><small style="color:var(--text-muted);">Создан: ${s.created || '—'}</small></td>
+                            <td><strong>${s.fullName}</strong><br><small style="color:var(--text-muted);">Создан: ${s.created || '-'}</small></td>
                             <td>${s.dept}</td>
                             <td>${roleLabels[s.role] || s.role}</td>
                             <td style="font-size:12px;">${ackTxt}</td>
@@ -406,24 +457,39 @@
                 }
                 const curU = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
                 if (curU) renderCabinet(curU);
-                alert(`✓ Отчёт сотрудника «${data.user.fullName}» успешно загружен в Журнал! Нажмите «Выгрузить data-vault.js», чтобы сохранить в файл.`);
+                alert(`✓ Отчёт сотрудника «${data.user.fullName}» загружен в Журнал. Нажмите «Опубликовать», чтобы сохранить изменения для руководства.`);
             } catch (e) {
                 alert('Не удалось прочитать строку отчёта. Проверьте, что она скопирована полностью.');
             }
         }
 
+        async function publishJournalToTeam(btn) {
+            const old = btn.textContent;
+            btn.textContent = 'Публикация...';
+            const ok = typeof window.pushCloudVaultUp === 'function' ? await window.pushCloudVaultUp('3650') : false;
+            btn.textContent = ok ? 'Опубликовано ✓' : 'Ошибка публикации';
+            setTimeout(() => btn.textContent = old, 2200);
+        }
+
         function resetAllTestProgress() {
-            if (!confirm('Обнулить весь тестовый прогресс обучения и все подписи в Листах ознакомления для чистого старта?')) return;
+            if (!confirm('Обнулить весь тестовый прогресс обучения, подписи в Листах ознакомления и тестовые отметки разноса отгрузок?')) return;
             localStorage.removeItem('cupol_staff_progress');
             localStorage.removeItem('cupol_order_acks');
             localStorage.removeItem('cupol_urgent_2026_12_08_polozheniya');
             localStorage.setItem('cupol_staff_accounts', JSON.stringify(fallbackStaff));
+            try {
+                const ships = JSON.parse(localStorage.getItem('cupol_shipments_reg') || 'null');
+                if (Array.isArray(ships)) {
+                    ships.forEach(s => { delete s.dispatched; });
+                    localStorage.setItem('cupol_shipments_reg', JSON.stringify(ships));
+                }
+            } catch (e) {}
             if (window.CUPOL_VAULT_DEFAULT) {
                 window.CUPOL_VAULT_DEFAULT.staffProgress = {};
                 window.CUPOL_VAULT_DEFAULT.orderAcks = {};
                 window.CUPOL_VAULT_DEFAULT.staffAccounts = fallbackStaff;
             }
-            alert('✓ Весь прогресс и подписи обнулены, аккаунты директоров добавлены! Нажмите «⬇ Выгрузить data-vault.js» и замените файл в папке портала, чтобы зафиксировать чистый старт.');
+            alert('✓ Прогресс, подписи и тестовые статусы разноса очищены. Нажмите «Опубликовать», чтобы зафиксировать чистый старт.');
             location.reload();
         }
 

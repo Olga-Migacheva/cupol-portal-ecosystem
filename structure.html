@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CUPOL365 — Штатная структура и матрица эскалации</title>
+    <title>CUPOL365 - Штатная структура и матрица эскалации</title>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
@@ -124,20 +124,30 @@
     </header>
 
     <main class="str-wrap">
-        <h1 class="page-title">Штатная структура и матрица взаимодействия CUPOL365</h1>
-        <p class="page-sub">Единый контур ответственности отделов, точки передачи сделок, каналы связи и регламент эскалации сложных вопросов.</p>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; margin-bottom:10px;">
+            <div>
+                <h1 class="page-title">Штатная структура и матрица взаимодействия CUPOL365</h1>
+                <p class="page-sub" style="margin-bottom:0;">Единый контур ответственности отделов, точки передачи сделок, каналы связи и регламент эскалации сложных вопросов.</p>
+            </div>
+            <div id="strAdminToolbar" style="display:none; gap:8px; flex-wrap:wrap;">
+                <button type="button" onclick="openNewRoleModal()" style="background:rgba(229,199,107,0.12); border:1px solid var(--gold-accent); color:var(--gold-accent); padding:8px 14px; font-size:12.5px; cursor:pointer; font-family:inherit;">+ Добавить сотрудника</button>
+                <button type="button" onclick="publishStructureCloud(this)" style="background:var(--gold-accent); border:1px solid var(--gold-accent); color:#0b0f19; padding:8px 16px; font-size:12.5px; cursor:pointer; font-family:inherit;">Опубликовать</button>
+            </div>
+        </div>
+        <div style="height:12px;"></div>
 
         <div class="dept-bar">
             <button class="d-btn active" onclick="filterDept('ALL', this)">Вся компания (20 карточек)</button>
             <button class="d-btn" onclick="filterDept('LEAD', this)">Руководство и Развитие</button>
             <button class="d-btn" onclick="filterDept('OPS', this)">ОП, Производство и Шеф-монтаж</button>
             <button class="d-btn" onclick="filterDept('SERVICE', this)">Клиентский Сервис</button>
-            <button class="d-btn" onclick="filterDept('DOCS', this)">Бухгалтерия (ИП и ЗКК)</button>
+            <button class="d-btn" onclick="filterDept('DOCS', this)">Бухгалтерия (ИП ГВВ и ЗКК)</button>
             <button class="d-btn" onclick="filterDept('MKT', this)">Отдел маркетинга</button>
-            <button class="d-btn" onclick="filterDept('PROD', this)">Конструкторский отдел</button>
+            <button class="d-btn" onclick="filterDept('PROD', this)">Инженерный отдел</button>
+
         </div>
         <div class="sec-head">Директорский корпус</div>
-        <div class="roles-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 22px;">
+        <div class="roles-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 22px;">
             <article class="role-card lead" data-dept="LEAD">
                 <div>
                     <div class="role-top">
@@ -184,22 +194,6 @@
                     </ul>
                 </div>
                 <div class="role-guard"><strong>Эскалация:</strong> Согласование актов лояльности и технические вопросы по конструктиву.</div>
-            </article>
-
-            <article class="role-card lead" data-dept="LEAD">
-                <div>
-                    <div class="role-top">
-                        <span class="role-unit">Дистанционный контур</span>
-                        <span class="role-channel">Стратегия</span>
-                    </div>
-                    <h3 class="role-name">Прокопьев Максим Сергеевич</h3>
-                    <div class="role-post">Директор</div>
-                    <ul class="role-list">
-                        <li><strong>Стратегический контур:</strong> работа в отдельном офисе, периодическое присутствие на производственной площадке.</li>
-                        <li><strong>Управленческая координация:</strong> участие в стратегических и административных решениях компании.</li>
-                    </ul>
-                </div>
-                <div class="role-guard"><strong>Эскалация:</strong> Стратегические и административные вопросы по направлению.</div>
             </article>
         </div>
 
@@ -272,53 +266,37 @@
         </div>
 
         <div class="sec-head" id="serviceHead">Отдел Клиентского Сервиса и Логистика (Единый контур)</div>
-        <div class="service-four-grid" id="serviceGrid">
+        <div class="service-four-grid" id="serviceGrid" style="grid-template-columns: repeat(3, 1fr);">
+            <article class="role-card crit" data-dept="SERVICE">
+                <div>
+                    <div class="role-top">
+                        <span class="role-unit">Клиентский Сервис · Руководство</span>
+                        <span class="role-channel">Старший СМ · Монтаж · ЛеманаПРО</span>
+                    </div>
+                    <h3 class="role-name">Ширяева Елизавета</h3>
+                    <div class="role-post">Старший сервис-менеджер · Координатор монтажа и ЛеманаПРО</div>
+                    <ul class="role-list">
+                        <li><strong>Руководство сервисом:</strong> координация работы отдела клиентского сервиса, контроль стандартов и наставничество.</li>
+                        <li><strong>Монтажные бригады и ЛеманаПРО:</strong> ведение графиков выездных монтажных бригад, полное ведение сделок и регламента направления ЛеманаПРО.</li>
+                    </ul>
+                </div>
+                <div class="role-guard"><strong>Точка стыка:</strong> Руководство сервисом, графики выездного монтажа и все сделки ЛеманаПРО.</div>
+            </article>
+
             <article class="role-card crit" data-dept="SERVICE">
                 <div>
                     <div class="role-top">
                         <span class="role-unit">Отдел Клиентского Сервиса</span>
-                        <span class="role-channel">Реестр · Счета на материалы</span>
-                    </div>
-                    <h3 class="role-name">Головачева Анастасия</h3>
-                    <div class="role-post">Старший сервис-менеджер</div>
-                    <ul class="role-list">
-                        <li><strong>Учёт и реестры:</strong> ведение реестра оплат и реестра договоров, оформление счетов на материалы.</li>
-                        <li><strong>Координация сервиса:</strong> наставничество и стандартизация процессов клиентского сервиса.</li>
-                    </ul>
-                </div>
-                <div class="role-guard"><strong>Точка стыка:</strong> Сверка по реестру оплат/договоров и запрос счёта на оплату остатка материалами.</div>
-            </article>
-
-            <article class="role-card crit" data-dept="SERVICE">
-                <div>
-                    <div class="role-top">
-                        <span class="role-unit">Отдел Клиентского Сервиса (30% обращений)</span>
-                        <span class="role-channel">Монтаж · ЛеманаПРО</span>
-                    </div>
-                    <h3 class="role-name">Ширяева Елизавета</h3>
-                    <div class="role-post">Сервис-менеджер · Координатор монтажа и ЛеманаПРО</div>
-                    <ul class="role-list">
-                        <li><strong>Монтажные бригады и ЛеманаПРО:</strong> ведение графиков и координирование монтажных бригад, полное ведение всех сделок и регламента направления ЛеманаПРО.</li>
-                        <li><strong>Клиентские обращения:</strong> работа с входящими обращениями и сделками в распределении 30% с Ольгой Мигачевой.</li>
-                    </ul>
-                </div>
-                <div class="role-guard"><strong>Точка стыка:</strong> Графики выездного монтажа и все сделки направления ЛеманаПРО.</div>
-            </article>
-
-            <article class="role-card crit" data-dept="SERVICE">
-                <div>
-                    <div class="role-top">
-                        <span class="role-unit">Отдел Клиентского Сервиса (70% обращений)</span>
-                        <span class="role-channel">Отгрузки · Сопровождение</span>
+                        <span class="role-channel">Отгрузки · Сопровождение · База</span>
                     </div>
                     <h3 class="role-name">Мигачева Ольга</h3>
-                    <div class="role-post">Сервис-менеджер · Координатор отгрузок</div>
+                    <div class="role-post">Сервис-менеджер · Координатор отгрузок (подчинение: Е. Ширяева)</div>
                     <ul class="role-list">
                         <li><strong>Разнесение отгрузок:</strong> сверка остатков, отправка треков, фото/видео упаковки и инструкций клиентам, контроль статусов ТК ПЭК и закрытия сделок.</li>
-                        <li><strong>Клиентские обращения и претензии:</strong> обработка 70% входящих обращений и сделок, работа с претензиями и представление интересов юрлица на производстве.</li>
+                        <li><strong>Клиентские обращения и претензии:</strong> сопровождение сделок, работа с обращениями и администрирование базы знаний.</li>
                     </ul>
                 </div>
-                <div class="role-guard"><strong>Точка стыка:</strong> Разнос отгрузок со склада и основной поток клиентских обращений (70%).</div>
+                <div class="role-guard"><strong>Точка стыка:</strong> Разнос отгрузок со склада, сопровождение клиентов и претензий (подчинение: Ширяева Елизавета).</div>
             </article>
 
             <article class="role-card crit" data-dept="SERVICE">
@@ -338,8 +316,180 @@
             </article>
         </div>
 
-        <div class="sec-head">Бухгалтерия ЗКК, Отдел Продаж, Маркетинг и Конструкторы</div>
-        <div class="roles-grid" id="rolesGridBottom">
+        <div class="sec-head">Отдел Продаж (Региональные подразделения)</div>
+        <div class="roles-grid" style="margin-bottom:22px;">
+            <article class="role-card lead wide-row" data-dept="OPS">
+                <div>
+                    <div class="role-top">
+                        <span class="role-unit">Отдел Продаж (ОП) · Региональные подразделения</span>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <span class="role-channel">4 региона (12 менеджеров)</span>
+                            <button class="sales-toggle" onclick="toggleSalesList(this)">▼ Развернуть состав менеджеров (МСК · СПб · ЕКБ · НСК)</button>
+                        </div>
+                    </div>
+                    <h3 class="role-name">Отдел Продаж CUPOL365 (Москва · Санкт-Петербург · Екатеринбург · Новосибирск)</h3>
+                    <div class="role-post">Координация региональных подразделений ОП, новые сделки, контроль КП/договоров и скринов переписки (Приказ 26.08)</div>
+                    <div class="sales-branches" id="salesBranches">
+                        <div class="branch-box">
+                            <div class="branch-title">Москва и МО (8 чел.)</div>
+                            <ul class="role-list" style="margin-bottom:0; font-size:12.5px;">
+                                <li><strong>Коган Евгений</strong> - руководитель ОП Москвы и МО</li>
+                                <li><strong>Денисенко Максим</strong> - руководитель направления Дилеров</li>
+                                <li><strong>Щелгачев Роман</strong> - старший менеджер по продажам</li>
+                                <li><strong>Басова Татьяна</strong> - менеджер по продажам</li>
+                                <li><strong>Шендриков Владимир</strong> - менеджер по продажам</li>
+                                <li><strong>Базилянская Дарья</strong> - менеджер по продажам</li>
+                                <li><strong>Кубарев Станислав</strong> - менеджер по продажам</li>
+                                <li><strong>Егоров Денис</strong> - менеджер по продажам</li>
+                            </ul>
+                        </div>
+                        <div class="branch-box">
+                            <div class="branch-title">Санкт-Петербург (2 чел.)</div>
+                            <ul class="role-list" style="margin-bottom:0; font-size:12.5px;">
+                                <li><strong>Серебрянский Иван</strong> - старший менеджер по продажам</li>
+                                <li><strong>Данилюк Сергей</strong> - менеджер по продажам</li>
+                            </ul>
+                        </div>
+                        <div class="branch-box">
+                            <div class="branch-title">Екатеринбург (1 чел.)</div>
+                            <ul class="role-list" style="margin-bottom:0; font-size:12.5px;">
+                                <li><strong>Макарычева Юлия</strong> - менеджер по продажам</li>
+                            </ul>
+                        </div>
+                        <div class="branch-box">
+                            <div class="branch-title">Новосибирск (1 чел.)</div>
+                            <ul class="role-list" style="margin-bottom:0; font-size:12.5px;">
+                                <li><strong>Кулей Юлия</strong> - менеджер по продажам</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <div class="sec-head">Отдел рекламы и PR</div>
+        <div class="roles-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom:22px;">
+            <article class="role-card lead" data-dept="MKT">
+                <div>
+                    <div class="role-top">
+                        <span class="role-unit">Отдел рекламы и PR · Руководство</span>
+                        <span class="role-channel">Реклама · PR · Счета на материалы</span>
+                    </div>
+                    <h3 class="role-name">Головачева Анастасия</h3>
+                    <div class="role-post">Руководитель направления рекламы, PR и бренд-коммуникаций</div>
+                    <ul class="role-list">
+                        <li><strong>Реклама, PR и бренд:</strong> управление рекламными кампаниями, PR-проектами, имиджевыми коммуникациями и координация маркетолога (Ангелина Сабельфельд).</li>
+                        <li><strong>Реестр и материалы:</strong> ведение реестра договоров/оплат и оформление счетов на оплату материалами.</li>
+                    </ul>
+                </div>
+                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> PR/рекламные проекты, координация А. Сабельфельд, реестр и счета на материалы.</div>
+            </article>
+
+            <article class="role-card" data-dept="MKT">
+                <div>
+                    <div class="role-top">
+                        <span class="role-unit">Отдел рекламы и PR</span>
+                        <span class="role-channel">Соцсети · Статьи · Дизайн</span>
+                    </div>
+                    <h3 class="role-name">Сабельфельд Ангелина</h3>
+                    <div class="role-post">Маркетолог · Специалист по контенту и дизайну (подчинение: А. Головачева)</div>
+                    <ul class="role-list">
+                        <li><strong>Контент и дизайн:</strong> ведение социальных сетей, написание экспертных статей и разработка дизайн-макетов.</li>
+                        <li><strong>Упаковка материалов:</strong> оформление презентационных и информационных материалов бренда в контуре рекламы и PR.</li>
+                    </ul>
+                </div>
+                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Подготовка дизайн-макетов и информационных материалов (подчинение: Головачева Анастасия).</div>
+            </article>
+        </div>
+
+        <div class="sec-head">Отдел маркетинга</div>
+        <div class="roles-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom:22px;">
+            <article class="role-card lead" data-dept="MKT">
+                <div>
+                    <div class="role-top">
+                        <span class="role-unit">Отдел маркетинга · Руководство</span>
+                        <span class="role-channel">Стратегия · Маркетинг</span>
+                    </div>
+                    <h3 class="role-name">Марченко Антон</h3>
+                    <div class="role-post">Руководитель отдела маркетинга</div>
+                    <ul class="role-list">
+                        <li><strong>Стратегический маркетинг:</strong> позиционирование бренда CUPOL365, аналитика спроса и маркетинговая стратегия компании.</li>
+                        <li><strong>Контент-направление:</strong> координация SMM и съёмок (Абрамова Екатерина).</li>
+                    </ul>
+                </div>
+                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Согласование маркетинговых акций и аналитических материалов.</div>
+            </article>
+
+            <article class="role-card" data-dept="MKT">
+                <div>
+                    <div class="role-top">
+                        <span class="role-unit">Отдел маркетинга</span>
+                        <span class="role-channel">SMM · Контент · Съёмки</span>
+                    </div>
+                    <h3 class="role-name">Абрамова Екатерина</h3>
+                    <div class="role-post">Специалист по SMM и контенту (подчинение: А. Марченко)</div>
+                    <ul class="role-list">
+                        <li><strong>Съёмки и медиаконтент:</strong> организация и проведение фото- и видеосъёмок купольных конструкций, объектов и шоурумов.</li>
+                        <li><strong>SMM-сопровождение:</strong> публикация контента и оперативное ведение социальных площадок компании.</li>
+                    </ul>
+                </div>
+                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Передача фото- и видеоматериалов с объектов и согласование съёмок с клиентами.</div>
+            </article>
+        </div>
+
+        <div class="sec-head">Инженерный отдел</div>
+        <div class="roles-grid" style="margin-bottom:22px;">
+            <article class="role-card" data-dept="PROD">
+                <div>
+                    <div class="role-top">
+                        <span class="role-unit">Инженерный отдел · Руководство</span>
+                        <span class="role-channel">Чертежи · Лекала штор</span>
+                    </div>
+                    <h3 class="role-name">Чепукас Дмитрий</h3>
+                    <div class="role-post">Главный инженер</div>
+                    <ul class="role-list">
+                        <li><strong>Конструкторская документация:</strong> разработка и согласование рабочих чертежей купольных конструкций и нестандартных узлов.</li>
+                        <li><strong>Лекала и раскрой:</strong> подготовка чертежей и лекал штор, проверка технических спецификаций.</li>
+                    </ul>
+                </div>
+                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Запрос чертежей, лекал штор и инженерных решений.</div>
+            </article>
+
+            <article class="role-card" data-dept="PROD">
+                <div>
+                    <div class="role-top">
+                        <span class="role-unit">Инженерный отдел</span>
+                        <span class="role-channel">Инженерия · Конструктив</span>
+                    </div>
+                    <h3 class="role-name">Береза Денис</h3>
+                    <div class="role-post">Инженер-конструктор</div>
+                    <ul class="role-list">
+                        <li><strong>Проектирование узлов:</strong> проработка конструктивных элементов каркаса, спецификаций и сборочных схем.</li>
+                        <li><strong>Сопровождение раскроя:</strong> сверка деталей и конструктивных параметров по базе завода.</li>
+                    </ul>
+                </div>
+                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Уточнение конструктивных параметров деталей и спецификаций.</div>
+            </article>
+
+            <article class="role-card" data-dept="PROD">
+                <div>
+                    <div class="role-top">
+                        <span class="role-unit">Инженерный отдел</span>
+                        <span class="role-channel">Чертежи · Проекты</span>
+                    </div>
+                    <h3 class="role-name">Орлова Юлия</h3>
+                    <div class="role-post">Инженер-конструктор</div>
+                    <ul class="role-list">
+                        <li><strong>Разработка чертежей:</strong> подготовка и проверка рабочих чертежей конструкций и комплектующих наравне с главным инженером.</li>
+                        <li><strong>Проектная документация:</strong> уточнение размеров, развёрток и спецификаций по заказам.</li>
+                    </ul>
+                </div>
+                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Запрос чертежей и проектных размеров по заказам клиентов.</div>
+            </article>
+        </div>
+
+        <div class="sec-head">Бухгалтерия ООО «ЗКК»</div>
+        <div class="roles-grid" id="rolesGridBottom" style="margin-bottom:22px;">
             <article class="role-card" data-dept="DOCS">
                 <div>
                     <div class="role-top">
@@ -387,150 +537,6 @@
                 </div>
                 <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Запрос счетов и первичных документов по сделкам ООО «ЗКК».</div>
             </article>
-
-            <article class="role-card lead wide-row" data-dept="OPS">
-                <div>
-                    <div class="role-top">
-                        <span class="role-unit">Отдел Продаж (ОП) · Подчинение: РОП Слитиков Сергей</span>
-                        <div style="display:flex; gap:10px; align-items:center;">
-                            <span class="role-channel">РОП · 4 региона (12 менеджеров)</span>
-                            <button class="sales-toggle" onclick="toggleSalesList(this)">▼ Развернуть состав менеджеров (МСК · СПб · ЕКБ · НСК)</button>
-                        </div>
-                    </div>
-                    <h3 class="role-name">Слитиков Сергей — Руководитель отдела продаж (РОП)</h3>
-                    <div class="role-post">Координация региональных подразделений ОП, новые сделки, контроль КП/договоров и скринов переписки (Приказ 26.08)</div>
-                    <div class="sales-branches" id="salesBranches">
-                        <div class="branch-box">
-                            <div class="branch-title">Москва и МО (8 чел.)</div>
-                            <ul class="role-list" style="margin-bottom:0; font-size:12.5px;">
-                                <li><strong>Коган Евгений</strong> — руководитель ОП Москвы и МО</li>
-                                <li><strong>Денисенко Максим</strong> — руководитель направления Дилеров</li>
-                                <li><strong>Щелгачев Роман</strong> — старший менеджер по продажам</li>
-                                <li><strong>Басова Татьяна</strong> — менеджер по продажам</li>
-                                <li><strong>Шендриков Владимир</strong> — менеджер по продажам</li>
-                                <li><strong>Базилянская Дарья</strong> — менеджер по продажам</li>
-                                <li><strong>Кубарев Станислав</strong> — менеджер по продажам</li>
-                                <li><strong>Егоров Денис</strong> — менеджер по продажам</li>
-                            </ul>
-                        </div>
-                        <div class="branch-box">
-                            <div class="branch-title">Санкт-Петербург (2 чел.)</div>
-                            <ul class="role-list" style="margin-bottom:0; font-size:12.5px;">
-                                <li><strong>Серебрянский Иван</strong> — старший менеджер по продажам</li>
-                                <li><strong>Данилюк Сергей</strong> — менеджер по продажам</li>
-                            </ul>
-                        </div>
-                        <div class="branch-box">
-                            <div class="branch-title">Екатеринбург (1 чел.)</div>
-                            <ul class="role-list" style="margin-bottom:0; font-size:12.5px;">
-                                <li><strong>Макарычева Юлия</strong> — менеджер по продажам</li>
-                            </ul>
-                        </div>
-                        <div class="branch-box">
-                            <div class="branch-title">Новосибирск (1 чел.)</div>
-                            <ul class="role-list" style="margin-bottom:0; font-size:12.5px;">
-                                <li><strong>Кулей Юлия</strong> — менеджер по продажам</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </article>
-
-            <article class="role-card lead" data-dept="MKT">
-                <div>
-                    <div class="role-top">
-                        <span class="role-unit">Отдел маркетинга · Руководство</span>
-                        <span class="role-channel">Стратегия · Контент-план</span>
-                    </div>
-                    <h3 class="role-name">Марченко Антон</h3>
-                    <div class="role-post">Руководитель отдела маркетинга</div>
-                    <ul class="role-list">
-                        <li><strong>Стратегический маркетинг:</strong> позиционирование бренда CUPOL365, продвижение моделей и рекламная стратегия компании.</li>
-                        <li><strong>Планирование контента:</strong> формирование и контроль контент-плана, координация работы маркетинговой команды.</li>
-                    </ul>
-                </div>
-                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Согласование маркетинговых материалов, акций и визуальных стандартов коммуникаций.</div>
-            </article>
-
-            <article class="role-card" data-dept="MKT">
-                <div>
-                    <div class="role-top">
-                        <span class="role-unit">Отдел маркетинга</span>
-                        <span class="role-channel">Соцсети · Статьи · Дизайн</span>
-                    </div>
-                    <h3 class="role-name">Сабельфельд Ангелина</h3>
-                    <div class="role-post">Маркетолог</div>
-                    <ul class="role-list">
-                        <li><strong>Контент и дизайн:</strong> ведение социальных сетей, написание экспертных статей и разработка дизайн-макетов.</li>
-                        <li><strong>Упаковка материалов:</strong> оформление презентационных и информационных материалов бренда.</li>
-                    </ul>
-                </div>
-                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Подготовка дизайн-макетов, памяток и текстовых материалов по запросам отделов.</div>
-            </article>
-
-            <article class="role-card" data-dept="MKT">
-                <div>
-                    <div class="role-top">
-                        <span class="role-unit">Отдел маркетинга</span>
-                        <span class="role-channel">SMM · Контент · Съёмки</span>
-                    </div>
-                    <h3 class="role-name">Абрамова Екатерина</h3>
-                    <div class="role-post">Специалист по SMM и контенту</div>
-                    <ul class="role-list">
-                        <li><strong>Съёмки и медиаконтент:</strong> организация и проведение фото- и видеосъёмок купольных конструкций, объектов и шоурумов.</li>
-                        <li><strong>SMM-сопровождение:</strong> публикация контента и оперативное ведение социальных площадок компании.</li>
-                    </ul>
-                </div>
-                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Передача фото- и видеоматериалов с объектов и согласование съёмок с клиентами.</div>
-            </article>
-
-            <article class="role-card" data-dept="PROD">
-                <div>
-                    <div class="role-top">
-                        <span class="role-unit">Конструкторский отдел · Руководство</span>
-                        <span class="role-channel">Чертежи · Лекала штор</span>
-                    </div>
-                    <h3 class="role-name">Чепукас Дмитрий</h3>
-                    <div class="role-post">Главный инженер</div>
-                    <ul class="role-list">
-                        <li><strong>Конструкторская документация:</strong> разработка и согласование рабочих чертежей купольных конструкций и нестандартных узлов.</li>
-                        <li><strong>Лекала и раскрой:</strong> подготовка чертежей и лекал штор, проверка технических спецификаций.</li>
-                    </ul>
-                </div>
-                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Запрос чертежей, лекал штор и инженерных решений.</div>
-            </article>
-
-            <article class="role-card" data-dept="PROD">
-                <div>
-                    <div class="role-top">
-                        <span class="role-unit">Конструкторский отдел</span>
-                        <span class="role-channel">Инженерия · Конструктив</span>
-                    </div>
-                    <h3 class="role-name">Береза Денис</h3>
-                    <div class="role-post">Инженер-конструктор</div>
-                    <ul class="role-list">
-                        <li><strong>Проектирование узлов:</strong> проработка конструктивных элементов каркаса, спецификаций и сборочных схем.</li>
-                        <li><strong>Сопровождение раскроя:</strong> сверка деталей и конструктивных параметров по базе завода.</li>
-                    </ul>
-                </div>
-                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Уточнение конструктивных параметров деталей и спецификаций.</div>
-            </article>
-
-            <article class="role-card" data-dept="PROD">
-                <div>
-                    <div class="role-top">
-                        <span class="role-unit">Конструкторский отдел</span>
-                        <span class="role-channel">Чертежи · Проекты</span>
-                    </div>
-                    <h3 class="role-name">Орлова Юлия</h3>
-                    <div class="role-post">Инженер-конструктор</div>
-                    <ul class="role-list">
-                        <li><strong>Разработка чертежей:</strong> подготовка и проверка рабочих чертежей конструкций и комплектующих наравне с главным инженером.</li>
-                        <li><strong>Проектная документация:</strong> уточнение размеров, развёрток и спецификаций по заказам.</li>
-                    </ul>
-                </div>
-                <div class="role-guard"><strong>Точка стыка с Сервисом:</strong> Запрос чертежей и проектных размеров по заказам клиентов.</div>
-            </article>
         </div>
 
         <div class="sec-head">Матрица эскалации и межотдельного взаимодействия</div>
@@ -546,8 +552,8 @@
             <tbody>
                 <tr>
                     <td><strong>Новый договор в группе «ЗАКАЗЫ»</strong></td>
-                    <td>Отдел Продаж (РОП Слитиков Сергей)</td>
-                    <td>Сервис: Мигачева Ольга (70%) / Ширяева Елизавета (30%)</td>
+                    <td>Отдел Продаж (Коган Евгений / менеджеры ОП)</td>
+                    <td>Отдел Клиентского Сервиса (Мигачева Ольга · Ширяева Елизавета)</td>
                     <td>Проверка КП/договора и скринов переписки; приветствие (+4 МСК, до 15:00 МСК) в день перевода сделки.</td>
                 </tr>
                 <tr>
@@ -590,12 +596,12 @@
                     <td><strong>Запрос чертежей, лекал штор или конструктивных размеров</strong></td>
                     <td>Клиентский Сервис / ОП</td>
                     <td>Главный инженер Чепукас Дмитрий · Инженер-конструктор Орлова Юлия</td>
-                    <td>Передача номера договора и спецификации в конструкторский отдел для получения чертежей и лекал.</td>
+                    <td>Передача номера договора и спецификации в Инженерный отдел для получения чертежей и лекал.</td>
                 </tr>
                 <tr>
                     <td><strong>Шеф-монтаж на объекте и телефонные консультации по сборке</strong></td>
                     <td>Клиент / Сервис</td>
-                    <td>Рудь Григорий (шеф-монтаж, телефон +7 960 915-25-18)</td>
+                    <td>Рудь Григорий (шеф-монтаж, телефон +7 977 089-83-31)</td>
                     <td>Телефонные консультации по сборке каркаса или выездной контроль бригады заказчика без физического вмешательства.</td>
                 </tr>
                 <tr>
@@ -610,6 +616,7 @@
                     <td>Отдел маркетинга: Марченко Антон, Сабельфельд Ангелина, Абрамова Екатерина</td>
                     <td>Передача контактов лояльных клиентов для съёмок и запрос дизайн-макетов / памяток по контент-плану.</td>
                 </tr>
+                <tr>
                     <td><strong>Установка купола на высоте > 2 м, нестандартный спор или блокировка номера</strong></td>
                     <td>Отдел Продаж / Сервис</td>
                     <td>Директор Гутфройнд Виктор Владимирович (TG @gutfroynd)</td>
@@ -637,8 +644,105 @@
         function toggleSalesList(btn) {
             const box = document.getElementById('salesBranches');
             const isOpen = box.classList.toggle('open');
-            btn.textContent = isOpen ? '▲ Свернуть состав менеджеров (МСК · СПб · ЕКБ)' : '▼ Развернуть состав менеджеров (МСК · СПб · ЕКБ · НСК)';
+            btn.textContent = isOpen ? '▲ Свернуть состав менеджеров (МСК · СПб · ЕКБ · НСК)' : '▼ Развернуть состав менеджеров (МСК · СПб · ЕКБ · НСК)';
         }
+
+        function isStructureAdmin() {
+            try {
+                const u = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+                return Boolean(u && (u.role === 'sysadmin' || u.id === 'st_3'));
+            } catch (e) { return false; }
+        }
+
+        function applySavedRoleOverrides() {
+            const overrides = JSON.parse(localStorage.getItem('cupol_structure_overrides') || '{}');
+            const extraCards = JSON.parse(localStorage.getItem('cupol_structure_extra') || '[]');
+            const bottomGrid = document.getElementById('rolesGridBottom');
+            if (bottomGrid && extraCards.length) {
+                extraCards.forEach(ec => {
+                    if (document.querySelector(`[data-role-key="${ec.key}"]`)) return;
+                    const art = document.createElement('article');
+                    art.className = 'role-card';
+                    art.dataset.dept = ec.dept || 'SERVICE';
+                    art.dataset.roleKey = ec.key;
+                    art.innerHTML = `<div><div class="role-top"><span class="role-unit">${ec.unit}</span><span class="role-channel">${ec.channel}</span></div><h3 class="role-name">${ec.name}</h3><div class="role-post">${ec.post}</div><ul class="role-list"><li>${ec.desc}</li></ul></div><div class="role-guard"><strong>Точка стыка:</strong> ${ec.guard}</div>`;
+                    bottomGrid.appendChild(art);
+                });
+            }
+
+            document.querySelectorAll('.role-card:not(.wide-row)').forEach((card, idx) => {
+                const nameEl = card.querySelector('.role-name');
+                if (!nameEl) return;
+                const key = card.dataset.roleKey || ('role_' + idx + '_' + nameEl.textContent.trim().slice(0, 12));
+                card.dataset.roleKey = key;
+                if (overrides[key]) {
+                    const ov = overrides[key];
+                    if (ov.unit && card.querySelector('.role-unit')) card.querySelector('.role-unit').textContent = ov.unit;
+                    if (ov.channel && card.querySelector('.role-channel')) card.querySelector('.role-channel').textContent = ov.channel;
+                    if (ov.name) nameEl.textContent = ov.name;
+                    if (ov.post && card.querySelector('.role-post')) card.querySelector('.role-post').textContent = ov.post;
+                    if (ov.guard && card.querySelector('.role-guard')) card.querySelector('.role-guard').innerHTML = `<strong>Точка стыка:</strong> ${ov.guard}`;
+                }
+                if (isStructureAdmin() && !card.querySelector('.edit-role-btn')) {
+                    const top = card.querySelector('.role-top');
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'edit-role-btn';
+                    btn.textContent = '✎';
+                    btn.title = 'Изменить должность / отдел';
+                    btn.style.cssText = 'background:none; border:1px solid rgba(229,199,107,0.45); color:var(--gold-accent); padding:2px 7px; font-size:11px; cursor:pointer; margin-left:6px;';
+                    btn.onclick = () => editStructureCard(card, key);
+                    if (top) top.appendChild(btn);
+                }
+            });
+        }
+
+        function editStructureCard(card, key) {
+            const curName = card.querySelector('.role-name')?.textContent || '';
+            const curUnit = card.querySelector('.role-unit')?.textContent || '';
+            const curPost = card.querySelector('.role-post')?.textContent || '';
+            const curChannel = card.querySelector('.role-channel')?.textContent || '';
+            const newName = prompt('ФИО сотрудника:', curName);
+            if (newName === null) return;
+            const newUnit = prompt('Отдел / Подразделение:', curUnit);
+            if (newUnit === null) return;
+            const newPost = prompt('Должность и подчинение:', curPost);
+            if (newPost === null) return;
+            const newChannel = prompt('Зона / Тег в правом верхнем углу:', curChannel);
+            if (newChannel === null) return;
+
+            const overrides = JSON.parse(localStorage.getItem('cupol_structure_overrides') || '{}');
+            overrides[key] = { name: newName.trim(), unit: newUnit.trim(), post: newPost.trim(), channel: newChannel.trim() };
+            localStorage.setItem('cupol_structure_overrides', JSON.stringify(overrides));
+            applySavedRoleOverrides();
+        }
+
+        function openNewRoleModal() {
+            const name = prompt('ФИО нового сотрудника:');
+            if (!name || !name.trim()) return;
+            const unit = prompt('Отдел (например: Отдел Клиентского Сервиса):', 'Отдел Клиентского Сервиса') || 'Отдел Клиентского Сервиса';
+            const post = prompt('Должность и подчинение:', 'Сервис-менеджер (подчинение: Е. Ширяева)') || 'Специалист';
+            const desc = prompt('Основные задачи:', 'Сопровождение сделок и работа с клиентами.') || '';
+            const guard = prompt('Точка стыка с отделом:', 'Ведение сделок в Синкоре и Radist.Online.') || '';
+            const extra = JSON.parse(localStorage.getItem('cupol_structure_extra') || '[]');
+            extra.push({ key: 'ext_' + Date.now(), dept: 'SERVICE', unit, channel: 'Новый сотрудник', name: name.trim(), post, desc, guard });
+            localStorage.setItem('cupol_structure_extra', JSON.stringify(extra));
+            applySavedRoleOverrides();
+        }
+
+        async function publishStructureCloud(btn) {
+            const old = btn.textContent;
+            btn.textContent = 'Публикация...';
+            const ok = typeof window.pushCloudVaultUp === 'function' ? await window.pushCloudVaultUp('3650') : false;
+            btn.textContent = ok ? 'Опубликовано ✓' : 'Ошибка публикации';
+            setTimeout(() => btn.textContent = old, 2200);
+        }
+
+        if (isStructureAdmin()) {
+            const tb = document.getElementById('strAdminToolbar');
+            if (tb) tb.style.display = 'flex';
+        }
+        applySavedRoleOverrides();
     </script>
     <script src="app.js"></script>
 </body>

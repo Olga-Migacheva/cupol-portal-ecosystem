@@ -3,194 +3,168 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CUPOL365 — Матрица Инцидентов & Симулятор ЧП</title>
+    <title>CUPOL365 - Матрица Инцидентов и Симулятор ЧП</title>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com/css2?family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    <link href="https://googleapis.com" rel="stylesheet">
     <style>
         :root {
             --bg-main: #0b0f19;
-            --bg-card: rgba(20, 28, 47, 0.4);
+            --bg-card: rgba(20, 28, 47, 0.56);
             --border-color: rgba(168, 157, 139, 0.22);
-            --border-hover: rgba(251, 113, 133, 0.35);
+            --border-gold: rgba(229, 199, 107, 0.38);
             --neon-cyan: #e5c76b;
             --neon-rose: #fb7185;
             --text-primary: #f1f5f9;
             --text-muted: #94a3b8;
-            --font-core: 'Inter', sans-serif;
-            --transition-smooth: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --font-core: 'Inter', -apple-system, sans-serif;
+            --transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
-        body { background-color: var(--bg-main); color: var(--text-primary); font-family: var(--font-core); font-weight: 300; line-height: 1.5; padding: 90px 24px 60px 24px; }
-        h1, h2, h3, b, strong { font-weight: 400; letter-spacing: 0.3px; }
-        header {
-            position: fixed; top: 0; left: 0; right: 0; height: 70px;
-            background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-color);
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 0 40px; z-index: 100;
-        }
-        .logo-placeholder {
-            display: inline-flex; align-items: center; gap: 14px;
-            cursor: pointer; user-select: none; transition: 0.3s ease;
-            filter: drop-shadow(0 0 6px rgba(229, 199, 107, 0.2));
-        }
-        .cupol-word {
-            font-family: 'Inter', -apple-system, sans-serif;
-            font-size: 18px; font-weight: 300; letter-spacing: 3.5px; line-height: 1;
-            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        }
-        .cupol-badge {
-            font-family: 'Inter', -apple-system, sans-serif;
-            font-size: 11px; font-weight: 400; letter-spacing: 1.5px; line-height: 1;
-            color: #e5c76b; padding: 3px 7px; border-radius: 4px;
-            border: 1px solid rgba(229, 199, 107, 0.4); background: rgba(229, 199, 107, 0.1);
-        }
-        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; transition: var(--transition-smooth); }
-        .back-link:hover { color: var(--neon-rose); text-shadow: 0 0 8px var(--neon-rose); }
-        
-        .matrix-container { max-width: 1100px; margin: 0 auto; }
-        .page-title { font-size: 24px; margin-bottom: 8px; }
-        .page-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 30px; }
-        
-        /* Панель живых метрик симулятора */
-        .matrix-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; margin-bottom: 30px; }
-        .metric-block { display: flex; flex-direction: column; gap: 8px; }
-        .metric-lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); display: flex; justify-content: space-between; }
-        .metric-scale { background: rgba(255,255,255,0.05); height: 8px; overflow: hidden; position: relative; }
-        .scale-fill { height: 100%; width: 50%; transition: width 0.4s ease; }
-        .scale-fill.cyan { background: var(--neon-cyan); box-shadow: 0 0 10px rgba(0,242,254,0.3); }
-        .scale-fill.rose { background: var(--neon-rose); box-shadow: 0 0 10px rgba(251,113,133,0.3); }
-        
-        /* Сетка инцидентов */
-        .workspace-grid { display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
-        .incident-menu { display: flex; flex-direction: column; gap: 10px; }
-        .incident-tab { background: rgba(20,28,47,0.2); border: 1px solid var(--border-color); padding: 14px; font-size: 13px; cursor: pointer; transition: var(--transition-smooth); }
-        .incident-tab:hover, .incident-tab.active { border-color: var(--neon-cyan); color: #fff; background: rgba(0,242,254,0.02); }
-        .incident-tab.active { border-left: 3px solid var(--neon-cyan); }
+        body { background: var(--bg-main); color: var(--text-primary); font-family: var(--font-core); font-weight: 300; line-height: 1.55; padding: 100px 24px 64px; }
+        h1, h2, h3, strong { font-weight: 400; letter-spacing: 0.3px; }
+        header { position: fixed; top: 0; left: 0; right: 0; height: 80px; background: rgba(11,15,25,0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 40px; z-index: 100; }
+        .back-link { font-size: 13px; color: var(--neon-cyan); text-decoration: none; }
+        .matrix-container { max-width: 1360px; margin: 0 auto; }
+        .page-title { font-size: 25px; margin-bottom: 6px; }
+        .page-subtitle { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; }
+        .matrix-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: var(--bg-card); border: 1px solid var(--border-gold); padding: 18px 22px; margin-bottom: 22px; }
+        .metric-lbl { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .metric-scale { background: rgba(255,255,255,0.06); height: 8px; overflow: hidden; }
+        .scale-fill { height: 100%; transition: width 0.4s ease; }
+        .workspace-grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+        .incident-menu { display: flex; flex-direction: column; gap: 9px; }
+        .incident-tab { background: var(--bg-card); border: 1px solid var(--border-color); padding: 13px 15px; font-size: 13px; cursor: pointer; transition: var(--transition); color: var(--text-muted); }
+        .incident-tab small { display: block; font-size: 10.5px; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px; }
+        .incident-tab:hover, .incident-tab.active { border-color: var(--neon-cyan); color: #fff; background: rgba(229,199,107,0.08); }
+        .incident-tab.active { border-left: 3px solid var(--neon-rose); }
+        .choice-btn { border: 1px solid var(--border-color); background: rgba(7,10,18,0.65); padding: 13px 15px; margin-top: 10px; cursor: pointer; font-size: 13px; transition: var(--transition); }
+        .choice-btn:hover { border-color: var(--neon-cyan); background: rgba(229,199,107,0.06); }
+        .btn-copy { background: rgba(229,199,107,0.12); border: 1px solid var(--neon-cyan); color: var(--neon-cyan); padding: 7px 14px; font-size: 12px; cursor: pointer; font-family: inherit; margin-top: 10px; }
+        .btn-copy:hover { background: var(--neon-cyan); color: #0b0f19; }
+        @media (max-width: 960px) { .matrix-metrics, .workspace-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
-    <header>
-        <div class="logo-placeholder">CUPOL365 LOGO</div>
-        <a href="index.html" class="back-link">← На главную</a>
-    </header>
+    <header><div class="logo-placeholder">CUPOL365</div><a href="index.html" class="back-link">← На главную</a></header>
     <main class="matrix-container">
-        <h1 class="page-title">Матрица Инцидентов & Симулятор ЧП</h1>
-        <p class="page-subtitle">Отработка критических нештатных ситуаций Службы Сервиса с контролем рисков в реальном времени.</p>
-
-        <!-- Живые индикаторы состояния сделки -->
+        <h1 class="page-title">Матрица Инцидентов и Симулятор ЧП</h1>
+        <p class="page-subtitle">Отработка критических ситуаций клиентского сервиса по регламентам 08.12.2026, приказам и Договору присоединения.</p>
         <div class="matrix-metrics">
-            <div class="metric-block">
-                <div class="metric-lbl">
-                    <span>Индекс лояльности клиента</span>
-                    <span id="loyaltyVal" style="color: var(--neon-cyan);">50%</span>
-                </div>
-                <div class="metric-scale">
-                    <div class="scale-fill cyan" id="loyaltyBar" style="width: 50%;"></div>
-                </div>
-            </div>
-            <div class="metric-block">
-                <div class="metric-lbl">
-                    <span>Финансовый и юридический риск</span>
-                    <span id="riskVal" style="color: var(--neon-rose);">30%</span>
-                </div>
-                <div class="metric-scale">
-                    <div class="scale-fill rose" id="riskBar" style="width: 30%;"></div>
-                </div>
-            </div>
+            <div><div class="metric-lbl"><span>Лояльность и управляемость диалога</span><span id="loyaltyVal" style="color:var(--neon-cyan);">50%</span></div><div class="metric-scale"><div class="scale-fill" id="loyaltyBar" style="width:50%; background:var(--neon-cyan);"></div></div></div>
+            <div><div class="metric-lbl"><span>Финансовый и юридический риск</span><span id="riskVal" style="color:var(--neon-rose);">30%</span></div><div class="metric-scale"><div class="scale-fill" id="riskBar" style="width:30%; background:var(--neon-rose);"></div></div></div>
         </div>
-
-        <!-- Двухколоночная рабочая зона -->
         <div class="workspace-grid">
             <div class="incident-menu">
-                <div class="incident-tab active" onclick="loadScenario(1, this)">Кейс 01: Вскрытие на ПЭК и запрет</div>
-                <div class="incident-tab" onclick="loadScenario(2, this)">Кейс 02: Переадресация ООО «ЗКК»</div>
-                <div class="incident-tab" onclick="loadScenario(3, this)">Кейс 03: Брак поликарбоната при монтаже</div>
+                <div class="incident-tab active" onclick="loadScenario(1, this)"><small>ЧП 01 · Логистика ПЭК</small>Суббота, простой манипулятора и блокировка выдачи</div>
+                <div class="incident-tab" onclick="loadScenario(2, this)"><small>ЧП 02 · Приёмка на терминале</small>Вскрытые коробки и вмятина без коммерческого акта</div>
+                <div class="incident-tab" onclick="loadScenario(3, this)"><small>ЧП 03 · Юр. щит (ст. 26.1)</small>Требование отменить заказ и вернуть аванс без брака</div>
+                <div class="incident-tab" onclick="loadScenario(4, this)"><small>ЧП 04 · Приказы 22.09 и +10°C</small>Требование скана печати / письма о зимнем монтаже</div>
+                <div class="incident-tab" onclick="loadScenario(5, this)"><small>ЧП 05 · Приказ 26.08 (ОП)</small>«Менеджер по телефону обещал бесплатный клапан»</div>
+                <div class="incident-tab" onclick="loadScenario(6, this)"><small>ЧП 06 · Границы и Приказ 01.10</small>Подключение электрики и установка на сваях 2,5 м</div>
             </div>
-
-            <!-- Правая зона симуляции (будет заполняться скриптом) -->
-            <div id="scenarioArena" style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 24px;">
-                <div style="font-size: 13px; color: var(--text-muted);">Загрузка сценария...</div>
-            </div>
+            <div id="scenarioArena" style="background:var(--bg-card); border:1px solid var(--border-color); padding:24px;"></div>
         </div>
     </main>
     <script>
         const scenarios = {
             1: {
-                title: "Кейс 01: Вскрытые коробки на ПЭК и запрет выдачи (№ 4299 7740 4059)",
-                radistMsg: "«Я приехал на терминал ПЭК забирать купол, а мне груз не отдают! Говорят, стоит какой-то запрет и начислено платное хранение. И вообще коробки все вскрытые стоят! Что за бардак?!»",
-                loyalty: 35, risk: 65,
+                tag: "Положение от 08.12.2026 · Блокировка ПЭК и выходные дни",
+                title: "ЧП 01: Клиент приехал с манипулятором в субботу и требует немедленно снять запрет выдачи",
+                radistMsg: "«Груз пришёл в ПЭК раньше срока! Я уже стою на терминале с наёмным манипулятором, сейчас переведу остаток 240 000 ₽ по ссылке - срочно снимите блокировку, у меня машина капает по часам!!»",
+                loyalty: 30, risk: 70,
                 choices: [
-                    { text: "Сказать клиенту: «Это ПЭК виноват, они всегда вскрывают, оплатите хранение сами и забирайте».", dL: -30, dR: +35, res: "Ошибка! Нарушен регламент деэскалации, клиент уходит в негатив и претензию." },
-                    { text: "Запросить заявление от Прокопьева В.С., снять запрет, переложить хранение на отправителя и предупредить о стандартном досмотре ТК.", dL: +45, dR: -45, res: "Идеально! Груз разблокирован по регламенту (кейс от 19.10.2026), конфликт полностью снят." },
-                    { text: "Пообещать разобраться через неделю, когда бухгалтерия проверит оплату.", dL: -15, dR: +20, res: "Плохо: каждый день простоя на терминале увеличивает счет за вынужденное хранение." }
+                    { text: "Пообещать, что через 10 минут всё снимем, лишь бы клиент не кричал.", dL: -25, dR: +30, res: "Ошибка! В выходные дни снятие запрета в ПЭК технически невозможно - невыполнимое обещание вызовет взрыв негатива." },
+                    { text: "Спокойно напомнить, что мы заранее предупреждали в чате о невозможности снятия блокировки в выходные/праздники, запросить чек и зафиксировать приоритетное снятие запрета в понедельник с утра.", dL: +45, dR: -45, res: "Идеально по Положению от 08.12.2026! Границы компании защищены спокойно и вежливо.", script: "Понимаю вашу ситуацию, однако мы заранее предупреждали в чате, что в выходные и праздничные дни снятие блокировки в ТК ПЭК технически невозможно. Направляйте чек в чат - в понедельник утром в приоритетном порядке снимем запрет и сразу сообщим вам." },
+                    { text: "Сказать: «Сами виноваты, надо было платить заранее до пятницы».", dL: -30, dR: +25, res: "Грубое нарушение этики CUPOL365: обвинение клиента провоцирует претензию." }
                 ]
             },
             2: {
-                title: "Кейс 02: Срочная переадресация груза ООО «ЗКК» (№ 4299 7335 8607)",
-                radistMsg: "«Добрый день! От ООО «ЗКК» груз идет, нужно срочно поменять терминал в Новокузнецке на Рудокопровую, 30А и сделать доставку до двери на Курако, 51Ак10. Сделаете по звонку?»",
-                loyalty: 60, risk: 40,
+                tag: "Логистика ТК ПЭК · 2 дня хранения и коммерческий акт",
+                title: "ЧП 02: Вскрытые коробки на терминале ПЭК и обнаруженная вмятина на дуге",
+                radistMsg: "«Приехал в ПЭК: коробки вскрыты левым скотчем, а на одной дуге вмятина! Груз пока не подписывал, стою у кладовщика. Что делать?!»",
+                loyalty: 35, risk: 65,
                 choices: [
-                    { text: "Потребовать официальное письмо на бланке ООО «ЗКК» с подписью директора Муравлева Р.В. и синей печатью.", dL: +30, dR: -30, res: "Верно! Без оригинальной синей печати и подписи руководителя ТК не примет изменение маршрута юр. лица." },
-                    { text: "Позвонить на горячую линию ПЭК и попросить оператора поменять адрес со слов менеджера.", dL: -20, dR: +40, res: "Ошибка! ТК отклонит устный запрос от юр. лица, время доставки будет сорвано." }
+                    { text: "Сказать: «Подписывайте накладную и забирайте, потом дома сфотографируете».", dL: -20, dR: +35, res: "Критическая ошибка! После подписания чистой накладной взыскать убыток с ТК ПЭК невозможно." },
+                    { text: "Разъяснить регламент досмотра ПЭК, строго запретить подписывать накладную до составления коммерческого акта на терминале с фото/видео дефекта и запустить замену детали.", dL: +50, dR: -50, res: "Безупречно! Юридическая позиция для претензии в ПЭК полностью защищена.", script: "По регламенту ПЭК проводит обязательный терминальный досмотр сборных грузов, поэтому скотч вскрыт. Пожалуйста, НЕ подписывайте накладную до составления коммерческого акта с сотрудником ПЭК и пришлите фото акта и повреждения в чат - мы сразу приступим к составлению сметы для предоставления ТК ПЭК." }
                 ]
             },
             3: {
-                title: "Кейс 03: Монтаж монолитного поликарбоната в мороз ниже +10°C",
-                radistMsg: "«Монтажники ставят лепестки поликарбоната на улице при -2°C, листы жёсткие, трещат при сверлении и не ложатся по радиусу дуги! Это брак!»",
-                loyalty: 40, risk: 50,
+                tag: "Договор присоединения п. 3.13, п. 8.8 · П. 4 ст. 26.1 ЗоЗПП",
+                title: "ЧП 03: Клиент передумал ставить купол и требует вернуть аванс за изготовленный заказ",
+                radistMsg: "«У нас изменились планы на участок, купол нам больше не нужен. Отменяйте отгрузку и возвращайте аванс 190 000 ₽, по закону у меня есть 7 дней на отказ!»",
+                loyalty: 40, risk: 60,
                 choices: [
-                    { text: "Остановить монтаж до прогрева / температуры от +10°C по п. 4.3.7 Договора присоединения и напомнить, что помощник изнутри должен упираться в дугу при сверлении.", dL: +45, dR: -35, res: "Точно по паспорту и п. 4.3.7 Договора присоединения! Монтаж МПК ниже +10°C запрещён." },
-                    { text: "Сразу оформить возврат всего поликарбоната на завод как производственный брак.", dL: -10, dR: +45, res: "Неверно: материал исправен, нарушен обязательный температурный режим монтажа (+10°C)." }
+                    { text: "Согласиться вернуть аванс, чтобы не спорить с клиентом.", dL: +10, dR: +40, res: "Грубая ошибка! Изделие изготовлено по индивидуальной спецификации - прямой убыток завода." },
+                    { text: "Опереться на п. 3.13 и п. 8.8 Договора присоединения (п. 4 ст. 26.1 ЗоЗПП): отказ от качественного изделия с индивидуально-определёнными свойствами невозможен, предложить удобную дату отгрузки или хранение.", dL: +35, dR: -45, res: "Точно в цель! Аргументация полностью опирается на закон и договор.", script: "Согласно п. 3.13 и п. 8.8 Договора присоединения (а также п. 4 ст. 26.1 Закона РФ «О защите прав потребителей»), изделие изготавливается по индивидуально-определённым параметрам вашей Спецификации, поэтому отказ от товара надлежащего качества и возврат аванса не производятся. Готовы согласовать удобную дату отгрузки или временное хранение." }
                 ]
-            }        };
-
-        let curL = 50, curR = 30;
+            },
+            4: {
+                tag: "Приказ 22.09 (запрет факсимиле) · П. 4.3.7 Договора (+10°C)",
+                title: "ЧП 04: Клиент требует срочный скан письма с печатью завода о монтаже поликарбоната в мороз",
+                radistMsg: "«Пришлите сегодня за 15 минут скан официального письма с печатью завода, что поликарбонат нельзя монтировать при -3°C! С печатью!!!»",
+                loyalty: 45, risk: 60,
+                choices: [
+                    { text: "Быстро вставить скан печати и подписи в Word и отправить клиенту.", dL: +10, dR: +50, res: "Нарушение Приказа от 22.09! Использование сканов подписей и факсимиле категорически запрещено (депремирование)." },
+                    { text: "Пояснить, что письмо не требуется: активная ссылка на Договор присоединения (п. 4.3 и 4.3.7 о температуре от +10°C и 24 ч прогреве) закреплена в п. 7 подписанного договора, и приложить скриншот п. 7.", dL: +45, dR: -45, res: "Идеально! Не нарушили Приказ 22.09 и закрыли вопрос юридически безупречно.", script: "Официальное письмо от завода не требуется, так как все технические условия закреплены в Договоре присоединения (п. 4.3 и 4.3.7: монтаж от +10°C и прогрев 24 часа), который является неотъемлемой частью вашего договора - активная ссылка находится в пункте 7 прямо над реквизитами." }
+                ]
+            },
+            5: {
+                tag: "Приказ от 26.08 · Архив переписки ОП и матрица 50/50",
+                title: "ЧП 05: «Менеджер продаж по телефону обещал приточно-вытяжной клапан в подарок!»",
+                radistMsg: "«Мы открыли коробки, а клапана нет! Мне ваш менеджер ОП при продаже обещал его бесплатно, разбирайтесь как хотите, жду бесплатную отправку завтра!»",
+                loyalty: 35, risk: 55,
+                choices: [
+                    { text: "Написать: «Звоните своему менеджеру продаж, он вечно всё путает, в договоре этого нет».", dL: -35, dR: +25, res: "Нарушение стандарта деловой этики: перевод стрелок на коллегу разрушает доверие к CUPOL365." },
+                    { text: "Не переводить стрелки: проверить скрины переписки ОП в таймлайне Синкоры (Приказ 26.08) и Спецификацию. Если подтверждения нет - опереться на Спецификацию и предложить дооформить ДОП.", dL: +40, dR: -40, res: "Профессионально! Единый бренд сохранён, решение принято строго по фактам сделки.", script: "Мы проверили карту вашего заказа и подписанную спецификацию. В базовый комплект по договору данная позиция не входит, однако мы можем оперативно оформить дополнительное соглашение и отправить клапан отдельным местом." }
+                ]
+            },
+            6: {
+                tag: "Границы ответственности · Приказ 01.10 (высота > 2 м)",
+                title: "ЧП 06: Клиент требует подключить дымосос и поставить купол на свайный подиум высотой 2,5 м",
+                radistMsg: "«Мы залили свайный подиум высотой 2,5 метра над склоном, а ваши монтажники отказались его ставить и тянуть кабель к дымососу! Почему не делаете?!»",
+                loyalty: 40, risk: 75,
+                choices: [
+                    { text: "Сказать монтажникам поставить купол на 2,5 м и кинуть кабель на месте.", dL: +5, dR: +65, res: "Грубейшее нарушение! Установка на высоте > 2 м без личного согласования с В.В. Гутфройндом запрещена (Приказ 01.10), а электромонтаж компания не ведёт." },
+                    { text: "Разъяснить, что электромонтаж выполняет квалифицированный электрик Заказчика, а монтаж на высоте > 2 м от земли запрещён паспортом без личного согласования с В.В. Гутфройндом (Приказ 01.10).", dL: +40, dR: -55, res: "Абсолютно верно! Вы защитили безопасность людей и соблюли Приказ от 01.10.", script: "Электромонтажные работы (прокладка кабеля, автоматы, подключение дымососа) выполняются силами квалифицированного электрика со стороны Заказчика. По поводу установки на возвышении более 2 метров от земли действуют жёсткие ограничения паспорта безопасности, в данном случае специалисты монтажной бригады в обязательном порядке передают параметры площадки на согласование руководству." }
+                ]
+            }
+        };
 
         function updateScales(l, r) {
-            curL = Math.max(0, Math.min(100, l));
-            curR = Math.max(0, Math.min(100, r));
-            document.getElementById('loyaltyVal').textContent = curL + '%';
-            document.getElementById('loyaltyBar').style.width = curL + '%';
-            document.getElementById('riskVal').textContent = curR + '%';
-            document.getElementById('riskBar').style.width = curR + '%';
+            const cL = Math.max(0, Math.min(100, l)), cR = Math.max(0, Math.min(100, r));
+            document.getElementById('loyaltyVal').textContent = cL + '%';
+            document.getElementById('loyaltyBar').style.width = cL + '%';
+            document.getElementById('riskVal').textContent = cR + '%';
+            document.getElementById('riskBar').style.width = cR + '%';
         }
 
         function loadScenario(id, tabEl) {
-            if (tabEl) {
-                document.querySelectorAll('.incident-tab').forEach(t => t.classList.remove('active'));
-                tabEl.classList.add('active');
-            }
+            if (tabEl) { document.querySelectorAll('.incident-tab').forEach(t => t.classList.remove('active')); tabEl.classList.add('active'); }
             const sc = scenarios[id];
             updateScales(sc.loyalty, sc.risk);
-            let btns = sc.choices.map((c, idx) => 
-                `<div onclick="chooseAction(${id}, ${idx})" style="border:1px solid var(--border-color); padding:12px; margin-top:10px; cursor:pointer; font-size:13px; transition:0.3s;" onmouseover="this.style.borderColor='var(--neon-cyan)'" onmouseout="this.style.borderColor='var(--border-color)'">${c.text}</div>`
-            ).join('');
+            const btns = sc.choices.map((c, idx) => `<div class="choice-btn" onclick="chooseAction(${id}, ${idx})">${c.text}</div>`).join('');
             document.getElementById('scenarioArena').innerHTML = `
-                <div style="color:var(--neon-cyan); font-size:15px; margin-bottom:12px;">${sc.title}</div>
-                <div style="background:rgba(251,113,133,0.06); border-left:2px solid var(--neon-rose); padding:12px; font-size:13px; margin-bottom:16px;">
-                    <span style="color:var(--neon-rose); display:block; margin-bottom:4px;">Входящее из Radist.Online:</span>${sc.radistMsg}
+                <div style="font-size:11px; color:var(--neon-cyan); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">${sc.tag}</div>
+                <div style="font-size:18px; margin-bottom:14px;">${sc.title}</div>
+                <div style="background:rgba(251,113,133,0.07); border-left:3px solid var(--neon-rose); padding:14px; font-size:13.5px; margin-bottom:16px;">
+                    <span style="color:var(--neon-rose); display:block; font-size:11px; text-transform:uppercase; margin-bottom:4px;">Входящее из Radist.Online:</span>${sc.radistMsg}
                 </div>
-                <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Выберите действие специалиста Сервиса:</div>
+                <div style="font-size:12px; color:var(--text-muted);">Выберите реакцию специалиста Сервиса:</div>
                 ${btns}
-                <div id="simFeedback" style="margin-top:16px; font-size:13px; padding:12px; display:none;"></div>
-            `;
+                <div id="simFeedback" style="margin-top:16px; font-size:13px; padding:14px; display:none;"></div>`;
         }
 
         function chooseAction(scId, cIdx) {
-            const sc = scenarios[scId];
-            const ch = sc.choices[cIdx];
+            const sc = scenarios[scId], ch = sc.choices[cIdx];
             updateScales(sc.loyalty + ch.dL, sc.risk + ch.dR);
-            const fb = document.getElementById('simFeedback');
+            const fb = document.getElementById('simFeedback'), good = ch.dL > 0 && ch.dR < 0;
             fb.style.display = 'block';
-            const good = ch.dL > 0;
             fb.style.border = good ? '1px solid var(--neon-cyan)' : '1px solid var(--neon-rose)';
-            fb.style.color = good ? 'var(--neon-cyan)' : 'var(--neon-rose)';
-            fb.textContent = ch.res;
+            fb.style.background = good ? 'rgba(229,199,107,0.06)' : 'rgba(251,113,133,0.06)';
+            fb.innerHTML = `<strong style="color:${good ? 'var(--neon-cyan)' : 'var(--neon-rose)'};">${ch.res}</strong>` +
+                (ch.script ? `<div id="chScriptOut" style="background:#070a12; border:1px solid rgba(255,255,255,0.08); padding:11px; margin-top:10px; color:#f1f5f9;">${ch.script}</div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('chScriptOut').textContent); this.textContent='Скопировано ✓';">Скопировать эталон в Radist.Online</button>` : '');
         }
-
         loadScenario(1, null);
     </script>
     <script src="app.js"></script>

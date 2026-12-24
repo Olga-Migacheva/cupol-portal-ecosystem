@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CUPOL365 — Контур ЛеманаПРО</title>
+    <title>CUPOL365 - Контур ЛеманаПРО</title>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
@@ -96,7 +96,7 @@
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button type="button" class="btn-gold" onclick="toggleLpEditor()">+ Добавить регламент / скрипт</button>
-                <button type="button" class="btn-gold" style="background:transparent;" onclick="exportVaultFromLp(this)">⬇ Сохранить в data-vault.js</button>
+                <button type="button" class="btn-gold" style="background:var(--gold-accent); color:#0b0f19;" onclick="publishLpToTeam(this)">Опубликовать</button>
             </div>
         </div>
 
@@ -165,7 +165,7 @@
                 <div>
                     <div class="lp-tag">Положение от 08.12.2026 · Доставка и хранение</div>
                     <h3 style="font-size:17px; margin-bottom:8px;">Контроль доставки и условий разгрузки</h3>
-                    <p style="font-size:13.5px; color:var(--text-muted);">Стоимость доставки не включается в договор без согласования с РОПом. Бесплатное хранение в терминале ПЭК — 2 дня. Вес самого крупного элемента при разгрузке короба ≤ 30 кг.</p>
+                    <p style="font-size:13.5px; color:var(--text-muted);">Стоимость доставки не включается в договор без согласования с РОПом. Бесплатное хранение в терминале ПЭК - 2 дня. Вес самого крупного элемента при разгрузке короба ≤ 30 кг.</p>
                 </div>
                 <div class="lp-script">Адресная доставка силами Купол365 (МСК/МО, НСК, НВКЗ): 30 000 ₽ (круглые) / 35 000 ₽ (овальные).</div>
             </article>
@@ -282,11 +282,12 @@
             `).join('');
         }
 
-        function exportVaultFromLp(btn) {
-            if (typeof window.exportCupolVault === 'function') window.exportCupolVault();
+        async function publishLpToTeam(btn) {
             const old = btn.textContent;
-            btn.textContent = 'Файл data-vault.js скачан ✓';
-            setTimeout(() => btn.textContent = old, 2000);
+            btn.textContent = 'Публикация...';
+            const ok = typeof window.pushCloudVaultUp === 'function' ? await window.pushCloudVaultUp('3650') : false;
+            btn.textContent = ok ? 'Опубликовано ✓' : 'Ошибка публикации';
+            setTimeout(() => btn.textContent = old, 2200);
         }
 
         document.addEventListener('DOMContentLoaded', renderLpCards);

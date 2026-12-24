@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CUPOL365 — Инженерная Лаборатория & Атлас Монтажа</title>
+    <title>CUPOL365 - Инженерная Лаборатория & Атлас Монтажа</title>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
@@ -138,6 +138,18 @@
         .pulse-pin { animation: pinPulse 2s infinite; transform-origin: center; }
         @keyframes pinPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
+        /* ГОЛОГРАФИЧЕСКИЙ ПРОЕКТОР СБОРКИ (J.A.R.V.I.S. HUD) */
+        .holo-ring { position: absolute; bottom: 18px; width: 320px; height: 54px; border: 1px dashed rgba(229,199,107,0.38); border-radius: 50%; transform: rotateX(68deg); animation: holoSpin 14s linear infinite; pointer-events: none; box-shadow: 0 0 25px rgba(229,199,107,0.12); }
+        @keyframes holoSpin { 0% { transform: rotateX(68deg) rotateZ(0deg); } 100% { transform: rotateX(68deg) rotateZ(360deg); } }
+        .holo-hud-bar { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--neon-cyan); pointer-events: none; z-index: 4; }
+        .holo-step-pill { background: rgba(11,15,25,0.88); border: 1px solid rgba(229,199,107,0.45); padding: 4px 11px; letter-spacing: 0.6px; }
+        .holo-progress { height: 2px; background: rgba(255,255,255,0.08); width: 100%; margin-top: 8px; overflow: hidden; }
+        .holo-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-rose)); transition: width 0.6s ease; }
+        .exp-layer { cursor: pointer; }
+        .exp-layer.holo-idle { opacity: 0.14; transform: translateY(-68px) scale(0.95); filter: blur(1px); }
+        .exp-layer.holo-active { opacity: 1 !important; transform: translateY(0) scale(1.02) !important; filter: drop-shadow(0 0 12px rgba(229,199,107,0.85)) !important; }
+        .exp-layer.holo-done { opacity: 0.92; transform: translateY(0) scale(1); }
+
         /* Карточка инженерного досье */
         .dossier-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; }
         .dossier-code { font-size: 11px; color: var(--neon-rose); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
@@ -219,7 +231,7 @@
         <div class="lab-head">
             <div>
                 <h1 class="page-title">Инженерная Лаборатория / Конструктив CUPOL365</h1>
-                <p class="page-subtitle">Оцифрованные инструкции завода: взрыв-схемы узлов, пошаговый конвейер сборки и таблицы комплектации (3м — 8м).</p>
+                <p class="page-subtitle">Оцифрованные инструкции завода: взрыв-схемы узлов, пошаговый конвейер сборки и таблицы комплектации (3м - 8м).</p>
             </div>
             <div class="mode-bar">
                 <button class="mode-btn active" onclick="switchLabMode('atlas', this)">Атлас узлов (Взрыв-схема и X-Ray)</button>
@@ -235,15 +247,35 @@
 
                 <div class="stage-box">
                     <div class="stage-toolbar">
-                        <span class="stage-tag" id="stageCaption">ИНТЕРАКТИВНЫЙ ЧЕРТЁЖ УЗЛА</span>
+                        <span class="stage-tag" id="stageCaption">
+                            3D-СБОРКА КУПОЛА // CUPOL365 CAD
+                        </span>
                         <div class="fx-btns">
-                            <button class="fx-btn active" id="btnExplode" onclick="toggleExplode()">💥 Взрыв-схема (Слои)</button>
-                            <button class="fx-btn" id="btnXray" onclick="toggleXray()">🔬 Рентген (X-Ray)</button>
+                            <button class="fx-btn active" onclick="start3DBuild()">
+                                ⚡ Оживить сборку 3D
+                            </button>
+                            <button class="fx-btn" onclick="toggle3DOpen()">
+                                ↻ Открыть / Закрыть
+                            </button>
+                            <button class="fx-btn" onclick="reset3DFull()">
+                                ◈ В сборе 100%
+                            </button>
                         </div>
                     </div>
-                    <div class="svg-viewport" id="svgViewport"></div>
+                    <div class="svg-viewport" id="svgViewport" style="padding:0; min-height:430px;">
+                        <div class="holo-hud-bar">
+                            <span class="holo-step-pill" id="holoHudStatus">
+                                3D-МОДЕЛЬ ГОТОВА · НАЖМИТЕ «ОЖИВИТЬ СБОРКУ 3D»
+                            </span>
+                            <span>ЗАЖИМАЙТЕ МЫШЬ ДЛЯ ВРАЩЕНИЯ 3D</span>
+                        </div>
+                        <canvas id="cupol3dCanvas" style="width:100%; height:430px; display:block; cursor:grab;"></canvas>
+                    </div>
+                    <div class="holo-progress">
+                        <div class="holo-progress-fill" id="holoProgFill"></div>
+                    </div>
                     <div style="font-size: 11px; color: var(--text-muted); margin-top: 10px; display: flex; justify-content: space-between;">
-                        <span>Кликайте по пульсирующим маркерам на схеме для осмотра узлов</span>
+                        <span>Зажимайте мышь для вращения 3D · Кликайте по выноскам деталей</span>
                         <span style="color: var(--neon-cyan);">ТУ CUPOL365 // ВЕРСИЯ 2026</span>
                     </div>
                 </div>
@@ -303,231 +335,238 @@
         const atlasNodes = [
             {
                 id: 'sun', code: 'К.6 / К.8 + К.9', name: 'Верхний узел «Солнышко»',
-                sub: 'Поворотный механизм и стяжка',
+                sub: 'Изометрический разрез поворотного механизма (стр. 13 ТУ)',
                 material: 'Конструкционная сталь с порошковым покрытием + опорный подшипник Ф.1',
-                purpose: 'Связывает верхние концы стационарных и поворотных дуг, обеспечивает плавное вращение сдвижной секции и герметизацию купола.',
-                warning: 'КРИТИЧНО: Опорный подшипник (Ф.1) ставится БЕЗ верхней обоймы! Центральную гайку М10 с нейлоном (Ф.18) НЕ затягивать до упора — иначе заклинит вращение. 4 монтажных болта М8х140 (Ф.13) ставятся только на время обтяжки МПК и потом ОБЯЗАТЕЛЬНО выкручиваются!',
-                tip: 'В модификации под гриль через «Солнышко» проходит труба дымохода с металлическим диском-уплотнителем, а фиксация идёт через предусмотренные отверстия нижней части.',
-                svg: `<svg viewBox="0 0 560 280">
+                purpose: 'Связывает стационарные и поворотные дуги, обеспечивая вращение сдвижной секции и герметизацию купола.',
+                warning: 'КРИТИЧНО: Опорный подшипник (Ф.1) ставится БЕЗ верхней обоймы! Гайку М10 с нейлоном (Ф.18) не затягивать до упора. 4 монтажных болта М8×140 (Ф.13) выкрутить после обтяжки МПК!',
+                tip: 'В модификации под гриль через центральное окно «Солнышка» проходит труба дымохода с уплотнительным диском.',
+                svg: `<svg viewBox="0 0 600 320">
                     <defs>
-                        <linearGradient id="gCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e5c76b" stop-opacity="0.35"/><stop offset="100%" stop-color="#0b0f19" stop-opacity="0.85"/></linearGradient>
-                        <linearGradient id="gRose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185" stop-opacity="0.35"/><stop offset="100%" stop-color="#0b0f19" stop-opacity="0.85"/></linearGradient>
+                        <pattern id="cadGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(229,199,107,0.06)" stroke-width="0.6"/></pattern>
                     </defs>
-                    <g class="exp-layer exp-up-2 xray-shell">
-                        <ellipse cx="200" cy="48" rx="92" ry="18" fill="url(#gCyan)" stroke="#e5c76b" stroke-width="1.6"/>
-                        <polyline points="292,48 320,38 345,38" fill="none" stroke="#e5c76b" stroke-width="1"/>
-                        <circle cx="292" cy="48" r="3" fill="#e5c76b" class="pulse-pin"/>
-                        <text x="352" y="42" fill="#e5c76b" font-size="11">М.3 Диск МПК (сверление Ф8мм)</text>
+                    <rect width="600" height="320" fill="url(#cadGrid)"/>
+                    <line x1="210" y1="18" x2="210" y2="302" stroke="rgba(251,113,133,0.45)" stroke-width="0.9" stroke-dasharray="6 4"/>
+                    <g class="exp-layer">
+                        <ellipse cx="210" cy="266" rx="64" ry="16" fill="rgba(229,199,107,0.06)" stroke="#e5c76b" stroke-width="1"/>
+                        <circle cx="176" cy="266" r="2" fill="#fb7185"/><circle cx="244" cy="266" r="2" fill="#fb7185"/>
+                        <polyline points="274,266 340,266 368,266" fill="none" stroke="#e5c76b" stroke-width="0.8"/>
+                        <text x="374" y="270" fill="#e5c76b" font-size="11">1. Ф.21 Диск подшивки снизу (болты Ф.23)</text>
                     </g>
-                    <g class="exp-layer exp-up-1 xray-shell">
-                        <ellipse cx="200" cy="96" rx="74" ry="17" fill="url(#gRose)" stroke="#fb7185" stroke-width="1.6"/>
-                        <path d="M126 96 L104 103 M274 96 L296 103 M148 110 L132 119 M252 110 L268 119" stroke="#fb7185" stroke-width="2.2"/>
-                        <polyline points="274,96 315,84 345,84" fill="none" stroke="#fb7185" stroke-width="1"/>
-                        <text x="352" y="88" fill="#fb7185" font-size="11">К.8 Верхняя (поворотная) часть</text>
+                    <g class="exp-layer">
+                        <ellipse cx="210" cy="212" rx="88" ry="24" fill="rgba(11,15,25,0.85)" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <ellipse cx="210" cy="212" rx="44" ry="12" fill="none" stroke="#cbd5e1" stroke-width="0.9"/>
+                        <path d="M122 212 L94 218 M298 212 L326 218 M148 228 L128 238 M272 228 L292 238 M148 196 L128 186 M272 196 L292 186" stroke="#cbd5e1" stroke-width="1.3"/>
+                        <polyline points="298,212 340,218 368,218" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+                        <text x="374" y="222" fill="#f1f5f9" font-size="11">2. К.9 Нижняя (стационарная) чаша с лапками</text>
                     </g>
-                    <g class="exp-layer xray-core">
-                        <ellipse cx="200" cy="134" rx="28" ry="8" fill="rgba(0,242,254,0.2)" stroke="#e5c76b" stroke-width="2.5" stroke-dasharray="5 3"/>
-                        <line x1="200" y1="115" x2="200" y2="155" stroke="#fb7185" stroke-width="2"/>
-                        <polyline points="228,134 315,134 345,134" fill="none" stroke="#e5c76b" stroke-width="1"/>
-                        <text x="352" y="138" fill="#f1f5f9" font-size="11">Ф.1 Подшипник (без верхней обоймы)</text>
+                    <g class="exp-layer">
+                        <ellipse cx="210" cy="166" rx="34" ry="10" fill="rgba(251,113,133,0.12)" stroke="#fb7185" stroke-width="1.3"/>
+                        <circle cx="182" cy="166" r="2.2" fill="#e5c76b"/><circle cx="210" cy="175" r="2.2" fill="#e5c76b"/><circle cx="238" cy="166" r="2.2" fill="#e5c76b"/><circle cx="210" cy="157" r="2.2" fill="#e5c76b"/>
+                        <polyline points="244,166 340,166 368,166" fill="none" stroke="#fb7185" stroke-width="0.8"/>
+                        <text x="374" y="170" fill="#fb7185" font-size="11">3. Ф.1 Опорный подшипник (без верхней обоймы)</text>
                     </g>
-                    <g class="exp-layer exp-down-1">
-                        <ellipse class="xray-shell" cx="200" cy="174" rx="84" ry="20" fill="rgba(255,255,255,0.06)" stroke="#e2e8f0" stroke-width="1.6"/>
-                        <g class="xray-core">
-                            <line x1="145" y1="148" x2="145" y2="202" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 2"/>
-                            <line x1="255" y1="148" x2="255" y2="202" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 2"/>
-                            <circle cx="145" cy="174" r="4" fill="#fb7185" class="pulse-pin"/>
-                            <polyline points="145,174 95,186 15,186" fill="none" stroke="#fb7185" stroke-width="1"/>
-                            <text x="15" y="180" fill="#fb7185" font-size="10">Ф.13 Болты М8х140 (4 шт.)</text>
-                        </g>
-                        <polyline points="284,174 318,174 345,174" fill="none" stroke="#e2e8f0" stroke-width="1"/>
-                        <text x="352" y="178" fill="#e2e8f0" font-size="11">К.9 Нижняя (стационарная) часть</text>
+                    <g class="exp-layer">
+                        <ellipse cx="210" cy="118" rx="82" ry="22" fill="rgba(229,199,107,0.08)" stroke="#e5c76b" stroke-width="1.2"/>
+                        <path d="M128 118 L100 124 M292 118 L320 124 M152 133 L132 142 M268 133 L288 142 M152 103 L132 94 M268 103 L288 94" stroke="#e5c76b" stroke-width="1.3"/>
+                        <line x1="164" y1="98" x2="164" y2="225" stroke="#fb7185" stroke-width="1" stroke-dasharray="3 2"/>
+                        <line x1="256" y1="98" x2="256" y2="225" stroke="#fb7185" stroke-width="1" stroke-dasharray="3 2"/>
+                        <polyline points="292,118 340,114 368,114" fill="none" stroke="#e5c76b" stroke-width="0.8"/>
+                        <text x="374" y="118" fill="#e5c76b" font-size="11">4. К.8 Поворотная часть + 4 болта Ф.13 (М8×140)</text>
                     </g>
-                    <g class="exp-layer exp-down-2 xray-shell">
-                        <ellipse cx="200" cy="222" rx="68" ry="14" fill="url(#gCyan)" stroke="#e5c76b" stroke-width="1.3"/>
-                        <polyline points="268,222 315,222 345,222" fill="none" stroke="#e5c76b" stroke-width="1"/>
-                        <text x="352" y="226" fill="#e5c76b" font-size="11">Ф.21 Диск подшивки снизу</text>
+                    <g class="exp-layer">
+                        <ellipse cx="210" cy="64" rx="96" ry="21" fill="rgba(229,199,107,0.05)" stroke="#94a3b8" stroke-width="1"/>
+                        <rect x="203" y="54" width="14" height="8" fill="none" stroke="#fb7185" stroke-width="1.2"/>
+                        <polyline points="306,64 340,60 368,60" fill="none" stroke="#94a3b8" stroke-width="0.8"/>
+                        <text x="374" y="64" fill="#cbd5e1" font-size="11">5. М.3 Диск МПК + гайка М10 (Ф.18) без перетяжки</text>
                     </g>
                 </svg>`
             },
             {
-                id: 'base_rail', code: 'К.4 + Ф.2 + Ф.25', name: 'Основание «Сабля» и контур',
-                sub: 'Рельсовый путь и выравнивание 0-уровня',
-                material: 'Листовая сталь с направляющим рельсом + профильная труба 50х25 (К.6/К.7)',
-                purpose: 'Формирует идеальную окружность по диаметру договора и служит рельсом для откатной/поворотной секции.',
-                warning: 'КРИТИЧНО: Допустимый перепад площадки НЕ БОЛЕЕ 1 см! Выравнивать строго подкладками из АКП (Ф.25) под стыками и точками крепления. Погрешность диагоналей диаметра — не более 2–4 мм, иначе дверь заклинит!',
-                tip: 'В полноповоротных куполах стыкуются 4 вида оснований: Тройное (стационар, 3 полосы), 2 Смежных (переходных) и Двойное (поворотная зона). Обязательно нанести герметик (Ф.24) на стык рельса с плоскостью.',
-                svg: `<svg viewBox="0 0 560 280">
-                    <g class="exp-layer exp-up-1 xray-shell">
-                        <path d="M55 110 Q190 52 325 110" fill="none" stroke="#e5c76b" stroke-width="6"/>
-                        <polyline points="275,85 320,66 348,66" fill="none" stroke="#e5c76b" stroke-width="1"/>
-                        <text x="354" y="70" fill="#e5c76b" font-size="11">К.4 Листовое основание («Сабля»)</text>
+                id: 'base_rail', code: 'К.4 + Ф.2 + Ф.25', name: 'Основание «Сабля» и 0-уровень',
+                sub: 'Контур рельса и контроль диагоналей (стр. 8–10 ТУ)',
+                material: 'Листовая сталь с направляющим рельсом (Тройное / Смежное / Двойное)',
+                purpose: 'Задаёт точную геометрию окружности и рельсовый путь для поворотной секции.',
+                warning: 'КРИТИЧНО: Перепад площадки <= 10 мм! Выравнивать подкладками АКП (Ф.25) под стыками и точками крепления. Погрешность диаметра <= 2–4 мм!',
+                tip: 'Тройное основание (3 полосы) ставится в стационарной зоне, Двойное (2 полосы) — в поворотной.',
+                svg: `<svg viewBox="0 0 600 320">
+                    <line x1="60" y1="240" x2="340" y2="240" stroke="rgba(148,163,184,0.35)" stroke-width="1" stroke-dasharray="4 3"/>
+                    <g class="exp-layer">
+                        <rect x="82" y="226" width="34" height="8" fill="rgba(251,113,133,0.22)" stroke="#fb7185" stroke-width="1"/>
+                        <rect x="183" y="210" width="34" height="8" fill="rgba(251,113,133,0.22)" stroke="#fb7185" stroke-width="1"/>
+                        <rect x="284" y="226" width="34" height="8" fill="rgba(251,113,133,0.22)" stroke="#fb7185" stroke-width="1"/>
+                        <polyline points="318,230 350,248 374,248" fill="none" stroke="#fb7185" stroke-width="0.8"/>
+                        <text x="380" y="252" fill="#fb7185" font-size="11">1. Ф.25 Подкладки АКП (горизонт <= 10 мм)</text>
                     </g>
-                    <g class="exp-layer xray-core">
-                        <rect x="172" y="74" width="36" height="15" fill="rgba(251,113,133,0.3)" stroke="#fb7185" stroke-width="1.6"/>
-                        <circle cx="190" cy="81" r="3" fill="#fb7185" class="pulse-pin"/>
-                        <polyline points="208,81 315,112 348,112" fill="none" stroke="#fb7185" stroke-width="1"/>
-                        <text x="354" y="116" fill="#fb7185" font-size="11">Ф.2 Замок стыка + винты М5х12 (Ф.3)</text>
+                    <g class="exp-layer">
+                        <path d="M65 182 Q200 112 335 182" fill="none" stroke="#e5c76b" stroke-width="2.2"/>
+                        <path d="M65 190 Q200 120 335 190" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+                        <path d="M65 174 Q200 104 335 174" fill="none" stroke="#e5c76b" stroke-width="0.9"/>
+                        <polyline points="315,172 350,192 374,192" fill="none" stroke="#e5c76b" stroke-width="0.8"/>
+                        <text x="380" y="196" fill="#e5c76b" font-size="11">2. К.4 Листовое основание (Тройное / Двойное)</text>
                     </g>
-                    <g class="exp-layer exp-down-1 xray-core">
-                        <path d="M55 154 Q190 96 325 154" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-dasharray="8 4"/>
-                        <polyline points="285,138 320,158 348,158" fill="none" stroke="#e2e8f0" stroke-width="1"/>
-                        <text x="354" y="162" fill="#e2e8f0" font-size="11">Ф.24 Герметик по стыку рельса</text>
+                    <g class="exp-layer">
+                        <rect x="176" y="136" width="48" height="14" fill="rgba(11,15,25,0.9)" stroke="#fb7185" stroke-width="1.1"/>
+                        <circle cx="185" cy="143" r="2" fill="#e5c76b"/><circle cx="195" cy="143" r="2" fill="#e5c76b"/><circle cx="205" cy="143" r="2" fill="#e5c76b"/><circle cx="215" cy="143" r="2" fill="#e5c76b"/>
+                        <polyline points="224,143 350,136 374,136" fill="none" stroke="#fb7185" stroke-width="0.8"/>
+                        <text x="380" y="140" fill="#f1f5f9" font-size="11">3. Ф.2 Замок стыка + 4 винта М5×12 (Ф.3)</text>
                     </g>
-                    <g class="exp-layer exp-down-2">
-                        <rect x="75" y="188" width="30" height="8" fill="#fb7185"/>
-                        <rect x="175" y="172" width="30" height="8" fill="#fb7185"/>
-                        <rect x="275" y="188" width="30" height="8" fill="#fb7185"/>
-                        <polyline points="305,192 330,206 348,206" fill="none" stroke="#fb7185" stroke-width="1"/>
-                        <text x="354" y="210" fill="#fb7185" font-size="11">Ф.25 Подкладки АКП (горизонт <= 10 мм)</text>
+                    <g class="exp-layer">
+                        <path d="M72 166 Q200 98 328 166" fill="none" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="6 3"/>
+                        <polyline points="295,146 350,82 374,82" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+                        <text x="380" y="86" fill="#cbd5e1" font-size="11">4. Ф.24 Герметик по стыку полос + контроль D</text>
                     </g>
                 </svg>`
             },
             {
                 id: 'train', code: 'К.5 + Ф.7 + Г.1/Г.3', name: 'Узел «Паровоз» и герметизация',
-                sub: 'Подвижная каретка, ролики и щётки',
-                material: 'Профильная труба с пазами + металлические колёса Ф52 (Ф.7/Ф.10) + щётки F/H',
-                purpose: 'Несёт дуги двери/поворотной части по рельсу «Сабли» и перекрывает зазоры от ветра и осадков.',
-                warning: 'КРИТИЧНО: Болт колеса М8х35 (Ф.8/Ф.11) ставится головкой НАРУЖУ купола, гайкой М8 с нейлоном ВНУТРЬ (сверху пластиковый колпачок). При прикручивании нащельников А.3 на «Паровоз» следить, чтобы саморезы НЕ попали в колёса!',
-                tip: 'Морозостойкая ПВХ-лента (Г.1) должна заходить на 3 мм на горизонтальное основание. F-образная щетка (Г.3) ставится по внутренней стороне крайней поворотной дуги (К.3) так, чтобы снаружи прижимать доп. трубу 15х15/20х20 дуги К.2!',
-                svg: `<svg viewBox="0 0 560 280">
-                    <g class="exp-layer exp-up-1 xray-shell">
-                        <rect x="65" y="74" width="245" height="28" rx="3" fill="rgba(0,242,254,0.14)" stroke="#e5c76b" stroke-width="1.6"/>
-                        <polyline points="310,88 335,76 354,76" fill="none" stroke="#e5c76b" stroke-width="1"/>
-                        <text x="360" y="80" fill="#e5c76b" font-size="11">К.5 «Паровоз» (профиль с пазами)</text>
+                sub: 'Каретка с колёсами Ф52 и щёточный контур (стр. 11–12 ТУ)',
+                material: 'Профильная труба 50×25 с пазами + металлические колёса Ф.7 + щётки F/H',
+                purpose: 'Обеспечивает качение поворотной секции по рельсу «Сабли» и защиту от продувания.',
+                warning: 'КРИТИЧНО: Болт М8×35 (Ф.8) ставится головкой НАРУЖУ купола, гайкой М8 с колпачком Ф.26 ВНУТРЬ! Саморезы нащельника А.3 не должны задевать колёса!',
+                tip: 'ПВХ-лента (Г.1) нахлёстывается на 3 мм на горизонтальную полку основания.',
+                svg: `<svg viewBox="0 0 600 320">
+                    <g class="exp-layer">
+                        <path d="M55 245 L345 245" stroke="#cbd5e1" stroke-width="2"/>
+                        <path d="M55 251 L345 251" stroke="rgba(229,199,107,0.4)" stroke-width="1"/>
+                        <polyline points="345,248 365,258 380,258" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+                        <text x="386" y="262" fill="#cbd5e1" font-size="11">1. К.4 Направляющий рельс основания</text>
                     </g>
-                    <g class="exp-layer xray-core">
-                        <circle cx="125" cy="128" r="17" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="2"/>
-                        <circle cx="125" cy="128" r="4" fill="#fb7185" class="pulse-pin"/>
-                        <circle cx="255" cy="128" r="17" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="2"/>
-                        <circle cx="255" cy="128" r="4" fill="#fb7185" class="pulse-pin"/>
-                        <polyline points="272,128 325,128 354,128" fill="none" stroke="#fb7185" stroke-width="1"/>
-                        <text x="360" y="132" fill="#fb7185" font-size="11">Ф.7/Ф.10 Колёса (болт головкой наружу)</text>
+                    <g class="exp-layer">
+                        <circle cx="130" cy="218" r="19" fill="rgba(251,113,133,0.1)" stroke="#fb7185" stroke-width="1.3"/>
+                        <circle cx="130" cy="218" r="6" fill="none" stroke="#e5c76b" stroke-width="1"/>
+                        <circle cx="270" cy="218" r="19" fill="rgba(251,113,133,0.1)" stroke="#fb7185" stroke-width="1.3"/>
+                        <circle cx="270" cy="218" r="6" fill="none" stroke="#e5c76b" stroke-width="1"/>
+                        <polyline points="289,218 355,204 380,204" fill="none" stroke="#fb7185" stroke-width="0.8"/>
+                        <text x="386" y="208" fill="#fb7185" font-size="11">2. Ф.7 Колёса Ф52 (болт Ф.8 головкой наружу)</text>
                     </g>
-                    <g class="exp-layer exp-down-1">
-                        <rect x="60" y="164" width="255" height="10" fill="rgba(0,242,254,0.24)" stroke="#e5c76b" stroke-dasharray="4 2"/>
-                        <text x="360" y="180" fill="#e5c76b" font-size="11">Г.1 ПВХ-лента (нахлёст 3 мм на рельс)</text>
+                    <g class="exp-layer">
+                        <rect x="65" y="160" width="270" height="32" rx="2" fill="rgba(229,199,107,0.08)" stroke="#e5c76b" stroke-width="1.2"/>
+                        <polyline points="335,176 358,150 380,150" fill="none" stroke="#e5c76b" stroke-width="0.8"/>
+                        <text x="386" y="154" fill="#e5c76b" font-size="11">3. К.5 «Паровоз» 50×25 + пластины Ф.4 / Ф.5</text>
                     </g>
-                    <g class="exp-layer exp-down-2 xray-shell">
-                        <path d="M50 212 L325 212" stroke="#e2e8f0" stroke-width="4.5"/>
-                        <polyline points="325,212 342,220 354,220" fill="none" stroke="#94a3b8" stroke-width="1"/>
-                        <text x="360" y="224" fill="#94a3b8" font-size="11">К.4 Рельс основания</text>
+                    <g class="exp-layer">
+                        <rect x="60" y="194" width="280" height="10" fill="rgba(229,199,107,0.16)" stroke="#e5c76b" stroke-width="0.9" stroke-dasharray="4 2"/>
+                        <polyline points="340,199 360,96 380,96" fill="none" stroke="#f1f5f9" stroke-width="0.8"/>
+                        <text x="386" y="100" fill="#f1f5f9" font-size="11">4. Г.1 ПВХ-лента (нахлёст 3 мм) + нащельник А.3</text>
                     </g>
                 </svg>`
             },
             {
-                id: 'foundation',
-                code: 'К.1–К.12 + Ф.7 + Ф.17',
+                id: 'foundation', code: 'К.1–К.12 + Ф.7 + Ф.17',
                 name: 'Каркасный фундамент (Лето / Зима)',
                 sub: 'Регулируемые опоры М16 и пирог утепления',
-                material: 'Профтруба 50х50 / 60х60, фанера 2 слоя, Пеноплекс Ф.17, подшивка нерж. К.12',
-                purpose: 'Создаёт горизонтальную платформу и защищает от промерзания в зимней комплектации.',
-                warning: 'КРИТИЧНО ДЛЯ «ЗИМЫ»: Каркас стационарной части купола собирается ДО укладки утеплителя Ф.17 и 2-го слоя фанеры М.2, иначе перекроются установочные отверстия дуг! Между лепестками фанеры ставить пластины 1 мм (Ф.7) и вынуть их после закрутки!',
-                tip: 'Высоту выставлять гайкой М16 на опорах К.10 по лазеру. Выступающие концы опор обрезать заподлицо с лучом К.3.',
-                svg: `<svg viewBox="0 0 560 280">
-                    <g class="exp-layer exp-up-2 xray-shell">
-                        <ellipse cx="190" cy="48" rx="135" ry="17" fill="rgba(0,242,254,0.16)" stroke="#e5c76b" stroke-width="1.5"/>
-                        <polyline points="325,48 345,42 360,42" fill="none" stroke="#e5c76b" stroke-width="1"/>
-                        <text x="366" y="46" fill="#e5c76b" font-size="11">М.2 Фанера 2 слой (Зима)</text>
+                material: 'Профтруба 50×50 / 60×60, фанера 2 слоя, Пеноплекс Ф.17, подшивка К.12',
+                purpose: 'Создаёт жёсткую горизонтальную платформу с утеплением контура.',
+                warning: 'КРИТИЧНО ДЛЯ «ЗИМЫ»: Каркас стационарной части купола прикручивается ДО укладки Пеноплекса Ф.17 и 2-го слоя фанеры М.2!',
+                tip: 'Между листами фанеры ставьте зазорные пластины 1 мм (Ф.7) и вынимайте после закрутки.',
+                svg: `<svg viewBox="0 0 600 320">
+                    <g class="exp-layer">
+                        <line x1="95" y1="210" x2="95" y2="275" stroke="#fb7185" stroke-width="2"/>
+                        <ellipse cx="95" cy="275" rx="20" ry="5" fill="none" stroke="#fb7185" stroke-width="1.2"/>
+                        <line x1="305" y1="210" x2="305" y2="275" stroke="#fb7185" stroke-width="2"/>
+                        <ellipse cx="305" cy="275" rx="20" ry="5" fill="none" stroke="#fb7185" stroke-width="1.2"/>
+                        <polyline points="325,275 355,275 380,275" fill="none" stroke="#fb7185" stroke-width="0.8"/>
+                        <text x="386" y="279" fill="#fb7185" font-size="11">1. К.10 Опоры М16 (уровень + обрезка в луч)</text>
                     </g>
-                    <g class="exp-layer exp-up-1 xray-core">
-                        <ellipse cx="190" cy="88" rx="130" ry="15" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-dasharray="5 3" stroke-width="1.5"/>
-                        <polyline points="320,88 345,88 360,88" fill="none" stroke="#fb7185" stroke-width="1"/>
-                        <text x="366" y="92" fill="#fb7185" font-size="11">Ф.17 Пеноплекс (утеплитель)</text>
+                    <g class="exp-layer">
+                        <ellipse cx="200" cy="206" rx="135" ry="20" fill="none" stroke="#e5c76b" stroke-width="1.3"/>
+                        <line x1="65" y1="206" x2="335" y2="206" stroke="#e5c76b" stroke-width="1.1"/>
+                        <line x1="130" y1="189" x2="270" y2="223" stroke="#e5c76b" stroke-width="0.9"/>
+                        <line x1="270" y1="189" x2="130" y2="223" stroke="#e5c76b" stroke-width="0.9"/>
+                        <ellipse cx="200" cy="206" rx="22" ry="6" fill="#0b0f19" stroke="#e5c76b" stroke-width="1.2"/>
+                        <polyline points="335,206 355,222 380,222" fill="none" stroke="#e5c76b" stroke-width="0.8"/>
+                        <text x="386" y="226" fill="#e5c76b" font-size="11">2. К.2 Диск + лучи К.3 + подшивка нерж. К.12</text>
                     </g>
-                    <g class="exp-layer xray-shell">
-                        <ellipse cx="190" cy="128" rx="135" ry="17" fill="rgba(255,255,255,0.07)" stroke="#e2e8f0" stroke-width="1.5"/>
-                        <polyline points="325,128 345,134 360,134" fill="none" stroke="#e2e8f0" stroke-width="1"/>
-                        <text x="366" y="138" fill="#e2e8f0" font-size="11">М.1 Фанера 1 слой + Ф.7 (1 мм)</text>
+                    <g class="exp-layer">
+                        <ellipse cx="200" cy="154" rx="135" ry="20" fill="rgba(255,255,255,0.05)" stroke="#cbd5e1" stroke-width="1.1"/>
+                        <polyline points="335,154 355,168 380,168" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+                        <text x="386" y="172" fill="#cbd5e1" font-size="11">3. М.1 Фанера 1 слой + пластины 1 мм (Ф.7)</text>
                     </g>
-                    <g class="exp-layer exp-down-1 xray-core">
-                        <line x1="60" y1="168" x2="320" y2="168" stroke="#e5c76b" stroke-width="4"/>
-                        <circle cx="190" cy="168" r="14" fill="#0b0f19" stroke="#e5c76b" stroke-width="2"/>
-                        <polyline points="320,168 345,178 360,178" fill="none" stroke="#e5c76b" stroke-width="1"/>
-                        <text x="366" y="182" fill="#e5c76b" font-size="11">К.2 Диск + К.3 Лучи + Перемычки</text>
+                    <g class="exp-layer">
+                        <ellipse cx="200" cy="106" rx="130" ry="18" fill="rgba(251,113,133,0.1)" stroke="#fb7185" stroke-width="1.1" stroke-dasharray="5 3"/>
+                        <polyline points="330,106 355,114 380,114" fill="none" stroke="#fb7185" stroke-width="0.8"/>
+                        <text x="386" y="118" fill="#fb7185" font-size="11">4. Ф.17 Пеноплекс (после монтажа каркаса!)</text>
                     </g>
-                    <g class="exp-layer exp-down-2">
-                        <line x1="90" y1="168" x2="90" y2="222" stroke="#fb7185" stroke-width="3"/>
-                        <ellipse cx="90" cy="222" rx="18" ry="5" fill="#fb7185"/>
-                        <line x1="290" y1="168" x2="290" y2="222" stroke="#fb7185" stroke-width="3"/>
-                        <ellipse cx="290" cy="222" rx="18" ry="5" fill="#fb7185"/>
-                        <polyline points="308,222 345,222 360,222" fill="none" stroke="#fb7185" stroke-width="1"/>
-                        <text x="366" y="226" fill="#fb7185" font-size="11">К.10 Опоры М16 (обрезка в луч)</text>
+                    <g class="exp-layer">
+                        <ellipse cx="200" cy="60" rx="135" ry="20" fill="rgba(229,199,107,0.08)" stroke="#e5c76b" stroke-width="1.2"/>
+                        <polyline points="335,60 355,60 380,60" fill="none" stroke="#e5c76b" stroke-width="0.8"/>
+                        <text x="386" y="64" fill="#f1f5f9" font-size="11">5. М.2 Фанера 2 слой (Зима) + саморезы 64 мм</text>
                     </g>
                 </svg>`
             },
             {
-                id: 'grill_system',
-                code: 'Дымоход + Гриль-стол Ø1460',
+                id: 'grill_system', code: 'Дымоход + Гриль-стол Ø1460',
                 name: 'Вытяжной зонт, дымоход и Гриль-стол',
                 sub: 'Модификация полноповоротного купола под гриль',
-                material: 'Термостойкая сталь, шиберная задвижка, дымосос, уплотнитель и юбка водоотвода',
-                purpose: 'Отводит дым из центра купола через «Солнышко» без потери поворотной функции беседки.',
-                warning: 'КРИТИЧНО: 1) В куполе под гриль ПОВОРОТНАЯ часть собирается ПЕРВОЙ, стационарная — ПОСЛЕ неё! 2) Положение шиберной заглушки выставляется ДО фиксации дымохода в «Солнышке» — после фиксации повернуть её будет невозможно!',
-                tip: 'Сборка трубы снизу вверх: Вытяжной зонт -> Переходник к шиберу -> Шиберная задвижка -> Дымоход 1.25м -> Дымоход 0.625м -> Переходник к дымососу -> Дымосос.',
-                svg: `<svg viewBox="0 0 560 280">
-                    <g class="exp-layer exp-up-2 xray-shell">
-                        <polygon points="165,36 215,36 205,18 175,18" fill="rgba(0,242,254,0.22)" stroke="#e5c76b" stroke-width="1.6"/>
-                        <polyline points="215,28 320,28 350,28" fill="none" stroke="#e5c76b" stroke-width="1"/>
-                        <text x="356" y="32" fill="#e5c76b" font-size="11">Дымосос + Переходник</text>
+                material: 'Термостойкая сталь, шибер, дымосос, диск-уплотнитель и юбка водоотвода',
+                purpose: 'Центральный дымоотвод через «Солнышко» с сохранением вращения купола.',
+                warning: 'КРИТИЧНО: 1) Сначала собирается ПОВОРОТНАЯ часть купола! 2) Положение шибера выставить ДО фиксации трубы в верхнем узле!',
+                tip: 'Сборка снизу вверх: Гриль-стол -> Зонт -> Шибер -> Дымоход -> Диск и юбка -> Дымосос.',
+                svg: `<svg viewBox="0 0 600 320">
+                    <line x1="200" y1="16" x2="200" y2="304" stroke="rgba(229,199,107,0.3)" stroke-width="0.8" stroke-dasharray="5 4"/>
+                    <g class="exp-layer">
+                        <ellipse cx="200" cy="252" rx="76" ry="14" fill="rgba(255,255,255,0.05)" stroke="#cbd5e1" stroke-width="1.1"/>
+                        <rect x="180" y="252" width="40" height="34" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+                        <polyline points="276,254 350,264 380,264" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+                        <text x="386" y="268" fill="#cbd5e1" font-size="11">1. Гриль-стол Ø1460 (H=860 мм, 3 сектора)</text>
                     </g>
-                    <g class="exp-layer exp-up-1 xray-shell">
-                        <rect x="176" y="48" width="28" height="60" fill="rgba(255,255,255,0.07)" stroke="#e2e8f0" stroke-width="1.5"/>
-                        <polygon points="154,94 226,94 214,80 166,80" fill="rgba(251,113,133,0.24)" stroke="#fb7185"/>
-                        <polyline points="226,86 320,76 350,76" fill="none" stroke="#fb7185" stroke-width="1"/>
-                        <text x="356" y="80" fill="#fb7185" font-size="11">Юбка водоотвода + Диск-уплотнитель</text>
+                    <g class="exp-layer">
+                        <polygon points="182,182 218,182 254,224 146,224" fill="rgba(229,199,107,0.08)" stroke="#e5c76b" stroke-width="1.2"/>
+                        <polyline points="244,208 350,210 380,210" fill="none" stroke="#e5c76b" stroke-width="0.8"/>
+                        <text x="386" y="214" fill="#e5c76b" font-size="11">2. Вытяжной зонт над очагом</text>
                     </g>
-                    <g class="exp-layer xray-core">
-                        <rect x="174" y="118" width="32" height="18" fill="rgba(251,113,133,0.28)" stroke="#fb7185" stroke-width="1.6"/>
-                        <line x1="206" y1="127" x2="228" y2="127" stroke="#fb7185" stroke-width="2.5"/>
-                        <circle cx="228" cy="127" r="3.5" fill="#fb7185" class="pulse-pin"/>
-                        <polyline points="232,127 320,127 350,127" fill="none" stroke="#fb7185" stroke-width="1"/>
-                        <text x="356" y="131" fill="#fb7185" font-size="11">Шибер (выставить ДО фиксации!)</text>
+                    <g class="exp-layer">
+                        <rect x="182" y="150" width="36" height="22" fill="rgba(251,113,133,0.14)" stroke="#fb7185" stroke-width="1.2"/>
+                        <line x1="218" y1="161" x2="246" y2="161" stroke="#fb7185" stroke-width="2"/>
+                        <circle cx="246" cy="161" r="3" fill="#fb7185"/>
+                        <polyline points="250,161 350,158 380,158" fill="none" stroke="#fb7185" stroke-width="0.8"/>
+                        <text x="386" y="162" fill="#fb7185" font-size="11">3. Шиберная задвижка (выставить ДО затяжки!)</text>
                     </g>
-                    <g class="exp-layer exp-down-1 xray-shell">
-                        <polygon points="174,144 206,144 240,184 140,184" fill="rgba(0,242,254,0.12)" stroke="#e5c76b" stroke-width="1.6"/>
-                        <polyline points="230,172 320,176 350,176" fill="none" stroke="#e5c76b" stroke-width="1"/>
-                        <text x="356" y="180" fill="#e5c76b" font-size="11">Вытяжной зонт дымохода</text>
+                    <g class="exp-layer">
+                        <rect x="184" y="72" width="32" height="68" fill="none" stroke="#e5c76b" stroke-width="1.1"/>
+                        <polygon points="160,114 240,114 226,98 174,98" fill="rgba(251,113,133,0.14)" stroke="#fb7185" stroke-width="1"/>
+                        <polyline points="240,106 350,106 380,106" fill="none" stroke="#e5c76b" stroke-width="0.8"/>
+                        <text x="386" y="110" fill="#f1f5f9" font-size="11">4. Труба 1.25м + Диск-уплотнитель + Юбка</text>
                     </g>
-                    <g class="exp-layer exp-down-2">
-                        <ellipse cx="190" cy="216" rx="68" ry="12" fill="rgba(255,255,255,0.08)" stroke="#94a3b8"/>
-                        <rect x="172" y="216" width="36" height="28" fill="rgba(255,255,255,0.05)" stroke="#94a3b8"/>
-                        <polyline points="258,218 320,224 350,224" fill="none" stroke="#94a3b8" stroke-width="1"/>
-                        <text x="356" y="228" fill="#94a3b8" font-size="11">Гриль-стол Ø1460 (H=860 мм)</text>
+                    <g class="exp-layer">
+                        <polygon points="172,56 228,56 218,34 182,34" fill="rgba(229,199,107,0.14)" stroke="#e5c76b" stroke-width="1.2"/>
+                        <polyline points="228,46 350,52 380,52" fill="none" stroke="#e5c76b" stroke-width="0.8"/>
+                        <text x="386" y="56" fill="#e5c76b" font-size="11">5. Переходник + Дымосос (верхняя точка)</text>
                     </g>
                 </svg>`
             }
         ];
 
+
         const assemblyDB = {
             door3: [
-                { step: 'Этап 1. Основание и Сабля', title: 'Сборка контура 50х25 и «Сабли» (К.4)', desc: 'Выложить Саблю (широкая + узкая части), крайние (К.7, длиннее рядовых на 25–30 мм) и рядовые (К.6) основания. Скрепить замком Ф.2 на винты М5х12 (Ф.3), стыки труб — Т-образной пластиной Ф.5. Промазать стык рельса герметиком Ф.26.', hw: ['К.4 Сабля', 'К.6/К.7 50х25', 'Ф.2 Замок', 'Ф.5 Т-пластина', 'Ф.26 Герметик'], warn: 'Перед креплением к площадке (шаг 1 м) проверить горизонт нивелиром (перепад <= 1 см) и диагонали диаметра (допуск ±2–4 мм)!', q: 'На сколько крайнее основание К.7 длиннее рядового К.6?', opts: ['На 25–30 мм', 'Одинаковой длины'], ok: 0 },
+                { step: 'Этап 1. Основание и Сабля', title: 'Сборка контура 50х25 и «Сабли» (К.4)', desc: 'Выложить Саблю (широкая + узкая части), крайние (К.7, длиннее рядовых на 25–30 мм) и рядовые (К.6) основания. Скрепить замком Ф.2 на винты М5х12 (Ф.3), стыки труб - Т-образной пластиной Ф.5. Промазать стык рельса герметиком Ф.26.', hw: ['К.4 Сабля', 'К.6/К.7 50х25', 'Ф.2 Замок', 'Ф.5 Т-пластина', 'Ф.26 Герметик'], warn: 'Перед креплением к площадке (шаг 1 м) проверить горизонт нивелиром (перепад <= 1 см) и диагонали диаметра (допуск ±2–4 мм)!', q: 'На сколько крайнее основание К.7 длиннее рядового К.6?', opts: ['На 25–30 мм', 'Одинаковой длины'], ok: 0 },
                 { step: 'Этап 2. Паровоз и Каркас', title: 'Сборка каретки двери (К.5) и дуг каркаса', desc: 'Вставить 3 колеса Ф52 (Ф.10) в «Паровоз» К.5 болтами М8х35 головкой наружу, гайкой с колпачком внутрь. Установить 3 стартовые дуги К.1 к верхнему узлу К.8 на болты М6х16 (Ф.9), затем остальные дуги.', hw: ['К.5 Паровоз', 'Ф.10 Колёса Ф52', 'К.1 Дуги', 'К.8 Верхний узел'], warn: 'Запрещено сверлить дополнительные сквозные отверстия в дугах и ставить купол на мерзлый грунт или площадки выше 2.4 м!', q: 'Куда должна смотреть головка болта М8х35 при креплении колёс «Паровоза»?', opts: ['Внутрь купола', 'Наружу купола'], ok: 1 },
-                { step: 'Этап 3. Обшивка МПК 2мм', title: 'Монтаж лепестков М.1 и нащельников А.2', desc: 'Глянцевой стороной с текстом внутрь, матовой наружу (снять плёнку по краям на 5 см). Зазор между лепестками 5 мм. Стык проклеить армированным скотчем Г.5, сверху — Е-уплотнитель Г.2, затем нащельник А.2. Последний пролёт оставить открытым для монтажа двери!', hw: ['М.1 Лепестки МПК', 'Ф.17 Саморез 3.9х16', 'Г.5 Скотч', 'А.2 Нащельник'], warn: 'При сверлении саморезов помощник изнутри купола обязан упираться в дугу, чтобы компенсировать давление шуруповёрта!', q: 'Какой стороной рекомендовано ставить лепестки МПК внутрь купола?', opts: ['Глянцевой с текстом', 'Матовой'], ok: 0 },
+                { step: 'Этап 3. Обшивка МПК 2мм', title: 'Монтаж лепестков М.1 и нащельников А.2', desc: 'Глянцевой стороной с текстом внутрь, матовой наружу (снять плёнку по краям на 5 см). Зазор между лепестками 5 мм. Стык проклеить армированным скотчем Г.5, сверху - Е-уплотнитель Г.2, затем нащельник А.2. Последний пролёт оставить открытым для монтажа двери!', hw: ['М.1 Лепестки МПК', 'Ф.17 Саморез 3.9х16', 'Г.5 Скотч', 'А.2 Нащельник'], warn: 'При сверлении саморезов помощник изнутри купола обязан упираться в дугу, чтобы компенсировать давление шуруповёрта!', q: 'Какой стороной рекомендовано ставить лепестки МПК внутрь купола?', opts: ['Глянцевой с текстом', 'Матовой'], ok: 0 },
                 { step: 'Этап 4. Дверь и Щётки', title: 'Подшипник верхнего узла, дверь и герметизация', desc: 'Уложить подшипник Ф.1 в нижнюю часть К.9, стянуть с К.8 гайкой М10 (Ф.20) без перетяжки. Поставить крайние дуги двери К.3 (доп. трубой наружу от проёма), 2 дуги К.2, ПВХ-ленту Г.1 внизу и F-щётку Г.3 по внутренней стороне дуги К.1.', hw: ['Ф.1 Подшипник', 'К.3 Дуги с доп.трубой', 'Г.3 Щётка F', 'Г.4 Щётка H'], warn: 'Уголки ручки (Ф.21) крепятся на торец дуги двери ДО установки лепестков МПК на дверь!', q: 'Когда устанавливаются уголки крепления ручки на торце дуги двери?', opts: ['До обшивки двери лепестками МПК', 'После установки нащельников'], ok: 0 }
             ],
             half: [
                 { step: 'Этап 1. Контур 4 типов', title: 'Сборка основания и выравнивание АКП (Ф.25)', desc: 'Выложить 4 типа оснований К.4: Тройное (стационар, 3 полосы), 2 Смежных и Двойное (поворотная зона). Вывести 0-уровень подкладками из АКП (Ф.25) под стыками и точками крепежа, проверить внутренний диаметр (погрешность <= 2–4 мм).', hw: ['К.4 Основания (4 вида)', 'Ф.2 Замки', 'Ф.25 Подкладки АКП'], warn: 'Если внутренний диаметр ушёл больше чем на 4 мм (например 3930 на 3970 вместо 3950), поворотная половина будет закусывать!', q: 'В какой зоне располагается Тройное основание (3 полосы)?', opts: ['В стационарной (неподвижной) части', 'В поворотной части'], ok: 0 },
-                { step: 'Этап 2. Солнышко и Стационар', title: 'Сборка верхнего узла и 3 опорных дуг', desc: 'Собрать верхний узел К.6 с подшипником Ф.1 (без верхней обоймы, гайку М10 не перетягивать). Поставить 2 крайние стационарные дуги с доп. трубой (К.2, доп. трубой в сторону поворотной части) и 1 центральную К.1, затем остальные дуги К.1 и герметик Ф.24.', hw: ['К.6 Солнышко', 'Ф.1 Подшипник', 'К.2 Дуги с доп.трубой', 'Ф.24 Герметик'], warn: 'На поворотных дугах К.3 на нелицевой стороне завода стоит пометка «Х» — не перепутайте со стационарными К.1!', q: 'Какая заводская маркировка нанесена на поворотные дуги К.3?', opts: ['Пометка «Х» на нелицевой стороне', 'Синяя полоса'], ok: 0 },
-                { step: 'Этап 3. Поворотная часть', title: 'Монтажные болты Ф.13 и тестовый прокрут', desc: 'Установить крайние поворотные дуги К.3 на «Паровоз» К.5, выставить одинаковые зазоры со стационаром и зафиксировать «Солнышко» 4 монтажными болтами М8х140 (Ф.13). После сборки всех дуг выкрутить Ф.13, сделать тестовый прокрут и вернуть болты на место!', hw: ['К.5 Паровоз', 'К.3 Дуги («Х»)', 'Ф.13 Болты М8х140'], warn: 'Никогда не обтягивайте купол поликарбонатом без закрученных 4 монтажных болтов М8х140 — уйдёт геометрия «Солнышка»!', q: 'Зачем выкручивать монтажные болты Ф.13 после сборки каркаса до обшивки МПК?', opts: ['Чтобы сделать контрольный прокрут поворотной части', 'Их больше не нужно ставить обратно'], ok: 0 },
+                { step: 'Этап 2. Солнышко и Стационар', title: 'Сборка верхнего узла и 3 опорных дуг', desc: 'Собрать верхний узел К.6 с подшипником Ф.1 (без верхней обоймы, гайку М10 не перетягивать). Поставить 2 крайние стационарные дуги с доп. трубой (К.2, доп. трубой в сторону поворотной части) и 1 центральную К.1, затем остальные дуги К.1 и герметик Ф.24.', hw: ['К.6 Солнышко', 'Ф.1 Подшипник', 'К.2 Дуги с доп.трубой', 'Ф.24 Герметик'], warn: 'На поворотных дугах К.3 на нелицевой стороне завода стоит пометка «Х» - не перепутайте со стационарными К.1!', q: 'Какая заводская маркировка нанесена на поворотные дуги К.3?', opts: ['Пометка «Х» на нелицевой стороне', 'Синяя полоса'], ok: 0 },
+                { step: 'Этап 3. Поворотная часть', title: 'Монтажные болты Ф.13 и тестовый прокрут', desc: 'Установить крайние поворотные дуги К.3 на «Паровоз» К.5, выставить одинаковые зазоры со стационаром и зафиксировать «Солнышко» 4 монтажными болтами М8х140 (Ф.13). После сборки всех дуг выкрутить Ф.13, сделать тестовый прокрут и вернуть болты на место!', hw: ['К.5 Паровоз', 'К.3 Дуги («Х»)', 'Ф.13 Болты М8х140'], warn: 'Никогда не обтягивайте купол поликарбонатом без закрученных 4 монтажных болтов М8х140 - уйдёт геометрия «Солнышка»!', q: 'Зачем выкручивать монтажные болты Ф.13 после сборки каркаса до обшивки МПК?', opts: ['Чтобы сделать контрольный прокрут поворотной части', 'Их больше не нужно ставить обратно'], ok: 0 },
                 { step: 'Этап 4. Обшивка и Финиш', title: 'Поворотная -> Стационар -> Крайние пролёты', desc: 'Сначала полностью обшить поворотную часть (лепестки М.2 шире стационарных М.1!), затем стационарную часть КРОМЕ 2 крайних пролётов. Выкрутить болты Ф.13, закрыть купол, выровнять крайние дуги и зашить 2 крайних пролёта.', hw: ['М.2 Лепестки поворотные', 'М.1 Стационарные', 'Г.3/Г.4 Щётки', 'М.3 Диск МПК'], warn: 'Если зашить сразу все секции подряд без пошаговой герметизации и нащельников, вы потеряете физический доступ к стыкам!', q: 'Какие лепестки поликарбоната шире: поворотные (М.2) или стационарные (М.1)?', opts: ['Поворотные (М.2)', 'Стационарные (М.1)'], ok: 0 }
             ],
             grill_dome: [
                 { step: 'Этап 1. Обратный порядок!', title: 'Сначала Поворотная часть на «Паровоз»', desc: 'ГЛАВНОЕ ОТЛИЧИЕ МОДИФИКАЦИИ ПОД ГРИЛЬ: после установки основания первой собирается ПОВОРОТНАЯ часть (верхняя синяя часть узла + «Паровоз» + 3 поворотные дуги для устойчивости, затем все поворотные дуги).', hw: ['Верхняя часть узла', 'Паровоз', 'Поворотные дуги'], warn: 'Если собрать сначала стационарную часть, как в обычном куполе, вы не сможете смонтировать гриль-узел сверху!', q: 'Какая часть каркаса собирается ПЕРВОЙ в куполе с модификацией под гриль?', opts: ['Поворотная (подвижная) часть', 'Стационарная часть'], ok: 0 },
                 { step: 'Этап 2. Стационар на М8х140', title: 'Подвес нижней части и стационарные дуги', desc: 'Нижняя (стационарная) часть верхнего узла притягивается снизу к уже собранной поворотной части на 4 монтажных болта М8х140 с гайками М8. После этого устанавливаются 3 опорные и все остальные стационарные дуги.', hw: ['Нижняя часть узла', 'Болт М8х140 (4 шт.)', 'Гайка М8'], warn: 'После обшивки МПК и установки нащельников не забудьте выкрутить монтажные болты М8х140!', q: 'Какими болтами стягиваются верхняя и нижняя части узла при сборке гриль-купола?', opts: ['Монтажными болтами М8х140', 'Винтами М5х12'], ok: 0 },
-                { step: 'Этап 3. Проход дымохода', title: 'Зонт + Шибер + Труба через верхний узел', desc: 'На вытяжной зонт ставится шиберная заглушка и основная труба. На трубу надевается металлический диск с уплотнителем, вся сборка проталкивается снизу вверх через верхний узел, сверху ставится зонтик, выставляется высота от пола и фиксируется через отверстия нижней части узла.', hw: ['Вытяжной зонт', 'Шиберная заглушка', 'Диск с уплотнителем', 'Юбка водоотвода'], warn: 'КРИТИЧНО: Выставить нужное положение шиберной заглушки ДО фиксации дымохода — после фиксации повернуть её будет невозможно!', q: 'Когда необходимо выставить рабочее положение шиберной заглушки?', opts: ['До фиксации дымохода в верхнем узле', 'После установки юбки водоотвода'], ok: 0 }
+                { step: 'Этап 3. Проход дымохода', title: 'Зонт + Шибер + Труба через верхний узел', desc: 'На вытяжной зонт ставится шиберная заглушка и основная труба. На трубу надевается металлический диск с уплотнителем, вся сборка проталкивается снизу вверх через верхний узел, сверху ставится зонтик, выставляется высота от пола и фиксируется через отверстия нижней части узла.', hw: ['Вытяжной зонт', 'Шиберная заглушка', 'Диск с уплотнителем', 'Юбка водоотвода'], warn: 'КРИТИЧНО: Выставить нужное положение шиберной заглушки ДО фиксации дымохода - после фиксации повернуть её будет невозможно!', q: 'Когда необходимо выставить рабочее положение шиберной заглушки?', opts: ['До фиксации дымохода в верхнем узле', 'После установки юбки водоотвода'], ok: 0 }
             ],
             foundation: [
                 { step: 'Этап 1. Каркас и Опоры М16', title: 'Диск К.2, лучи К.3 и нивелировка опор К.10', desc: 'Надеть гайку М16 и шайбу на опоры К.10, продеть центральную опору в диск К.2, прикрутить трубу К.1 и лучи К.3 винтами М8х20 (не затягивая до упора!). Поставить перемычки К.4/К.5, выставить горизонт лазером гайками М16, протянуть все винты и обрезать торчащие концы опор в уровень с лучом.', hw: ['К.2 Диск', 'К.3 Лучи', 'К.10 Опоры', 'Ф.1 Гайка М16'], warn: 'После обрезки опор обязательно закрепить их к поверхности (арматура в грунт / саморезы в дерево / анкера в бетон)!', q: 'Что нужно сделать с концами опор К.10, выходящими выше плоскости лучей после регулировки?', opts: ['Обрезать в один уровень с лучом К.3', 'Оставить как направляющие'], ok: 0 },
-                { step: 'Этап 2. Фанера 1 слой (Лето)', title: 'Раскладка лепестков М.1 с пластинами 1 мм (Ф.7)', desc: 'Закрепить центральный диск/полудиск М.3. Разложить ВСЕ лепестки фанеры М.1 по кругу, вставляя между ними пластины 1 мм (Ф.7) для температурного зазора. Снимая по 1 листу, просверлить присадку Ф4 и прикрутить саморезами 3.9х25 (шаг 35–40 см + 1 в перемычку). В конце вынуть пластины Ф.7 и прикрутить подшивку нерж. К.12.', hw: ['М.1 Фанера 1 слой', 'Ф.7 Пластины 1 мм', 'К.11 Труба 25х25', 'К.12 Подшивка нерж.'], warn: 'Не прикручивайте листы фанеры сразу по одному — сначала разложите весь контур с пластинами 1 мм!', q: 'Для чего между лепестками фанеры вставляются пластины толщиной 1 мм (Ф.7)?', opts: ['Для сохранения зазора на температурное расширение', 'Они остаются там навсегда как ребро жёсткости'], ok: 0 },
-                { step: 'Этап 3. Утепление (Зима)', title: 'Пеноплекс Ф.17, D-профиль и 2-й слой фанеры М.2', desc: 'Уложить листы Пеноплекса Ф.17 от центра в стык и обрезать ножом по кругу. Наклеить D-уплотнитель Ф.16 по внутреннему борту основания. Разложить лепестки фанеры 2-го слоя М.2 с пластинами 1 мм, вложить центр М.4 и сшить слои саморезами по дереву 64 мм (Ф.11).', hw: ['Ф.17 Пеноплекс', 'Ф.16 D-профиль', 'М.2 Фанера 2 слой', 'Ф.11 Саморез 64 мм'], warn: 'СТОП-ПРАВИЛО: Перед укладкой утеплителя и 2-го слоя фанеры стационарный каркас купола УЖЕ должен быть прикручен к основанию — иначе 2-й слой закроет установочные отверстия дуг!', q: 'Что обязательно должно быть собрано ДО монтажа утеплителя и 2-го слоя фанеры в зимнем фундаменте?', opts: ['Каркас стационарной части беседки', 'Только подшивка торцов'], ok: 0 }
+                { step: 'Этап 2. Фанера 1 слой (Лето)', title: 'Раскладка лепестков М.1 с пластинами 1 мм (Ф.7)', desc: 'Закрепить центральный диск/полудиск М.3. Разложить ВСЕ лепестки фанеры М.1 по кругу, вставляя между ними пластины 1 мм (Ф.7) для температурного зазора. Снимая по 1 листу, просверлить присадку Ф4 и прикрутить саморезами 3.9х25 (шаг 35–40 см + 1 в перемычку). В конце вынуть пластины Ф.7 и прикрутить подшивку нерж. К.12.', hw: ['М.1 Фанера 1 слой', 'Ф.7 Пластины 1 мм', 'К.11 Труба 25х25', 'К.12 Подшивка нерж.'], warn: 'Не прикручивайте листы фанеры сразу по одному - сначала разложите весь контур с пластинами 1 мм!', q: 'Для чего между лепестками фанеры вставляются пластины толщиной 1 мм (Ф.7)?', opts: ['Для сохранения зазора на температурное расширение', 'Они остаются там навсегда как ребро жёсткости'], ok: 0 },
+                { step: 'Этап 3. Утепление (Зима)', title: 'Пеноплекс Ф.17, D-профиль и 2-й слой фанеры М.2', desc: 'Уложить листы Пеноплекса Ф.17 от центра в стык и обрезать ножом по кругу. Наклеить D-уплотнитель Ф.16 по внутреннему борту основания. Разложить лепестки фанеры 2-го слоя М.2 с пластинами 1 мм, вложить центр М.4 и сшить слои саморезами по дереву 64 мм (Ф.11).', hw: ['Ф.17 Пеноплекс', 'Ф.16 D-профиль', 'М.2 Фанера 2 слой', 'Ф.11 Саморез 64 мм'], warn: 'СТОП-ПРАВИЛО: Перед укладкой утеплителя и 2-го слоя фанеры стационарный каркас купола УЖЕ должен быть прикручен к основанию - иначе 2-й слой закроет установочные отверстия дуг!', q: 'Что обязательно должно быть собрано ДО монтажа утеплителя и 2-го слоя фанеры в зимнем фундаменте?', opts: ['Каркас стационарной части беседки', 'Только подшивка торцов'], ok: 0 }
             ],
             grill_table: [
                 { step: 'Этап 1. Стойки и Чаша', title: 'Сборка опоры и установка центральной чаши', desc: 'Собрать 3 вертикальные стойки, полочку и основание с решёткой болтами М8х16 с гровером и колпачковой гайкой. Закрепить основание к полу, повесить 3 крючка, прикрутить центральную чашу с зольником и вставить совок.', hw: ['Стойки (3 шт.)', 'Чаша с зольником', 'Болт М8х16 (25 шт.)', 'Совок'], warn: 'Все резьбовые соединения каркаса собираются строго через гровер М8 и колпачковую гайку!', q: 'Каким крепежом собирается каркас гриль-стола?', opts: ['Болт М8х16 + гровер М8 + колпачковая гайка', 'Кровельные саморезы 5.5х32'], ok: 0 },
                 { step: 'Этап 2. Столешница Ø1460', title: 'Кронштейны, сектора и стыковочные пластины', desc: 'Установить 6 кронштейнов на края чаши (по 1 посередине каждого сектора столешницы и по 1 на стык). Выложить 3 элемента столешницы, прикрутить снизу саморезами (40 шт.), скрепить торцы 3 пластинами и вложить колосник на низ конуса.', hw: ['Кронштейны (6 шт.)', 'Элементы столешницы (3 шт.)', 'Пластины торцов (3 шт.)', 'Колосник'], warn: 'Габариты готового стола: наружный диаметр Ø1460 мм, высота столешницы 815 мм (общая с решёткой 860 мм).', q: 'Как распределяются 6 кронштейнов под 3 элементами столешницы?', opts: ['1 посередине каждого элемента и 1 на каждый стык', 'По 2 только на стыки'], ok: 0 }
             ],
             sotovaya: [
-                { step: 'Этап 1. Основание 50×25 + Сабля', title: 'Сборка контура (3 вида труб) и листового рельса', desc: 'Выложить по схеме: крайние трубы 50×25 с приваренными вертикальными сухарями 40×20 (левая и правая), среднюю часть со стыковочным сухарём и листовое основание (широкая часть в дверной проём, узкая — в сторону открывания). Проверить диагонали и закрепить к поверхности металлическими уголками.', hw: ['Труба 50×25 (3 вида)', 'Листовое основание', 'Сухарь 40×20', 'Уголки крепления'], warn: 'Сборка первого контура сот начинается в месте стыка профильной трубы 50×25 (отмечено на стр. 2 чертежа)!', q: 'Куда устанавливается широкая часть листового основания в сотовом куполе?', opts: ['В дверной проём', 'В сторону открывания двери'], ok: 0 },
+                { step: 'Этап 1. Основание 50×25 + Сабля', title: 'Сборка контура (3 вида труб) и листового рельса', desc: 'Выложить по схеме: крайние трубы 50×25 с приваренными вертикальными сухарями 40×20 (левая и правая), среднюю часть со стыковочным сухарём и листовое основание (широкая часть в дверной проём, узкая - в сторону открывания). Проверить диагонали и закрепить к поверхности металлическими уголками.', hw: ['Труба 50×25 (3 вида)', 'Листовое основание', 'Сухарь 40×20', 'Уголки крепления'], warn: 'Сборка первого контура сот начинается в месте стыка профильной трубы 50×25 (отмечено на стр. 2 чертежа)!', q: 'Куда устанавливается широкая часть листового основания в сотовом куполе?', opts: ['В дверной проём', 'В сторону открывания двери'], ok: 0 },
                 { step: 'Этап 2. Сфера сот и Проём двери', title: 'Сборка сот по схеме и установка дуг проёма под 90°', desc: 'Собрать соты по отдельной схеме раскладки, оставив в первых рядах несколько открытых сегментов для свободного доступа внутрь купола. Установить левую и правую дуги проёма на сухари 50×25 строго перпендикулярно основанию (90°), сверху распереть поперечиной на угловой пластине и скрепить с сотами саморезами со сверлом снаружи в тело трубы.', hw: ['Соты поликарбоната', 'Дуги проёма 90°', 'Угловая пластина', 'Саморезы со сверлом'], warn: 'Обязательно оставьте окно из нескольких неустановленных сот в нижних рядах для прохода монтажников внутрь!', q: 'Под каким углом к основанию выставляются дуги дверного проёма?', opts: ['Перпендикулярно (90°)', 'Под наклоном 45°'], ok: 0 },
                 { step: 'Этап 3. Дверь и Зазор 40 мм', title: '«Паровоз», зазор 40 мм по бруску и кронштейны К16', desc: 'Установить «Паровоз» с колёсами на болты М8 (плоская головка + гайка с нейлоном). Выставить зазор между дугами проёма и дугами двери ровно 40 мм с помощью деревянного бруска-шаблона и струбцины (узел Г.3). Закрепить кронштейн К16 на верх двери и связать с каркасом через верхний узел.', hw: ['Паровоз + Болты М8', 'Шаблон-брусок 40 мм', 'Струбцина', 'Кронштейн К16'], warn: 'Без шаблона 40 мм и фиксации струбциной на время стяжки геометрия радиусной двери уйдёт!', q: 'Какой зазор выставляется между дугами проёма и дугами двери перед фиксацией?', opts: ['Ровно 40 мм (по шаблону-бруску)', '5 мм'], ok: 0 },
                 { step: 'Этап 4. Вырез 20 мм и Труба 15×15', title: 'Разметка полотна двери (20 мм) и доп. труба 15×15', desc: 'Разметить ось выреза двери по сотам с отступом 20 мм от проёма (узел Д.3). Прикрутить доп. трубу 15×15 по внутреннему контуру проёма и двери (шаг ~300 мм, саморезы с пресс-шайбой), чтобы закрыть срез поликарбоната. На «Паровоз» прикрутить ПВХ-ленту в 3 точках для перекрытия зазора над рельсом.', hw: ['Доп. труба 15×15', 'ПВХ-лента двери', 'Пресс-шайбы (шаг 300 мм)'], warn: 'Линия выреза полотна двери размечается строго на расстоянии 20 мм от контура проёма!', q: 'На каком расстоянии от проёма размечается линия выреза полотна двери из сот?', opts: ['20 мм', '50 мм'], ok: 0 },
@@ -569,9 +608,40 @@
                 ]
             }
         };
-        let isExploded = true;
-        let isXray = false;
-        let currentModel = 'door3';
+        let currentModel = 'door3', activeAtlasIdx = 0;
+        let rotY = 0.65, rotX = -0.36, autoSpin = true;
+        let camZoom = 1.0, targetZoom = 1.0, camPanY = 0.62, targetPanY = 0.62;
+        let isDragging = false, lastMX = 0, lastMY = 0;
+        let buildProgress = 6.0, targetProgress = 6.0;
+        let openAngle = 0.0, targetOpen = 0.0, buildTimer = null;
+
+        atlasNodes.push({
+            id: 'valve300', code: 'Клапан МПК Ø300 (Прил. 1/3)', name: 'Приточно-вытяжной клапан Ø300',
+            sub: 'Взрыв-схема 4 колец и лепестка МПК (стр. 34 / 42 ТУ)',
+            material: 'Монолитный поликарбонат (лепесток с вырезом + крыльчатка Ø245) + 3 кольца + метизы М5/М6',
+            purpose: 'Регулируемый приток и вытяжка воздуха в куполе без нарушения герметичности сферического сектора.',
+            warning: 'КРИТИЧНО: Внешний диаметр всех колец Ø300 мм, внутренний Ø250 мм (у прижимного Ø240 мм). Центр стягивается болтом М6х12 с круглой ручкой!',
+            tip: 'Сначала стяните периметр винтами М5 с колпачковыми гайками М5 по 8 отверстиям, затем установите центральную ось поворота.',
+            svg: ''
+        });
+
+        const nodeFocusCfg = [
+            { zoom: 1.25, panY: 0.68, rx: 0.46, prog: 5.2, open: 0.0, hw: ['К.6/К.8 Солнышко', 'Ф.1 Подшипник', 'Ф.13 Болт М8х140', 'М.3 Диск МПК'] },
+            { zoom: 1.22, panY: 0.60, rx: 0.34, prog: 1.4, open: 0.0, hw: ['К.4 Основание Сабля', 'Ф.2 Замок стыка', 'Ф.3 Винт М5х12', 'Ф.25 Подкладка АКП'] },
+            { zoom: 1.22, panY: 0.60, rx: 0.32, prog: 3.4, open: 1.25, hw: ['К.5 Паровоз', 'Ф.7 Колесо Ф52', 'Ф.5 Т-пластина', 'Ф.14 Заглушка'] },
+            { zoom: 1.15, panY: 0.62, rx: 0.52, prog: 1.5, open: 0.0, hw: ['К.2/К.3 Лучи фундамента', 'К.10 Опора М16', 'Ф.17 Пеноплекс', 'Ф.16 D-профиль'] },
+            { zoom: 1.15, panY: 0.76, rx: 0.34, prog: 5.5, open: 0.4, hw: ['Гриль-стол Ø1460', 'Вытяжной зонт', 'Шиберная задвижка', 'Дымосос'] },
+            { zoom: 1.25, panY: 0.54, rx: 0.25, prog: 6.0, open: 0.0, hw: ['Лепесток М.1*', 'Клапан Ø245 мм', 'Кольца Ø300/250', 'Винт М5 + Ручка М6'] }
+        ];
+
+        const stageTitles3D = [
+            'ЭТАП 1/6: Основание «Сабля» (К.4) и подкладки АКП (Ф.25)',
+            'ЭТАП 2/6: Стационарные дуги (К.1 / К.2) и чаша «Солнышка»',
+            'ЭТАП 3/6: Каретка «Паровоз» (К.5) и поворотные дуги (К.3)',
+            'ЭТАП 4/6: Сферические лепестки МПК 2 мм (М.1 / М.2)',
+            'ЭТАП 5/6: Верхний узел с подшипником Ф.1 и диск М.3',
+            '✓ ЭТАП 6/6: Поворотная половина плавно открывается по рельсу!'
+        ];
 
         function switchLabMode(modeId, btn) {
             document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
@@ -581,37 +651,351 @@
         }
 
         function renderAtlas(idx) {
-            const menu = document.getElementById('atlasNodeMenu');
-            menu.innerHTML = atlasNodes.map((n, i) => `
-                <button class="node-tab ${i === idx ? 'active' : ''}" onclick="renderAtlas(${i})">
+            activeAtlasIdx = idx;
+            const cfg = nodeFocusCfg[idx] || nodeFocusCfg[0];
+            document.getElementById('atlasNodeMenu').innerHTML = atlasNodes.map((n, i) =>
+                `<button class="node-tab ${i === idx ? 'active' : ''}" onclick="renderAtlas(${i})">
                     <small>${n.code}</small>${n.name}
                 </button>`).join('');
             const node = atlasNodes[idx];
-            document.getElementById('stageCaption').textContent = node.code + ' // ' + node.sub;
-            const vp = document.getElementById('svgViewport');
-            vp.innerHTML = node.svg;
-            vp.classList.toggle('exploded', isExploded);
-            vp.classList.toggle('xray-mode', isXray);
+            document.getElementById('stageCaption').textContent = '3D-ФОКУС: ' + node.name.toUpperCase();
+            rotX = -cfg.rx; targetZoom = cfg.zoom; targetPanY = cfg.panY;
+            targetProgress = cfg.prog; targetOpen = cfg.open;
+            document.getElementById('holoHudStatus').textContent = `ФОКУС КАМЕРЫ (${Math.round(cfg.zoom * 100)}%): ${node.name} (${node.code})`;
+            const hwLinks = cfg.hw.map(h => {
+                const mod = activeAtlasIdx === 3 ? 'found' : (activeAtlasIdx === 4 ? 'grill' : 'half');
+                const code = h.split(' ')[0];
+                return `<a href="hardware-catalog.html?mod=${mod}&hw=${encodeURIComponent(code)}" class="hw-chip" style="text-decoration:none;">◈ ${h} →</a>`;
+            }).join('');
             document.getElementById('nodeDossier').innerHTML = `
                 <div class="dossier-code">АРТИКУЛ: ${node.code}</div>
                 <div class="dossier-title">${node.name}</div>
-                <div class="dossier-row"><strong>Материал / Состав:</strong> ${node.material}</div>
-                <div class="dossier-row"><strong>Инженерная задача:</strong> ${node.purpose}</div>
+                <div class="dossier-row"><strong>Материал:</strong> ${node.material}</div>
+                <div class="dossier-row"><strong>Задача:</strong> ${node.purpose}</div>
+                <div style="font-size:11px; color:var(--neon-cyan); margin-top:10px;">Фурнитура узла (открыть в справочнике):</div>
+                <div class="hardware-chips">${hwLinks}</div>
                 <div class="alert-strip">${node.warning}</div>
-                <div class="tip-strip"><strong>Подсказка монтажнику:</strong> ${node.tip}</div>`;
+                <div class="tip-strip"><strong>Подсказка:</strong> ${node.tip}</div>`;
         }
 
-        function toggleExplode() {
-            isExploded = !isExploded;
-            document.getElementById('btnExplode').classList.toggle('active', isExploded);
-            document.getElementById('svgViewport').classList.toggle('exploded', isExploded);
+        function start3DBuild() {
+            if (buildTimer) clearInterval(buildTimer);
+            activeAtlasIdx = -1;
+            targetZoom = 1.0; targetPanY = 0.62; rotX = 0.34;
+            buildProgress = 0.1; targetProgress = 1.0; targetOpen = 0.0;
+            let st = 0;
+            document.getElementById('holoHudStatus').textContent = stageTitles3D[0];
+            document.getElementById('holoProgFill').style.width = '16%';
+            buildTimer = setInterval(() => {
+                st++;
+                if (st < 6) {
+                    targetProgress = st + 1;
+                    if (st === 5) targetOpen = 1.65;
+                    document.getElementById('holoHudStatus').textContent = stageTitles3D[st];
+                    document.getElementById('holoProgFill').style.width = Math.round(((st + 1) / 6) * 100) + '%';
+                } else { clearInterval(buildTimer); buildTimer = null; }
+            }, 1350);
         }
 
-        function toggleXray() {
-            isXray = !isXray;
-            document.getElementById('btnXray').classList.toggle('active', isXray);
-            document.getElementById('svgViewport').classList.toggle('xray-mode', isXray);
+        function toggle3DOpen() {
+            targetProgress = 6.0;
+            targetOpen = targetOpen > 0.5 ? 0.0 : 1.75;
+            document.getElementById('holoHudStatus').textContent = targetOpen > 0.5
+                ? '↻ ПОВОРОТНАЯ СЕКЦИЯ ОТКРЫТА ПО РЕЛЬСУ'
+                : '◈ КУПОЛ ЗАКРЫТ И ЗАГЕРМЕТИЗИРОВАН ЩЁТКАМИ Г.3';
         }
+
+        function reset3DFull() {
+            if (buildTimer) clearInterval(buildTimer);
+            targetZoom = 1.0; targetPanY = 0.62; rotX = 0.34;
+            targetProgress = 6.0; targetOpen = 0.0;
+            document.getElementById('holoHudStatus').textContent = '✓ КУПОЛ В ПОЛНОЙ СБОРКЕ (100%)';
+            document.getElementById('holoProgFill').style.width = '100%';
+        }
+
+        (function initCupol3D() {
+            const cvs = document.getElementById('cupol3dCanvas');
+            if (!cvs) return;
+            const ctx = cvs.getContext('2d');
+            let hotSpots = [];
+            cvs.onclick = e => {
+                const rct = cvs.getBoundingClientRect();
+                const mx = e.clientX - rct.left, my = e.clientY - rct.top;
+                const hit = hotSpots.find(h => Math.hypot(mx - h.x, my - h.y) < 42);
+                if (hit) {
+                    const mod = activeAtlasIdx === 3 ? 'found' : (activeAtlasIdx === 4 ? 'grill' : 'half');
+                    window.location.href = `hardware-catalog.html?mod=${mod}&hw=${encodeURIComponent(hit.code)}`;
+                }
+            };
+
+            cvs.onmousedown = e => {
+                isDragging = true; autoSpin = false;
+                lastMX = e.clientX; lastMY = e.clientY;
+                cvs.style.cursor = 'grabbing';
+            };
+            window.addEventListener('mouseup', () => { isDragging = false; cvs.style.cursor = 'grab'; });
+            window.addEventListener('mousemove', e => {
+                if (!isDragging) return;
+                rotY += (e.clientX - lastMX) * 0.01;
+                rotX = Math.max(-1.45, Math.min(1.45, rotX - (e.clientY - lastMY) * 0.009));
+                lastMX = e.clientX; lastMY = e.clientY;
+            });
+            function proj(x, y, z, w, h) {
+                const cy = Math.cos(rotY), sy = Math.sin(rotY);
+                const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+                const cx = Math.cos(rotX), sx = Math.sin(rotX);
+                const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+                const fov = (560 * camZoom) / (560 + z2);
+                return { x: w / 2 + x1 * fov, y: h * camPanY - y2 * fov };
+            }
+
+            function drawBox3D(cx, cy, cz, dx, dy, dz, fill, stroke, W, H) {
+                const pts = [
+                    proj(cx - dx, cy - dy, cz - dz, W, H), proj(cx + dx, cy - dy, cz - dz, W, H),
+                    proj(cx + dx, cy + dy, cz - dz, W, H), proj(cx - dx, cy + dy, cz - dz, W, H),
+                    proj(cx - dx, cy - dy, cz + dz, W, H), proj(cx + dx, cy - dy, cz + dz, W, H),
+                    proj(cx + dx, cy + dy, cz + dz, W, H), proj(cx - dx, cy + dy, cz + dz, W, H)
+                ];
+                const faces = [[4,5,6,7],[0,1,2,3],[3,2,6,7],[0,1,5,4],[1,5,6,2],[0,4,7,3]];
+                ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1.1;
+                faces.forEach(f => {
+                    ctx.beginPath();
+                    f.forEach((vi, i) => i === 0 ? ctx.moveTo(pts[vi].x, pts[vi].y) : ctx.lineTo(pts[vi].x, pts[vi].y));
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+                });
+            }
+
+            function drawDrum3D(yBase, h, rad, lugs, fill, stroke, W, H) {
+                ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                for (let i = 0; i <= 40; i++) {
+                    const a = (i / 40) * Math.PI * 2;
+                    const p = proj(Math.cos(a) * rad, yBase, Math.sin(a) * rad, W, H);
+                    i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+                }
+                for (let i = 40; i >= 0; i--) {
+                    const a = (i / 40) * Math.PI * 2;
+                    const p = proj(Math.cos(a) * rad, yBase + h, Math.sin(a) * rad, W, H);
+                    ctx.lineTo(p.x, p.y);
+                }
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                for (let k = 0; k < 4; k++) {
+                    const a = (k / 4) * Math.PI * 2;
+                    const p1 = proj(Math.cos(a) * 14, yBase + h * 0.5, Math.sin(a) * 14, W, H);
+                    const p2 = proj(Math.cos(a) * rad, yBase + h * 0.5, Math.sin(a) * rad, W, H);
+                    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                }
+                for (let l = 0; l < lugs; l++) {
+                    const a = (l / lugs) * Math.PI * 2;
+                    drawBox3D(Math.cos(a) * (rad + 14), yBase + 4, Math.sin(a) * (rad + 14), 10, 3, 7, fill, stroke, W, H);
+                    const r1 = proj(Math.cos(a) * (rad + 10), yBase + 8, Math.sin(a) * (rad + 10), W, H);
+                    const r2 = proj(Math.cos(a) * (rad + 19), yBase + 8, Math.sin(a) * (rad + 19), W, H);
+                    ctx.fillStyle = '#4ade80';
+                    ctx.beginPath(); ctx.arc(r1.x, r1.y, 2.2, 0, Math.PI * 2); ctx.arc(r2.x, r2.y, 2.2, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            function drawLoop() {
+                const rct = cvs.getBoundingClientRect();
+                if (cvs.width !== Math.floor(rct.width) || cvs.height !== Math.floor(rct.height)) {
+                    cvs.width = Math.floor(rct.width) || 640; cvs.height = Math.floor(rct.height) || 430;
+                }
+                const W = cvs.width, H = cvs.height, R = Math.min(W, H) * 0.36;
+                ctx.clearRect(0, 0, W, H);
+                hotSpots = [];
+                if (autoSpin) rotY += 0.0045;
+                camZoom += (targetZoom - camZoom) * 0.07;
+                camPanY += (targetPanY - camPanY) * 0.07;
+                buildProgress += (targetProgress - buildProgress) * 0.06;
+                openAngle += (targetOpen - openAngle) * 0.07;
+
+                // Сетка САПР
+                ctx.strokeStyle = 'rgba(229,199,107,0.07)'; ctx.lineWidth = 1;
+                for (let g = -180; g <= 180; g += 36) {
+                    const p1 = proj(g, 0, -180, W, H), p2 = proj(g, 0, 180, W, H);
+                    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                    const p3 = proj(-180, 0, g, W, H), p4 = proj(180, 0, g, W, H);
+                    ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
+                }
+
+                function callout3D(x, y, z, dx, dy, text, col, W, H) {
+                    const p = proj(x, y, z, W, H);
+                    const tx = Math.max(16, Math.min(W - 190, p.x + dx));
+                    const ty = Math.max(52, Math.min(H - 16, p.y + dy));
+                    hotSpots.push({ x: tx + 55, y: ty, code: text.split(' ')[0] });
+                    ctx.save();
+                    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.1;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(tx, ty); ctx.lineTo(tx + 12, ty); ctx.stroke();
+                    ctx.font = '11px Inter, sans-serif';
+                    ctx.fillText(text, tx + 16, ty + 3);
+                    ctx.restore();
+                }
+
+                // СЦЕНА 1: Верхний узел «Солнышко» (К.6 / К.8 + К.9 + Ф.1 + Ф.13 + Ф.18)
+                if (activeAtlasIdx === 0 && buildTimer === null) {
+                    const lift = Math.sin(Date.now() * 0.0018) * 14 + 20;
+                    drawDrum3D(-24, 22, 68, 12, 'rgba(52,211,153,0.16)', '#6ee7b7', W, H);
+                    drawDrum3D(0, 8, 22, 0, 'rgba(251,113,133,0.45)', '#fb7185', W, H);
+                    drawDrum3D(10 + lift, 22, 68, 12, 'rgba(148,163,184,0.22)', '#e5c76b', W, H);
+                    drawBox3D(0, 42 + lift * 1.4, 0, 8, 5, 8, 'rgba(229,199,107,0.65)', '#e5c76b', W, H);
+                    callout3D(0, 42 + lift * 1.4, 0, 75, -18, 'Ф.18 Гайка М10 (не перетягивать)', '#e5c76b', W, H);
+                    callout3D(68, 20 + lift, 0, 55, -8, 'К.8 Поворотная + 12 ушек', '#f1f5f9', W, H);
+                    callout3D(22, 4, 0, 85, 8, 'Ф.1 Подшипник (без обоймы)', '#fb7185', W, H);
+                    callout3D(68, -14, 0, 55, 22, 'К.9 Стационарная чаша', '#6ee7b7', W, H);
+                    requestAnimationFrame(drawLoop); return;
+                }
+
+                // СЦЕНА 2: Основание «Сабля» (3 полосы) + дуга К.2 с доп. трубой + болты Ф.6
+                if (activeAtlasIdx === 1 && buildTimer === null) {
+                    drawBox3D(0, -10, -14, 125, 11, 2, 'rgba(148,163,184,0.25)', '#cbd5e1', W, H);
+                    drawBox3D(0, -10, 0, 125, 11, 2, 'rgba(229,199,107,0.25)', '#e5c76b', W, H);
+                    drawBox3D(0, -10, 14, 125, 11, 2, 'rgba(251,113,133,0.25)', '#fb7185', W, H);
+                    drawBox3D(-65, -22, 0, 18, 2, 22, 'rgba(59,130,246,0.45)', '#60a5fa', W, H);
+                    drawBox3D(65, -22, 0, 18, 2, 22, 'rgba(59,130,246,0.45)', '#60a5fa', W, H);
+                    const drop = Math.sin(Date.now() * 0.002) * 10 + 12;
+                    drawBox3D(0, 38 + drop, -7, 10, 44, 6, 'rgba(148,163,184,0.35)', '#f1f5f9', W, H);
+                    drawBox3D(0, 38 + drop, 3, 6, 44, 4, 'rgba(59,130,246,0.45)', '#60a5fa', W, H);
+                    callout3D(0, 50 + drop, 3, 65, -16, 'К.2 Дуга + доп. труба 15х15', '#60a5fa', W, H);
+                    callout3D(0, 10 + drop, -14, 70, 4, 'Ф.6 Болты М6х16 в заклёпку', '#4ade80', W, H);
+                    callout3D(85, -10, 14, 45, 18, 'К.4 Тройное / Смежное рельс', '#e5c76b', W, H);
+                    callout3D(-65, -22, 18, -145, 22, 'Ф.25 Подкладка АКП (<=10мм)', '#fb7185', W, H);
+                    requestAnimationFrame(drawLoop); return;
+                }
+
+                // СЦЕНА 3: «Паровоз» К.5 + колёса Ф.7 + Т-пластина Ф.5 + Ф.4 + заглушка Ф.14
+                if (activeAtlasIdx === 2 && buildTimer === null) {
+                    const roll = Math.sin(Date.now() * 0.0016) * 24;
+                    drawBox3D(0, -18, 0, 140, 3, 18, 'rgba(229,199,107,0.18)', '#e5c76b', W, H);
+                    drawBox3D(roll, 4, 0, 110, 10, 10, 'rgba(148,163,184,0.28)', '#cbd5e1', W, H);
+                    const w1 = proj(roll - 52, -6, 0, W, H), w2 = proj(roll + 52, -6, 0, W, H);
+                    ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(w1.x, w1.y, 12, 0, Math.PI * 2); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(w2.x, w2.y, 12, 0, Math.PI * 2); ctx.stroke();
+                    drawBox3D(roll, 30, 0, 17, 16, 2, 'rgba(59,130,246,0.45)', '#60a5fa', W, H);
+                    drawBox3D(roll + 55, 28, 0, 10, 15, 2, 'rgba(59,130,246,0.45)', '#60a5fa', W, H);
+                    drawBox3D(roll - 120, 4, 0, 7, 9, 9, 'rgba(59,130,246,0.55)', '#93c5fd', W, H);
+                    callout3D(roll, 36, 0, 55, -24, 'Ф.5 Т-пластина стыка + Ф.6', '#60a5fa', W, H);
+                    callout3D(roll + 55, 34, 0, 55, -4, 'Ф.4 Пластина под дугу К.3', '#93c5fd', W, H);
+                    callout3D(roll - 120, 4, 0, -150, -14, 'Ф.14 Заглушка 50х25', '#cbd5e1', W, H);
+                    callout3D(roll + 52, -6, 0, 55, 24, 'Ф.7 Колесо Ф52 (болт Ф.8)', '#fb7185', W, H);
+                    requestAnimationFrame(drawLoop); return;
+                }
+
+                // СЦЕНА 4: Каркасный фундамент (диск К.2, 16 лучей К.3, опоры К.10, фанера М.1, D-профиль Ф.16)
+                if (activeAtlasIdx === 3 && buildTimer === null) {
+                    const liftF = Math.sin(Date.now() * 0.0018) * 10 + 14;
+                    for (let r = 0; r < 16; r++) {
+                        const a = (r / 16) * Math.PI * 2;
+                        const pIn = proj(Math.cos(a) * 18, -10, Math.sin(a) * 18, W, H);
+                        const pOut = proj(Math.cos(a) * 118, -10, Math.sin(a) * 118, W, H);
+                        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.moveTo(pIn.x, pIn.y); ctx.lineTo(pOut.x, pOut.y); ctx.stroke();
+                        const pLeg = proj(Math.cos(a) * 102, -32, Math.sin(a) * 102, W, H);
+                        const pTop = proj(Math.cos(a) * 102, -10, Math.sin(a) * 102, W, H);
+                        ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.4;
+                        ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pLeg.x, pLeg.y); ctx.stroke();
+                        ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(pLeg.x, pLeg.y, 4, 0, Math.PI * 2); ctx.fill();
+                    }
+                    drawDrum3D(-13, 6, 22, 0, 'rgba(229,199,107,0.35)', '#e5c76b', W, H);
+                    // Поднимающийся сектор фанеры М.1 + зелёный D-профиль Ф.16
+                    ctx.fillStyle = 'rgba(180,120,80,0.45)'; ctx.strokeStyle = '#e5c76b'; ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    const p0 = proj(0, 6 + liftF, 0, W, H), p1 = proj(115, 6 + liftF, -22, W, H), p2 = proj(115, 6 + liftF, 22, W, H);
+                    ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+                    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.4; ctx.beginPath();
+                    for (let i = 0; i <= 48; i++) {
+                        const a = (i / 48) * Math.PI * 2;
+                        const pt = proj(Math.cos(a) * 118, -6, Math.sin(a) * 118, W, H);
+                        i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.stroke();
+                    callout3D(110, 6 + liftF, 0, 42, -20, 'М.1 / М.2 Сектор фанеры + Ф.7 (1мм)', '#e5c76b', W, H);
+                    callout3D(0, -10, 118, 45, 6, 'Ф.16 D-уплотнитель контура', '#4ade80', W, H);
+                    callout3D(102, -32, 0, 48, 22, 'К.10 Опора М16 + обрезка в луч', '#60a5fa', W, H);
+                    requestAnimationFrame(drawLoop); return;
+                }
+
+                // СЦЕНА 5: Гриль-стол Ø1460, Вытяжной зонт, Шибер, Дымоход и Дымосос
+                if (activeAtlasIdx === 4 && buildTimer === null) {
+                    drawBox3D(0, -32, 0, 18, 22, 18, 'rgba(148,163,184,0.28)', '#cbd5e1', W, H);
+                    drawDrum3D(-12, 5, 58, 0, 'rgba(180,120,80,0.45)', '#e5c76b', W, H);
+                    drawDrum3D(16, 22, 36, 0, 'rgba(148,163,184,0.22)', '#94a3b8', W, H);
+                    drawDrum3D(40, 10, 14, 0, 'rgba(251,113,133,0.45)', '#fb7185', W, H);
+                    drawDrum3D(52, 48, 12, 0, 'rgba(148,163,184,0.32)', '#cbd5e1', W, H);
+                    drawDrum3D(84, 5, 32, 0, 'rgba(229,199,107,0.35)', '#e5c76b', W, H);
+                    drawDrum3D(102, 18, 18, 0, 'rgba(229,199,107,0.45)', '#e5c76b', W, H);
+                    callout3D(18, 110, 0, 58, -12, 'Дымосос + переходник', '#e5c76b', W, H);
+                    callout3D(32, 86, 0, 55, 2, 'Диск-уплотнитель + юбка', '#f1f5f9', W, H);
+                    callout3D(14, 45, 0, 68, 14, 'Шибер (выставить ДО затяжки!)', '#fb7185', W, H);
+                    callout3D(58, -10, 0, 45, 24, 'Гриль-стол Ø1460 (H=860 мм)', '#cbd5e1', W, H);
+                    requestAnimationFrame(drawLoop); return;
+                }
+
+                // СЦЕНА 6: Приточно-вытяжной клапан Ø300 (4 слоя взрыв-схемы по чертежу стр. 34/42)
+                if (activeAtlasIdx === 5 && buildTimer === null) {
+                    const sep = Math.sin(Date.now() * 0.0018) * 14 + 28;
+                    drawBox3D(-sep * 1.4, 15, 0, 3, 56, 38, 'rgba(148,163,184,0.18)', '#cbd5e1', W, H);
+                    drawDrum3D(15, 3, 34, 8, 'rgba(251,113,133,0.42)', '#fb7185', W, H);
+                    drawBox3D(sep * 0.7, 15, 0, 3, 34, 34, 'rgba(229,199,107,0.35)', '#e5c76b', W, H);
+                    drawBox3D(sep * 1.5, 15, 0, 3, 34, 34, 'rgba(251,113,133,0.28)', '#fb7185', W, H);
+                    callout3D(-sep * 1.4, 52, 0, -145, -18, 'М.1* Лепесток с вырезом', '#cbd5e1', W, H);
+                    callout3D(0, 38, 0, -25, -36, 'Крыльчатка клапана Ø245', '#fb7185', W, H);
+                    callout3D(sep * 0.7, 38, 0, 48, -14, 'Кольца Ø300/250 + 8 винтов М5', '#e5c76b', W, H);
+                    callout3D(sep * 1.5, -6, 0, 45, 22, 'Ручка круглая М6 + болт М6х12', '#60a5fa', W, H);
+                    requestAnimationFrame(drawLoop); return;
+                }
+
+                // ОБЩИЙ 3D-РЕЖИМ ПОЛНОГО КУПОЛА (при нажатии «Оживить сборку 3D»)
+                if (buildProgress > 0.2) {
+                    ctx.strokeStyle = '#e5c76b'; ctx.lineWidth = 2.6; ctx.beginPath();
+                    for (let i = 0; i <= 64; i++) {
+                        const a = (i / 64) * Math.PI * 2;
+                        const pt = proj(Math.cos(a) * R, 0, Math.sin(a) * R, W, H);
+                        i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.stroke();
+                }
+                const totalRibs = 16;
+                for (let r = 0; r < totalRibs; r++) {
+                    const isMovable = r >= 8;
+                    if (!isMovable && buildProgress < 1.2) continue;
+                    if (isMovable && buildProgress < 2.2) continue;
+                    const baseA = (r / totalRibs) * Math.PI * 2 + (isMovable ? openAngle : 0);
+                    const nextA = ((r + 1) / totalRibs) * Math.PI * 2 + (isMovable ? openAngle : 0);
+                    if (buildProgress > 3.2 && r !== 7 && r !== 15) {
+                        ctx.fillStyle = isMovable ? 'rgba(229,199,107,0.14)' : 'rgba(148,163,184,0.11)';
+                        ctx.beginPath();
+                        for (let s = 0; s <= 12; s++) {
+                            const phi = (s / 12) * (Math.PI * 0.46);
+                            const p = proj(Math.cos(baseA) * Math.cos(phi) * R, Math.sin(phi) * R, Math.sin(baseA) * Math.cos(phi) * R, W, H);
+                            s === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+                        }
+                        for (let s = 12; s >= 0; s--) {
+                            const phi = (s / 12) * (Math.PI * 0.46);
+                            const p = proj(Math.cos(nextA) * Math.cos(phi) * R, Math.sin(phi) * R, Math.sin(nextA) * Math.cos(phi) * R, W, H);
+                            ctx.lineTo(p.x, p.y);
+                        }
+                        ctx.closePath(); ctx.fill();
+                    }
+                    ctx.strokeStyle = isMovable ? '#fb7185' : '#f1f5f9';
+                    ctx.lineWidth = (r === 0 || r === 7 || r === 8 || r === 15) ? 2.4 : 1.4;
+                    ctx.beginPath();
+                    for (let s = 0; s <= 18; s++) {
+                        const phi = (s / 18) * (Math.PI * 0.46);
+                        const pt = proj(Math.cos(baseA) * Math.cos(phi) * R, Math.sin(phi) * R, Math.sin(baseA) * Math.cos(phi) * R, W, H);
+                        s === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.stroke();
+                }
+                if (buildProgress > 4.2) {
+                    const topY = Math.sin(Math.PI * 0.46) * R;
+                    drawDrum3D(topY - 6, 12, R * 0.14, 8, 'rgba(229,199,107,0.32)', '#e5c76b', W, H);
+                }
+                requestAnimationFrame(drawLoop);
+            }
+            requestAnimationFrame(drawLoop);
+        })();
 
         function selectAssemblyModel(modelKey, btn) {
             currentModel = modelKey;

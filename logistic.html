@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CUPOL365 — Логистика ТК ПЭК и Бланки</title>
+    <title>CUPOL365 - Логистика ТК ПЭК и Бланки</title>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
@@ -105,9 +105,9 @@
                 <p style="font-size:13px; color:var(--text-muted);">Пространство для правил и новостей логистики, генератор безошибочных заявок для чатов «Адресные доставки» и «Заявки по договорам», регламенты ТК ПЭК и бланки А4.</p>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit;" onclick="toggleLogEditor()">+ Опубликовать правило / новость</button>
+                <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit;" onclick="toggleLogEditor()">+ Добавить правило / новость</button>
                 <a href="constructor.html" class="btn-gold">Бланки ПЭК А4 →</a>
-                <button type="button" class="btn-gold" style="background:transparent; cursor:pointer; font-family:inherit;" onclick="exportVaultFromLog(this)">⬇ Сохранить в data-vault.js</button>
+                <button type="button" class="btn-gold" style="background:var(--gold-accent); color:#0b0f19; cursor:pointer; font-family:inherit;" onclick="publishLogisticsAll(this)">Опубликовать</button>
             </div>
         </div>
 
@@ -151,11 +151,115 @@
 
         <!-- ДОСКА ПУБЛИКАЦИЙ И НОВОСТЕЙ ЮЛИИ -->
         <div id="logDynamicHost" class="cargo-grid" style="margin-bottom:26px;"></div>
+        <section style="background:rgba(20,28,47,0.88); border:1px dashed var(--gold-accent); padding:24px; margin-bottom:26px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                <div>
+                    <span style="display:inline-block; background:var(--gold-accent); color:#0b0f19; font-size:10.5px; letter-spacing:1.2px; padding:3px 9px; margin-right:8px;">DEMO</span>
+                    <span style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px;">Единое хранилище накладных и грузовых мест</span>
+                    <h2 style="font-size:19px; margin-top:5px;">Реестр отгрузок ПЭК / СДЭК (автосвязь со скриптами Radist.Online)</h2>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <span id="shipCloudMsg" style="font-size:12px; color:var(--gold-accent);"></span>
+                    <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit; background:var(--gold-accent); color:#0b0f19;" onclick="syncShipmentsToCloud()">Опубликовать</button>
+                    <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit;" onclick="const b=document.getElementById('bulkBitrixBox'); b.style.display=b.style.display==='none'?'block':'none';">📥 Массовый импорт из Битрикс24</button>
+                    <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit;" onclick="const f=document.getElementById('shipRegForm'); f.style.display=f.style.display==='none'?'block':'none';">+ Добавить накладную</button>
+                </div>
+            </div>
+            <div id="bulkBitrixBox" style="display:none; background:#070a12; border:1px solid var(--gold-accent); padding:18px; margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <div style="font-size:12px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1px;">Пакетный разбор истории чата Битрикс24 (с проверкой по Реестру)</div>
+                    <button type="button" onclick="document.getElementById('bulkBitrixBox').style.display='none'" style="background:none; border:1px solid rgba(251,113,133,0.4); color:var(--rose-accent); padding:2px 8px; cursor:pointer;">✕</button>
+                </div>
+                <textarea id="bulkRawText" rows="5" placeholder="Выделите в беседе Битрикс24 сообщения за 2–6 месяцев (Ctrl+C) и вставьте сюда (Ctrl+V). Парсер сам очистит время, имена отправителей, найдёт треки ПЭК/СДЭК и сверит договоры с Excel-реестром..." style="width:100%; background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:10px; font-size:12.5px; font-family:inherit; margin-bottom:10px; outline:none;"></textarea>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+                    <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit;" onclick="previewBulkBitrix()">🔍 Распознать и проверить перед загрузкой</button>
+                    <span id="bulkStatText" style="font-size:12.5px; color:var(--text-muted);"></span>
+                </div>
+                <div id="bulkPreviewArea" style="display:none;">
+                    <div style="max-height:320px; overflow:auto; border:1px solid var(--border-color); margin-bottom:12px;">
+                        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                            <thead><tr style="background:#0f172a; color:var(--gold-accent); text-align:left;"><th style="padding:7px;">Договор / Город</th><th style="padding:7px;">ТК</th><th style="padding:7px;">Трек-номер</th><th style="padding:7px;">Цена</th><th style="padding:7px;">Состав мест</th><th style="padding:7px;">Сверка с Реестром</th><th style="padding:7px;"></th></tr></thead>
+                            <tbody id="bulkPreviewBody"></tbody>
+                        </table>
+                    </div>
+                    <button type="button" class="btn-gold" style="background:var(--gold-accent); color:#0b0f19; cursor:pointer; font-family:inherit;" onclick="commitBulkBitrix()">✓ Подтвердить и загрузить в реестр накладных</button>
+                </div>
+            </div>
+            <div id="shipRegForm" style="display:none; background:#070a12; border:1px solid var(--border-gold); padding:18px; margin-bottom:16px;">
+                <div style="margin-bottom:12px;">
+                    <label style="display:block; font-size:10.5px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:5px;">⚡ Автозаполнение полей из текста (необязательно - можно сразу заполнять поля ниже):</label>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <textarea id="srRawPaste" rows="3" placeholder="3052 Тверь&#10;4299 7858 6808&#10;1 414р (за счет заказчика)" style="flex:1; min-width:260px; background:#0f172a; border:1px solid rgba(229,199,107,0.35); color:#fff; padding:8px 10px; font-size:12.5px; font-family:inherit; outline:none;"></textarea>
+                        <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit;" onclick="parseBitrixShipment()">Распознать текст ↓</button>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 0.8fr 1.1fr; gap:10px; margin-bottom:10px;">
+                    <input type="text" id="srDeal" placeholder="№ Договора / Город *" style="background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:8px 10px; font-size:13px;">
+                    <select id="srAuthor" style="background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:8px 10px; font-size:13px;"><option value="Проскурина Юлия">Автор: Проскурина Юлия</option><option value="Ширяева Елизавета">Автор: Ширяева Елизавета</option><option value="Мигачева Ольга">Автор: Мигачева Ольга</option></select>
+                    <select id="srTk" style="background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:8px 10px; font-size:13px;"><option value="ПЭК">ТК ПЭК</option><option value="СДЭК">ТК СДЭК</option></select>
+                    <input type="text" id="srTrack" placeholder="Трек-номер *" style="background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:8px 10px; font-size:13px;">
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:10px; margin-bottom:10px;">
+                    <input type="text" id="srCost" placeholder="Стоимость (напр. 1 414 ₽)" style="background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:8px 10px; font-size:13px;">
+                    <select id="srSender" style="background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:8px 10px; font-size:13px;">
+                        <option value="ООО «ЗКК» (основная отгрузка)">Отправитель: ООО «ЗКК» (основная отгрузка)</option>
+                        <option value="ИП Гутфройнд В.В. (таможня / СНГ)">Отправитель: ИП Гутфройнд В.В. (таможня / СНГ)</option>
+                        <option value="Прокопьев Владимир Сергеевич (отгрузка за наличные)">Отправитель: Прокопьев В.С. (отгрузка за наличные)</option>
+                    </select>
+                    <div id="srPdfDropZone"
+                         onclick="document.getElementById('srPdfFile').click()"
+                         ondragover="event.preventDefault(); this.style.borderColor='var(--gold-accent)'; this.style.background='rgba(229,199,107,0.14)';"
+                         ondragleave="this.style.borderColor='rgba(229,199,107,0.45)'; this.style.background='#0f172a';"
+                         ondrop="event.preventDefault(); this.style.borderColor='rgba(229,199,107,0.45)'; this.style.background='#0f172a'; handleShipPdfDrop(event.dataTransfer.files[0]);"
+                         style="background:#0f172a; border:1px dashed rgba(229,199,107,0.45); color:var(--gold-accent); padding:7px 10px; font-size:12px; cursor:pointer; text-align:center; transition:0.25s;">
+                        <input type="file" id="srPdfFile" accept=".pdf,image/*" style="display:none;" onchange="handleShipPdfDrop(this.files[0])">
+                        <span id="srPdfDropLabel">📎 Перетащите PDF / скан накладной или нажмите</span>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end;">
+                    <textarea id="srCargo" rows="2" placeholder="Состав мест (1 место купол+фундамент, 2 место гриль...)" style="background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:8px 10px; font-size:13px; font-family:inherit;"></textarea>
+                    <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit; padding:10px 16px;" onclick="addShipmentEntry()">Сохранить ✓</button>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                <input type="text" id="srSearch" placeholder="Поиск по № договора (3064, 3052, СЗ 255), треку или составу мест..." oninput="renderShipRegistry()" style="flex:1; min-width:260px; background:#070a12; border:1px solid var(--border-gold); color:#fff; padding:10px 14px; font-size:13.5px; outline:none;">
+                <select id="srFilterCat" onchange="renderShipRegistry()" style="background:#070a12; border:1px solid var(--border-color); color:var(--gold-accent); padding:10px 12px; font-size:13px; outline:none;">
+                    <option value="ALL">Все категории</option><option value="Основная отгрузка">Основная отгрузка</option><option value="ДОП к договору">ДОП к договору</option><option value="Рекламация / Досыл">Рекламация / Досыл</option>
+                </select>
+                <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit; background:transparent;" onclick="sortShipmentsByDate()" title="Выстроить все карточки от свежих к ранним">⇅ По дате</button>
+                <button type="button" class="btn-gold" style="cursor:pointer; font-family:inherit;" onclick="document.getElementById('batchPdfInp').click()" title="Система сама прочитает трек-номер внутри каждого PDF и покажет предпросмотр перед привязкой">📎 Привязать квитки PDF пачкой</button>
+                <input type="file" id="batchPdfInp" accept=".pdf" multiple style="display:none;" onchange="previewBatchPdfs(this.files)">
+            </div>
+            <div id="batchPdfReviewBox" style="display:none; background:#070a12; border:1px solid var(--gold-accent); padding:16px; margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <div id="batchPdfStatus" style="font-size:12px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:0.8px;">Проверка PDF-квитков...</div>
+                    <button type="button" onclick="document.getElementById('batchPdfReviewBox').style.display='none'" style="background:none; border:1px solid rgba(251,113,133,0.4); color:var(--rose-accent); padding:2px 8px; cursor:pointer;">✕</button>
+                </div>
+                <div style="max-height:280px; overflow:auto; border:1px solid var(--border-color); margin-bottom:10px;">
+                    <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                        <thead><tr style="background:#0f172a; color:var(--gold-accent); text-align:left;"><th style="padding:6px;">Файл PDF</th><th style="padding:6px;">Считанный трек из PDF</th><th style="padding:6px;">Карточка в реестре</th><th style="padding:6px;">Предпросмотр</th></tr></thead>
+                        <tbody id="batchPdfReviewBody"></tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn-gold" style="background:var(--gold-accent); color:#0b0f19; cursor:pointer; font-family:inherit;" onclick="commitBatchPdfs()">✓ Подтвердить и пришить к карточкам</button>
+            </div>
+            <div id="pdfViewerModal" style="display:none; position:fixed; inset:0; background:rgba(5,8,16,0.9); z-index:995; padding:24px; flex-direction:column;">
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; border:1px solid var(--gold-accent); padding:10px 16px;">
+                    <span id="pdfViewerTitle" style="font-size:13px; color:var(--gold-accent);">Предпросмотр квитка</span>
+                    <div style="display:flex; gap:8px;">
+                        <a id="pdfViewerDownload" href="#" download="kvitok.pdf" class="btn-gold" style="padding:5px 12px; font-size:12px;">⬇ Скачать PDF</a>
+                        <button type="button" onclick="closePdfViewer()" style="background:none; border:1px solid var(--rose-accent); color:var(--rose-accent); padding:5px 11px; cursor:pointer;">✕ Закрыть</button>
+                    </div>
+                </div>
+                <iframe id="pdfViewerFrame" style="flex:1; width:100%; border:1px solid var(--border-color); border-top:none; background:#1e293b;"></iframe>
+            </div>
+            <div id="shipRegList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(420px, 1fr)); gap:14px;"></div>
+        </section>
         <!-- УМНЫЙ ГЕНЕРАТОР БЕЗОШИБОЧНОЙ ЗАЯВКИ ЛОГИСТУ -->
         <section style="background:rgba(20,28,47,0.72); border:1px solid var(--border-gold); border-left:3px solid var(--rose-accent); padding:22px 24px; margin-bottom:26px;">
             <div style="font-size:11px; color:var(--rose-accent); text-transform:uppercase; letter-spacing:1.1px; margin-bottom:4px;">Защита от неполных заявок · Для менеджеров ОП и Сервиса</div>
             <h2 style="font-size:18px; color:var(--text-primary); margin-bottom:6px;">Конструктор запроса логисту (в чаты «Адресные доставки» и «Заявки по договорам»)</h2>
-            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Заполните все обязательные поля — система не даст скопировать заявку без ФИО и телефона контактного лица на месте выгрузки.</p>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Заполните все обязательные поля - система не даст скопировать заявку без ФИО и телефона контактного лица на месте выгрузки.</p>
 
             <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:12px;">
                 <div>
@@ -212,11 +316,11 @@
                         <div class="cargo-number">Положение 08.12.2026 · Доставка и хранение ПЭК</div>
                         <div class="cargo-status">Критично</div>
                     </div>
-                    <div class="cargo-detail"><strong>Бесплатное хранение в ПЭК — 2 дня:</strong> Трек-номер передаётся клиенту в течение 2 дней после отправки. При разгрузке короба на терминале вес самого крупного элемента ≤ 30 кг.</div>
-                    <div class="cargo-detail"><strong>Адресная доставка Купол365:</strong> МСК/МО, Новосибирск, Новокузнецк — 30 000 ₽ (круглые) / 35 000 ₽ (овальные). В договор стоимость доставки не включается без согласования с РОПом.</div>
+                    <div class="cargo-detail"><strong>Бесплатное хранение в ПЭК - 2 дня:</strong> Трек-номер передаётся клиенту в течение 2 дней после отправки. При разгрузке короба на терминале вес самого крупного элемента ≤ 30 кг.</div>
+                    <div class="cargo-detail"><strong>Адресная доставка Купол365:</strong> МСК/МО, Новосибирск, Новокузнецк - 30 000 ₽ (круглые) / 35 000 ₽ (овальные). В договор стоимость доставки не включается без согласования с РОПом.</div>
                 </div>
                 <div class="alert-panel">
-                    <strong>Контроль приёмки:</strong> Терминалы ПЭК вскрывают коробки для досмотра — предупреждаем клиента заранее; коммерческий акт оформляется до подписания накладной.
+                    <strong>Контроль приёмки:</strong> Терминалы ПЭК вскрывают коробки для досмотра - предупреждаем клиента заранее; коммерческий акт оформляется до подписания накладной.
                 </div>
             </article>
 
@@ -226,8 +330,8 @@
                         <div class="cargo-number">Переадресация, смена получателя и запрет выдачи</div>
                         <div class="cargo-status gold">Бланки ПЭК А4</div>
                     </div>
-                    <div class="cargo-detail"><strong>Юр. лица (ООО «ЗКК»):</strong> Заявление на переадресацию или смену получателя оформляется на бланке ООО «ЗКК» за подписью директора Муравлёва Р.В. (ЭДО или оригинал с синей печатью — факсимиле запрещено Приказом 22.09).</div>
-                    <div class="cargo-detail"><strong>Физ. лица и блокировка выдачи:</strong> При неоплате остатка ставится запрет выдачи до прибытия на терминал. Снятие запрета — только после получения чека/ПП.</div>
+                    <div class="cargo-detail"><strong>Юр. лица (ООО «ЗКК»):</strong> Заявление на переадресацию или смену получателя оформляется на бланке ООО «ЗКК» за подписью директора Муравлёва Р.В. (ЭДО или оригинал с синей печатью - факсимиле запрещено Приказом 22.09).</div>
+                    <div class="cargo-detail"><strong>Физ. лица и блокировка выдачи:</strong> При неоплате остатка ставится запрет выдачи до прибытия на терминал. Снятие запрета - только после получения чека/ПП.</div>
                 </div>
                 <div class="alert-panel gold">
                     <strong>Архивные прецеденты:</strong> Поручения ООО «ЗКК» №4299 7206 8051 (досмотр ПЭК) и №4299 7335 8607 (переадресация Новокузнецк, Рудокопровая 30А).
@@ -363,11 +467,12 @@
             });
         }
 
-        function exportVaultFromLog(btn) {
-            if (typeof window.exportCupolVault === 'function') window.exportCupolVault();
+        async function publishLogisticsAll(btn) {
             const old = btn.textContent;
-            btn.textContent = 'Файл data-vault.js скачан ✓';
-            setTimeout(() => btn.textContent = old, 2000);
+            btn.textContent = 'Публикация...';
+            const ok = typeof window.pushCloudVaultUp === 'function' ? await window.pushCloudVaultUp('3650') : false;
+            btn.textContent = ok ? 'Опубликовано ✓' : 'Ошибка связи';
+            setTimeout(() => btn.textContent = old, 2200);
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -381,6 +486,487 @@
             renderLogCards();
             buildLogReq();
         });
+        const defaultShipments = [
+            { id: 101, deal: '3064 Порошкино', author: 'Проскурина Юлия', cat: 'Основная отгрузка', tk: 'ПЭК', track: '4299 7424 0831', date: '14.12.2026', cost: '20 400 ₽', sender: 'ИП Гутфройнд В.В. (классическая отгрузка)', pdfName: 'pecom-3064.pdf', cargo: '1 место купол+фундамент\n2 место гриль\n3 место узел' },
+            { id: 102, deal: '3052 Тверь', author: 'Проскурина Юлия', cat: 'Основная отгрузка', tk: 'ПЭК', track: '4299 7858 6808', date: '16.12.2026', cost: '1 414 ₽ (за счёт заказчика)', sender: 'Сами увозим (отправка от ООО «ЗКК»)', pdfName: 'pecom-3052.pdf', cargo: 'Основной комплект по договору 3052' },
+            { id: 103, deal: '2854 Ступино', author: 'Проскурина Юлия', cat: 'ДОП к договору', tk: 'ПЭК', track: '4299 7960 8800', date: '14.12.2026', cost: '1 314 ₽', sender: 'Отправка от физ. лица, увозим своими силами', pdfName: 'pecom-2854.pdf', cargo: 'Дымосос к заказу 2854' },
+            { id: 104, deal: '2983 (косяки)', author: 'Ширяева Елизавета', cat: 'Рекламация / Досыл', tk: 'ПЭК', track: '4299 7649 9654', date: '16.12.2026', cost: '1 479 ₽', sender: 'Отправка от физ. лица (наличные)', pdfName: 'pecom-2983.pdf', cargo: 'Нижний ярус направляющих для штор увеличенный на 15 см (8017)' },
+            { id: 105, deal: 'СЗ 255 (косяки)', author: 'Ширяева Елизавета', cat: 'Рекламация / Досыл', tk: 'СДЭК', track: '10365128845', date: '16.12.2026', cost: '1 200,00 ₽', sender: 'Отправка на монтажника (ИП Гутфройнд В.В.)', pdfName: 'barcode-10365128845.pdf', cargo: 'Краска (отправка на монтажника)' }
+        ];
+        function getShipRegistry() {
+            const vSh = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.shipments) ? window.CUPOL_VAULT_DEFAULT.shipments : defaultShipments;
+            return JSON.parse(localStorage.getItem('cupol_shipments_reg') || 'null') || vSh;
+        }
+
+        function parseBitrixShipment() {
+            const raw = (document.getElementById('srRawPaste').value || '').trim();
+            if (!raw) return;
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            document.getElementById('srTk').value = (/сдэк|cdek/i.test(raw) || /\b\d{10,11}\b/.test(raw)) ? 'СДЭК' : 'ПЭК';
+            if (lines[0]) document.getElementById('srDeal').value = lines[0].replace(/пэк|сдэк/gi, '').trim();
+            const trk = raw.match(/\b4299[\s-]?\d{4}[\s-]?\d{4}\b/) || raw.match(/\b\d{10,12}\b/);
+            if (trk) document.getElementById('srTrack').value = trk[0];
+            const costL = lines.find(l => /\d[\d\s.,]*[₽рР]/i.test(l));
+            if (costL) document.getElementById('srCost').value = costL;
+            if (/наличн|физ|прокопьев/i.test(raw)) document.getElementById('srSender').value = 'Прокопьев Владимир Сергеевич (отгрузка за наличные)';
+            else if (/тамож|снг|гутфройнд/i.test(raw)) document.getElementById('srSender').value = 'ИП Гутфройнд В.В. (таможня / СНГ)';
+            else document.getElementById('srSender').value = 'ООО «ЗКК» (основная отгрузка)';
+            const bodyL = lines.slice(1).filter(l => l !== (trk && trk[0]) && l !== costL);
+            if (bodyL.length) document.getElementById('srCargo').value = bodyL.join('\n');
+        }
+        function handleShipPdfDrop(file) {
+            if (!file) return;
+            window._droppedShipPdf = file;
+            const lbl = document.getElementById('srPdfDropLabel');
+            if (lbl) lbl.textContent = '✓ Файл: ' + file.name;
+            const trkMatch = file.name.match(/(\d{10,12})/);
+            const trkInp = document.getElementById('srTrack');
+            if (trkMatch && trkInp && !trkInp.value.trim()) {
+                trkInp.value = trkMatch[1].replace(/(\d{4})(?=\d)/g, '$1 ');
+            }
+        }
+        window.addEventListener('dragover', e => e.preventDefault());
+        window.addEventListener('drop', e => {
+            if (e.target.id !== 'srPdfDropZone' && !e.target.closest('#srPdfDropZone')) e.preventDefault();
+        });
+
+        function addShipmentEntry() {
+            const deal = document.getElementById('srDeal').value.trim();
+            const author = document.getElementById('srAuthor').value;
+            const cat = /косяк|реклам|досыл/i.test(deal) ? 'Рекламация / Досыл' : (/\d+\.\d+/.test(deal) ? 'ДОП к договору' : 'Основная отгрузка');
+            const tk = document.getElementById('srTk').value;
+            const track = document.getElementById('srTrack').value.trim();
+            const cost = document.getElementById('srCost').value.trim() || 'По тарифу ТК';
+            const sender = document.getElementById('srSender').value;
+            const cargo = document.getElementById('srCargo').value.trim() || 'Комплектация по спецификации';
+            const fInp = document.getElementById('srPdfFile');
+            const fObj = window._droppedShipPdf || (fInp && fInp.files && fInp.files[0]);
+            if (!deal || !track) { alert('Укажите № договора и трек-номер.'); return; }
+            const saveDone = (pdfName, pdfData) => {
+                const list = getShipRegistry();
+                list.unshift({ id: Date.now(), deal, author, cat, tk, track, date: new Date().toLocaleDateString('ru-RU'), cost, sender, cargo, pdfName, pdfData });
+                localStorage.setItem('cupol_shipments_reg', JSON.stringify(list));
+                ['srRawPaste','srDeal','srTrack','srCost','srCargo'].forEach(id => document.getElementById(id).value = '');
+                if (fInp) fInp.value = '';
+                window._droppedShipPdf = null;
+                const lbl = document.getElementById('srPdfDropLabel');
+                if (lbl) lbl.textContent = '📎 Перетащите PDF / скан накладной или нажмите';
+                renderShipRegistry();
+            };
+            if (fObj && fObj.size < 1800000) {
+                const r = new FileReader();
+                r.onload = () => saveDone(fObj.name, r.result);
+                r.readAsDataURL(fObj);
+            } else { saveDone(fObj ? fObj.name : '', ''); }
+        }
+
+        function canAdminEditShipments() {
+            try {
+                const u = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+                return Boolean(u && (u.role === 'sysadmin' || u.id === 'st_3'));
+            } catch (e) { return false; }
+        }
+
+        function deleteShipmentEntry(id) {
+            if (!canAdminEditShipments()) return;
+            if (!confirm('Удалить эту накладную из реестра?')) return;
+            localStorage.setItem('cupol_shipments_reg', JSON.stringify(getShipRegistry().filter(x => x.id !== id)));
+            renderShipRegistry();
+        }
+
+        function saveEditedShipment(id) {
+            if (!canAdminEditShipments()) return;
+            const list = getShipRegistry();
+            const idx = list.findIndex(x => x.id === id);
+            if (idx < 0) return;
+            const deal = document.getElementById(`edDeal_${id}`).value.trim();
+            const tk = document.getElementById(`edTk_${id}`).value;
+            const rawIso = document.getElementById(`edDate_${id}`).value.trim();
+            const date = rawIso ? rawIso.split('-').reverse().join('.') : list[idx].date;
+            const track = document.getElementById(`edTrack_${id}`).value.trim();
+            const cost = document.getElementById(`edCost_${id}`).value.trim();
+            const sender = document.getElementById(`edSender_${id}`).value.trim();
+            const cargo = document.getElementById(`edCargo_${id}`).value.trim();
+            const pdfFile = document.getElementById(`edPdf_${id}`)?.files?.[0];
+            if (!deal || !track) { alert('Договор и трек-номер не могут быть пустыми.'); return; }
+            const cat = /косяк|реклам|досыл/i.test(deal) ? 'Рекламация / Досыл' : (/\d+\.\d+/.test(deal) ? 'ДОП к договору' : 'Основная отгрузка');
+
+            const commitEdit = (pdfName, pdfData) => {
+                list[idx] = { ...list[idx], deal, cat, tk, date, track, cost, sender, cargo, pdfName, pdfData };
+                localStorage.setItem('cupol_shipments_reg', JSON.stringify(list));
+                window._editingShipId = null;
+                sortShipmentsByDate();
+            };
+            if (pdfFile) {
+                const reader = new FileReader();
+                reader.onload = ev => commitEdit(pdfFile.name, ev.target.result);
+                reader.readAsDataURL(pdfFile);
+            } else {
+                commitEdit(list[idx].pdfName || '', list[idx].pdfData || '');
+            }
+        }
+
+        window._pendingPdfMatches = [];
+
+        function openPdfViewer(title, dataUrl, fileName) {
+            const modal = document.getElementById('pdfViewerModal');
+            document.getElementById('pdfViewerTitle').textContent = title || fileName || 'Предпросмотр квитка';
+            const dl = document.getElementById('pdfViewerDownload');
+            dl.href = dataUrl;
+            dl.download = fileName || 'kvitok.pdf';
+            document.getElementById('pdfViewerFrame').src = dataUrl;
+            modal.style.display = 'flex';
+        }
+
+        function closePdfViewer() {
+            document.getElementById('pdfViewerModal').style.display = 'none';
+            document.getElementById('pdfViewerFrame').src = '';
+        }
+
+        function openCardPdf(id) {
+            const s = getShipRegistry().find(x => x.id === id);
+            if (!s || !s.pdfData) return;
+            openPdfViewer(`Квиток по договору № ${s.deal} · Трек ${s.track}`, s.pdfData, s.pdfName || 'kvitok.pdf');
+        }
+
+        async function extractPdfText(arrayBuffer) {
+            try {
+                if (!window.pdfjsLib) return '';
+                pdfjsLib.GlobalWorkerOptions.workerSrc = '[ВСТАВЬ_ССЫЛКУ_PDF_WORKER]';
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = '';
+                for (let p = 1; p <= Math.min(pdf.numPages, 3); p++) {
+                    const page = await pdf.getPage(p);
+                    const content = await page.getTextContent();
+                    fullText += ' ' + content.items.map(it => it.str).join(' ');
+                }
+                return fullText;
+            } catch (e) { return ''; }
+        }
+
+        async function previewBatchPdfs(files) {
+            const arr = Array.from(files || []);
+            if (!arr.length) return;
+            const box = document.getElementById('batchPdfReviewBox');
+            const st = document.getElementById('batchPdfStatus');
+            const body = document.getElementById('batchPdfReviewBody');
+            box.style.display = 'block';
+            st.textContent = `⏳ Считываю текст внутри ${arr.length} PDF-квитков...`;
+            body.innerHTML = '';
+
+            const list = getShipRegistry();
+            const results = [];
+
+            for (const file of arr) {
+                const buf = await file.arrayBuffer();
+                const dataUrl = await new Promise(res => {
+                    const r = new FileReader();
+                    r.onload = e => res(e.target.result);
+                    r.readAsDataURL(file);
+                });
+                const insideText = await extractPdfText(buf);
+                const haystack = `${file.name} ${insideText}`;
+                const compactHay = haystack.replace(/[\s-]+/g, '');
+
+                let matchedCard = list.find(s => {
+                    const trk = String(s.track || '').replace(/\D/g, '');
+                    return trk.length >= 8 && compactHay.includes(trk);
+                });
+                if (!matchedCard) {
+                    matchedCard = list.find(s => {
+                        const dm = String(s.deal || '').match(/\b(\d{4}(?:[.,]\d+)?)\b/);
+                        return dm && new RegExp('(^|[^\\d])' + dm[1].replace('.', '[.,]') + '(?!\\d)').test(haystack);
+                    });
+                }
+                const trkFound = (compactHay.match(/4299\d{8}|\b10\d{9}\b/) || ['не распознан'])[0];
+                results.push({ fileName: file.name, dataUrl, trkFound, cardId: matchedCard ? matchedCard.id : null });
+            }
+
+            window._pendingPdfMatches = results;
+            const okCnt = results.filter(r => r.cardId).length;
+            st.textContent = `Готово: найдено совпадений ${okCnt} из ${results.length} файлов (проверьте перед привязкой)`;
+
+            body.innerHTML = results.map((r, i) => `
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
+                    <td style="padding:6px; color:#cbd5e1;">${r.fileName}</td>
+                    <td style="padding:6px; color:var(--gold-accent);">${r.trkFound}</td>
+                    <td style="padding:6px;">
+                        <select onchange="window._pendingPdfMatches[${i}].cardId = this.value ? Number(this.value) : null" style="background:#0f172a; border:1px solid ${r.cardId ? 'var(--gold-accent)' : 'var(--rose-accent)'}; color:#fff; padding:4px 6px; font-size:11.5px; max-width:240px;">
+                            <option value="">-- Не привязывать --</option>
+                            ${list.map(s => `<option value="${s.id}" ${s.id === r.cardId ? 'selected' : ''}>№ ${s.deal} · ${s.track} (${s.date})</option>`).join('')}
+                        </select>
+                    </td>
+                    <td style="padding:6px;"><button type="button" onclick="openPdfViewer('${r.fileName.replace(/'/g, '')}', window._pendingPdfMatches[${i}].dataUrl, '${r.fileName.replace(/'/g, '')}')" style="background:none; border:1px solid var(--border-color); color:var(--gold-accent); padding:3px 8px; cursor:pointer; font-size:11px;">👁 Открыть</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function commitBatchPdfs() {
+            const list = getShipRegistry();
+            let applied = 0;
+            (window._pendingPdfMatches || []).forEach(m => {
+                if (!m.cardId) return;
+                const card = list.find(s => s.id === m.cardId);
+                if (card) { card.pdfName = m.fileName; card.pdfData = m.dataUrl; applied++; }
+            });
+            localStorage.setItem('cupol_shipments_reg', JSON.stringify(list));
+            document.getElementById('batchPdfReviewBox').style.display = 'none';
+            renderShipRegistry();
+            alert(`✓ Привязано квитанций: ${applied}`);
+        }
+
+        function renderShipRegistry() {
+            const isAdmin = canAdminEditShipments();
+            const q = (document.getElementById('srSearch').value || '').toLowerCase().trim();
+            const fCat = document.getElementById('srFilterCat').value;
+            const items = getShipRegistry().filter(s => (fCat === 'ALL' || s.cat === fCat) && (!q || (s.deal + ' ' + s.track + ' ' + s.cargo + ' ' + (s.sender || '')).toLowerCase().includes(q)));
+            document.getElementById('shipRegList').innerHTML = items.map(s => {
+                if (isAdmin && window._editingShipId === s.id) {
+                    const dm = String(s.date || '').match(/(\d{2})\.(\d{2})\.(\d{4})/);
+                    const isoDate = dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : '';
+                    return `<div style="background:#0f172a; border:1px solid var(--gold-accent); padding:15px 17px;">
+                        <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; margin-bottom:8px;">✎ Редактирование накладной</div>
+                        <div style="display:grid; grid-template-columns:1.2fr 0.65fr 1fr; gap:8px; margin-bottom:8px;">
+                            <input id="edDeal_${s.id}" value="${(s.deal || '').replace(/"/g, '&quot;')}" placeholder="№ Договора / Город" style="width:100%; min-width:0; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:6px 8px; font-size:12.5px;">
+                            <select id="edTk_${s.id}" style="width:100%; min-width:0; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:6px 8px; font-size:12.5px;"><option value="ПЭК" ${s.tk==='ПЭК'?'selected':''}>ПЭК</option><option value="СДЭК" ${s.tk==='СДЭК'?'selected':''}>СДЭК</option></select>
+                            <input type="date" id="edDate_${s.id}" value="${isoDate}" style="width:100%; min-width:0; color-scheme:dark; background:#070a12; border:1px solid var(--gold-accent); color:var(--gold-accent); padding:5px 7px; font-size:12px;">
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                            <input id="edTrack_${s.id}" value="${(s.track || '').replace(/"/g, '&quot;')}" placeholder="Трек-номер" style="width:100%; min-width:0; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:6px 8px; font-size:12.5px;">
+                            <input id="edCost_${s.id}" value="${(s.cost || '').replace(/"/g, '&quot;')}" placeholder="Стоимость" style="width:100%; min-width:0; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:6px 8px; font-size:12.5px;">
+                        </div>
+                        <input id="edSender_${s.id}" value="${(s.sender || '').replace(/"/g, '&quot;')}" placeholder="Отправитель" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:6px 8px; font-size:12.5px; margin-bottom:8px;">
+                        <textarea id="edCargo_${s.id}" rows="3" style="width:100%; background:#070a12; border:1px solid var(--border-color); color:#fff; padding:6px 8px; font-size:12.5px; font-family:inherit; margin-bottom:8px;">${s.cargo || ''}</textarea>
+                        <div style="margin-bottom:10px; font-size:11.5px; color:var(--text-muted);">Квиток PDF: <input type="file" id="edPdf_${s.id}" accept=".pdf" style="color:#cbd5e1; font-size:11.5px;"> ${s.pdfName ? `(${s.pdfName})` : ''}</div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn-gold" style="padding:5px 12px; font-size:11.5px; cursor:pointer; font-family:inherit;" onclick="saveEditedShipment(${s.id})">Сохранить ✓</button>
+                            <button type="button" onclick="window._editingShipId=null; renderShipRegistry();" style="background:none; border:1px solid var(--border-color); color:var(--text-muted); padding:5px 10px; font-size:11.5px; cursor:pointer;">Отмена</button>
+                        </div>
+                    </div>`;
+                }
+                const reg = JSON.parse(localStorage.getItem('cupol_excel_registry') || 'null');
+                const regRows = (reg && Array.isArray(reg.rows)) ? reg.rows : [];
+                const numM = String(s.deal || '').match(/\d+(?:[.,]\d+)?/);
+                const regHit = numM ? regRows.find(r => new RegExp('(^|[^\\d])' + numM[0].replace('.', '\\.') + '(?!\\d)').test(String(r.num || ''))) : null;
+                const debtVal = regHit ? Number(regHit.debt || 0) : null;
+                const payBadge = regHit
+                    ? (debtVal !== 0
+                        ? `<span style="font-size:11px; color:var(--rose-accent); border:1px solid rgba(251,113,133,0.45); background:rgba(251,113,133,0.09); padding:2px 8px;">🔒 Блокировка ПЭК · Остаток ${debtVal.toLocaleString('ru-RU')} ₽</span>`
+                        : `<span style="font-size:11px; color:var(--gold-accent); border:1px solid rgba(229,199,107,0.35); padding:2px 8px;">✓ Оплачено 100%</span>`)
+                    : '';
+                const doneBadge = s.dispatched
+                    ? `<span style="font-size:11px; color:#6ee7b7; border:1px solid rgba(52,211,153,0.4); padding:2px 8px;">✓ Разнесено в Radist</span>`
+                    : `<span style="font-size:11px; color:var(--gold-accent); border:1px dashed rgba(229,199,107,0.4); padding:2px 8px;">⏳ Ожидает разноса</span>`;
+
+                const adminBtns = isAdmin
+                    ? `<button type="button" onclick="window._editingShipId=${s.id}; renderShipRegistry();" title="Редактировать" style="background:none; border:1px solid rgba(229,199,107,0.4); color:var(--gold-accent); padding:2px 6px; cursor:pointer; line-height:1;">✎</button><button type="button" onclick="deleteShipmentEntry(${s.id})" title="Удалить" style="background:none; border:1px solid rgba(251,113,133,0.35); color:var(--rose-accent); padding:2px 6px; cursor:pointer; line-height:1;">✕</button>`
+                    : '';
+                return `<div style="background:rgba(7,10,18,0.88); border:1px solid var(--border-color); border-left:3px solid ${s.cat==='Рекламация / Досыл' ? 'var(--rose-accent)' : 'var(--gold-accent)'}; padding:16px 18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; font-size:11.5px; color:var(--gold-accent); margin-bottom:8px;">
+                            <span style="line-height:1.4;">Договор № <strong>${s.deal}</strong> · ${s.tk} (${s.date})</span>
+                            <span style="display:inline-flex; align-items:center; gap:5px; flex-shrink:0; white-space:nowrap; color:var(--text-muted); font-size:11px;">${s.cat}${adminBtns}</span>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">${doneBadge}${payBadge}</div>
+                        <div style="font-size:14.5px; color:#fff; margin-bottom:5px;">Трек: <strong>${s.track}</strong> · <span style="color:var(--gold-accent);">${s.cost}</span></div>
+                        <div style="font-size:12px; color:var(--bronze-accent); margin-bottom:8px;">Оформила: <strong style="color:#f1f5f9;">${s.author || 'Проскурина Юлия'}</strong> · ${s.sender}</div>
+                        <div style="background:rgba(20,28,47,0.65); padding:9px 11px; font-size:12.5px; white-space:pre-line; line-height:1.45;">${s.cargo}</div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:4px;">
+                        <a href="scripts-hub.html?deal=${encodeURIComponent(s.deal)}&track=${encodeURIComponent(s.track)}&tk=${encodeURIComponent(s.tk)}" class="btn-gold" style="padding:6px 12px; font-size:11.5px;">⚡ В скрипт отгрузки →</a>
+                        ${s.pdfData ? `<button type="button" onclick="openCardPdf(${s.id})" class="btn-gold" style="padding:6px 11px; font-size:11.5px; background:transparent; cursor:pointer; font-family:inherit;">👁 Квиток</button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        try {
+            const u = JSON.parse(localStorage.getItem('cupol_active_user') || 'null');
+            const sel = document.getElementById('srAuthor');
+            if (u && u.fullName && sel) {
+                if (!Array.from(sel.options).some(o => o.value === u.fullName)) sel.add(new Option('Автор: ' + u.fullName, u.fullName));
+                sel.value = u.fullName;
+            }
+        } catch (e) {}
+        window._bulkParsedItems = [];
+
+        function previewBulkBitrix() {
+            const raw = (document.getElementById('bulkRawText').value || '').trim();
+            if (!raw) return;
+            const reg = JSON.parse(localStorage.getItem('cupol_excel_registry') || 'null');
+            const regRows = (reg && Array.isArray(reg.rows)) ? reg.rows : [];
+            const existingTracks = new Set(getShipRegistry().map(s => String(s.track || '').replace(/\s+/g, '')));
+
+            const monthsMap = { янв:'01', фев:'02', мар:'03', апр:'04', мая:'05', май:'05', июн:'06', июл:'07', авг:'08', сен:'09', окт:'10', ноя:'11', дек:'12' };
+            const parseChatDate = (txt) => {
+                const s = txt.trim().toLowerCase();
+                const now = new Date();
+                const fmtD = (d) => `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
+                if (s === 'сегодня') return fmtD(now);
+                if (s === 'вчера') { const y = new Date(now); y.setDate(y.getDate() - 1); return fmtD(y); }
+                const mRu = s.match(/^(\d{1,2})\s+(янв|фев|мар|апр|мая|май|июн|июл|авг|сен|окт|ноя|дек)[а-яё]*(?:\s+(\d{4}))?/i);
+                if (mRu) return `${mRu[1].padStart(2,'0')}.${monthsMap[mRu[2].slice(0,3)]}.${mRu[3] || now.getFullYear()}`;
+                const mDot = s.match(/^(\d{1,2})\.(\d{1,2})\.(20\d{2})/);
+                if (mDot) return `${mDot[1].padStart(2,'0')}.${mDot[2].padStart(2,'0')}.${mDot[3]}`;
+                const mPdf = s.match(/(20\d{2})-(\d{2})-(\d{2})/);
+                if (mPdf) return `${mPdf[3]}.${mPdf[2]}.${mPdf[1]}`;
+                return '';
+            };
+
+            const skipFileRe = /^(\d+[\s.,]?\d*\s*(кб|мб|kb|mb)|pdf)$/i;
+            const stopBoundaryRe = /^(\d{1,2}:\d{2}|сегодня|вчера|\d{1,2}\s+(янв|фев|мар|апр|мая|май|июн|июл|авг|сен|окт|ноя|дек)[а-яё]*.*|\d{1,2}\.\d{1,2}\.\d{2,4}(\s+\d{1,2}:\d{2})?|проскурина юлия|ширяева елизавета|мигачева ольга|муравлева светлана|головачева анастасия|пересланное сообщение|\[файл\]|\[изображение\])$/i;
+
+            const rawLines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l && !skipFileRe.test(l));
+            const lines = [];
+            const lineDates = [];
+            let curChatDate = new Date().toLocaleDateString('ru-RU');
+            let pendingPdfDate = '';
+
+            rawLines.forEach(l => {
+                if (/(\.pdf$|^(pecom|pec|barcode|nakladnaya)[-_])/i.test(l)) {
+                    const pd = parseChatDate(l);
+                    if (pd) pendingPdfDate = pd;
+                    return;
+                }
+                const cd = parseChatDate(l);
+                if (cd && stopBoundaryRe.test(l)) {
+                    curChatDate = cd;
+                }
+                lines.push(l);
+                lineDates.push(pendingPdfDate || curChatDate);
+                if (!stopBoundaryRe.test(l)) pendingPdfDate = '';
+            });
+
+            const trackRe = /^(4299[\s-]?\d{4}[\s-]?\d{4}|\d{10,12})$/;
+            const trackIndices = [];
+            lines.forEach((l, i) => { if (trackRe.test(l.replace(/[.,;]+$/, ''))) trackIndices.push(i); });
+
+            const items = [];
+            trackIndices.forEach((tIdx, k) => {
+                const prevT = k > 0 ? trackIndices[k - 1] : -1;
+                let dealIdx = -1;
+                for (let j = tIdx - 1; j > prevT; j--) {
+                    if (!stopBoundaryRe.test(lines[j])) { dealIdx = j; break; }
+                }
+
+                const cleanTrk = lines[tIdx].replace(/\D/g, '');
+                const tk = /^4299/.test(cleanTrk) ? 'ПЭК' : 'СДЭК';
+                const fmtTrk = tk === 'ПЭК' ? cleanTrk.replace(/(\d{4})(?=\d)/g, '$1 ') : cleanTrk;
+
+                const rawDeal = dealIdx >= 0 ? lines[dealIdx] : '';
+                let deal = rawDeal.replace(/\b(пэк|сдэк)\b/gi, '').replace(/\s+/g, ' ').trim();
+
+                const nextT = k + 1 < trackIndices.length ? trackIndices[k + 1] : lines.length;
+                const afterLines = [];
+                for (let j = tIdx + 1; j < nextT; j++) {
+                    if (stopBoundaryRe.test(lines[j])) break;
+                    afterLines.push(lines[j]);
+                }
+
+                const costIdx = afterLines.findIndex(l => /\d[\d\s.,]*[₽рР](\s|\(|$)/i.test(l));
+                const costLine = costIdx >= 0 ? afterLines[costIdx] : '';
+                const cargoLines = afterLines.filter((_, idx) => idx !== costIdx);
+
+                const numM = deal.match(/\d+(?:[.,]\d+)?/);
+                const regHit = numM ? regRows.find(r => new RegExp('(^|[^\\d])' + numM[0].replace('.', '\\.') + '(?!\\d)').test(String(r.num || ''))) : null;
+                if (regHit && regHit.city && !deal.toLowerCase().includes(regHit.city.toLowerCase())) {
+                    deal = `${deal} ${regHit.city}`.trim();
+                }
+
+                items.push({
+                    deal: deal || (regHit ? `${regHit.num} ${regHit.city}` : ''),
+                    tk,
+                    track: fmtTrk,
+                    shipDate: lineDates[tIdx] || curChatDate,
+                    cost: costLine || 'По тарифу ТК',
+                    cargo: cargoLines.join('\n') || 'Комплектация по спецификации',
+                    regHit: regHit ? `✓ ${regHit.client}` : 'Не найден в Excel',
+                    isDup: existingTracks.has(cleanTrk),
+                    skip: existingTracks.has(cleanTrk)
+                });
+            });
+
+            window._bulkParsedItems = items;
+            renderBulkPreviewTable();
+        }
+
+        function renderBulkPreviewTable() {
+            const area = document.getElementById('bulkPreviewArea');
+            const stat = document.getElementById('bulkStatText');
+            const items = window._bulkParsedItems || [];
+            if (!items.length) {
+                area.style.display = 'none';
+                stat.style.color = 'var(--rose-accent)';
+                stat.textContent = 'Трек-номера ПЭК (12 цифр) или СДЭК (10–11 цифр) в тексте не найдены.';
+                return;
+            }
+            area.style.display = 'block';
+            const readyCnt = items.filter(x => !x.skip && x.deal && x.track).length;
+            stat.style.color = 'var(--gold-accent)';
+            stat.textContent = `Распознано накладных: ${items.length} · Готово к загрузке: ${readyCnt} (дубли отмечены автоматически)`;
+
+            document.getElementById('bulkPreviewBody').innerHTML = items.map((it, i) => `
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.07); opacity:${it.skip ? '0.45' : '1'};">
+                    <td style="padding:6px;"><input type="text" value="${it.deal.replace(/"/g, '&quot;')}" onchange="window._bulkParsedItems[${i}].deal=this.value" style="width:150px; background:#0f172a; border:1px solid ${it.deal ? 'var(--border-color)' : 'var(--rose-accent)'}; color:#fff; padding:4px 6px; font-size:12px;"></td>
+                    <td style="padding:6px;">${it.tk}</td>
+                    <td style="padding:6px;"><input type="text" value="${it.track}" onchange="window._bulkParsedItems[${i}].track=this.value" style="width:130px; background:#0f172a; border:1px solid var(--border-color); color:var(--gold-accent); padding:4px 6px; font-size:12px;"></td>
+                    <td style="padding:6px;">${it.cost}</td>
+                    <td style="padding:6px; max-width:220px; white-space:pre-line;">${it.cargo}</td>
+                    <td style="padding:6px; color:${it.isDup ? 'var(--rose-accent)' : 'var(--gold-accent)'};">${it.isDup ? 'Дубль в базе' : it.regHit}</td>
+                    <td style="padding:6px;"><button type="button" onclick="window._bulkParsedItems[${i}].skip=!window._bulkParsedItems[${i}].skip; renderBulkPreviewTable();" style="background:none; border:1px solid var(--border-color); color:#fff; padding:2px 7px; cursor:pointer; font-size:11px;">${it.skip ? 'Вернуть' : 'Пропустить'}</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function sortShipmentsByDate() {
+            const toTs = (dStr) => {
+                const m = String(dStr || '').match(/(\d{2})\.(\d{2})\.(\d{4})/);
+                return m ? new Date(`${m[3]}-${m[2]}-${m[1]}`).getTime() : 0;
+            };
+            const sorted = [...getShipRegistry()].sort((a, b) => toTs(b.date) - toTs(a.date));
+            localStorage.setItem('cupol_shipments_reg', JSON.stringify(sorted));
+            renderShipRegistry();
+        }
+
+        function commitBulkBitrix() {
+            const toAdd = (window._bulkParsedItems || []).filter(x => !x.skip && x.deal.trim() && x.track.trim());
+            if (!toAdd.length) { alert('Нет выбранных строк для добавления.'); return; }
+            const author = document.getElementById('srAuthor') ? document.getElementById('srAuthor').value : 'Проскурина Юлия';
+            const list = getShipRegistry();
+            const today = new Date().toLocaleDateString('ru-RU');
+            toAdd.reverse().forEach((it, idx) => {
+                const cat = /косяк|реклам|досыл/i.test(it.deal) ? 'Рекламация / Досыл' : (/\d+\.\d+/.test(it.deal) ? 'ДОП к договору' : 'Основная отгрузка');
+                list.unshift({
+                    id: Date.now() + idx,
+                    deal: it.deal.trim(),
+                    author,
+                    cat,
+                    tk: it.tk,
+                    track: it.track.trim(),
+                    date: it.shipDate || today,
+                    cost: it.cost,
+                    sender: 'ООО «ЗКК» (импорт из Битрикс24)',
+                    cargo: it.cargo,
+                    pdfName: '',
+                    pdfData: ''
+                });
+            });
+            localStorage.setItem('cupol_shipments_reg', JSON.stringify(list));
+            sortShipmentsByDate();
+            document.getElementById('bulkRawText').value = '';
+            document.getElementById('bulkPreviewArea').style.display = 'none';
+            document.getElementById('bulkBitrixBox').style.display = 'none';
+            alert(`✓ Добавлено накладных: ${toAdd.length} (отсортированы по датам отгрузки). Нажмите «Опубликовать», чтобы обновить список для отдела сервиса.`);
+        }
+
+        async function syncShipmentsToCloud() {
+            const msg = document.getElementById('shipCloudMsg');
+            msg.textContent = 'Публикация...';
+            const ok = typeof window.pushCloudVaultUp === 'function' ? await window.pushCloudVaultUp('3650') : false;
+            msg.style.color = ok ? 'var(--gold-accent)' : 'var(--rose-accent)';
+            msg.textContent = ok ? '✓ Опубликовано и доступно в скриптах' : 'Ошибка публикации';
+        }
+        renderShipRegistry();
     </script>
     <script src="app.js"></script>
 </body>

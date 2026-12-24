@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CUPOL365 — Интерактивный Экскурс & База Инструкций</title>
+    <title>CUPOL365 - Интерактивный Экскурс & База Инструкций</title>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
@@ -125,7 +125,8 @@
 
         <div class="mode-switch">
             <button class="m-btn active" onclick="switchTourMode('faq', this)">База ответов по вопросам клиентов</button>
-            <button class="m-btn" onclick="switchTourMode('pdf', this)">Оригинальные руководства по сборке (6 документов)</button>
+            <button class="m-btn" onclick="switchTourMode('pdf', this)">Оригинальные руководства по сборке (PDF)</button>
+            <button class="m-btn" onclick="switchTourMode('video', this)">🎬 Видеоинструкции по сборке (4 видео)</button>
         </div>
 
         <section class="view-sec active" id="sec-faq">
@@ -159,6 +160,20 @@
                         <div id="sotovayaVidTabs" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
                         <video id="sotovayaPlayer" controls preload="metadata" style="width:100%; max-height:420px; background:#000; border:1px solid rgba(255,255,255,0.12);"></video>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="view-sec" id="sec-video">
+            <div class="doc-selector" id="mainVideoTabs"></div>
+            <div class="pdf-tour-grid">
+                <div class="chapters-box" id="mainVideoNotes"></div>
+                <div class="pdf-stage">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; font-size:12.5px;">
+                        <span id="mainVideoTitle" style="color:var(--neon-cyan);">Видеоинструкция по сборке</span>
+                        <button type="button" class="act-sm-btn" onclick="copyCurrentVkVideoLink(this)">📋 Скопировать ссылку ВК для отправки клиенту</button>
+                    </div>
+                    <video id="mainAssemblyPlayer" controls preload="metadata" style="width:100%; max-height:620px; background:#000; border:1px solid rgba(255,255,255,0.12);"></video>
                 </div>
             </div>
         </section>
@@ -282,7 +297,7 @@
         }
 
         function copyAnswer(idx, btn) {
-            navigator.clipboard.writeText(faqDB[idx].script).then(() => {
+            navigator.clipboard.writeText((faqDB[idx].script || '').replace(/—/g, '-')).then(() => {
                 const old = btn.textContent;
                 btn.textContent = 'Скопировано ✓';
                 setTimeout(() => btn.textContent = old, 1400);
@@ -308,10 +323,15 @@
                 card.className = 'faq-card';
                 card.innerHTML = `
                     <div>
-                        <div class="faq-doc-tag">${item.doc}</div>
-                        <div class="faq-q"><strong>${item.q}</strong></div>
-                        <div class="faq-fact">${item.fact}</div>
-                        <div class="faq-script"><strong>Ответ клиенту:</strong> «${item.script}»</div>
+                        <div class="faq-doc-tag">${(() => {
+                            const k = Object.keys(pdfDocs).find(key => pdfDocs[key].file === item.file);
+                            const title = k ? pdfDocs[k].title : 'Руководство завода CUPOL365';
+                            const pageMatch = (item.doc || '').match(/Стр\.\s*[\d–-]+/i);
+                            return pageMatch ? `${title} · ${pageMatch[0].replace(/—/g, '-')}` : title;
+                        })()}</div>
+                        <div class="faq-q"><strong>${(item.q || '').replace(/—/g, '-')}</strong></div>
+                        <div class="faq-fact">${(item.fact || '').replace(/—/g, '-')}</div>
+                        <div class="faq-script"><strong>Ответ клиенту:</strong> «${(item.script || '').replace(/—/g, '-')}»</div>
                     </div>
                     <div class="faq-actions">
                         <button class="act-sm-btn" onclick="copyAnswer(${idx}, this)">Скопировать ответ в чат</button>
@@ -372,9 +392,94 @@
             newFrame.className = 'pdf-frame';
             newFrame.src = url;
             oldFrame.parentNode.replaceChild(newFrame, oldFrame);
-            document.getElementById('pdfCurrentLabel').textContent = `${file} — страница ${page}`;
+            document.getElementById('pdfCurrentLabel').textContent = `${file} - страница ${page}`;
             document.getElementById('pdfExternalLink').href = url;
         }
+        const assemblyVideosDB = [
+            {
+                id: 'door',
+                title: '1. Купол с дверью (3 секции)',
+                file: 'video_door.mp4',
+                vkKey: 'vidDoor',
+                notes: [
+                    { tag: 'Основание', text: 'Крайние трубы основания К.7 длиннее рядовых К.6 на 25–30 мм. Перепад площадки <= 1 см.' },
+                    { tag: 'Паровоз К.5', text: 'Колёса Ф52 ставятся болтом М8×35 головкой НАРУЖУ купола, гайкой с колпачком ВНУТРЬ.' },
+                    { tag: 'Обшивка МПК', text: 'Глянцевой стороной с маркировкой внутрь; последний пролёт зашивается после установки двери.' },
+                    { tag: 'Ручка двери', text: 'Уголки крепления ручки Ф.21 ставятся на торец дуги ДО обшивки полотна двери поликарбонатом.' }
+                ]
+            },
+            {
+                id: 'half',
+                title: '2. Полноповоротный купол (1/2 открывания)',
+                file: 'video_half.mp4',
+                vkKey: 'vidHalf',
+                notes: [
+                    { tag: 'Солнышко', text: 'Опорный подшипник Ф.1 ставится БЕЗ верхней обоймы; центральную гайку М10 не перетягивать.' },
+                    { tag: 'Болты Ф.13', text: '4 монтажных болта М8×140 держат геометрию при обтяжке МПК — после обшивки их обязательно выкрутить!' },
+                    { tag: 'Поворотные дуги', text: 'На поворотных дугах К.3 стоит заводская пометка «Х» — не перепутать со стационарными К.1.' },
+                    { tag: 'Последовательность', text: 'Сначала обшивается поворотная часть (лепестки М.2 шире стационарных М.1!), затем стационар.' }
+                ]
+            },
+            {
+                id: 'oval',
+                title: '3. Овальный купол (единая видеоинструкция)',
+                file: 'video_oval.mp4',
+                vkKey: 'vidOval',
+                notes: [
+                    { tag: 'Важно для сервиса', text: 'Для овальных и нестандартных куполов бумажной/текстовой инструкции нет — клиент ориентируется на это видео и видео сборки на заводе.' },
+                    { tag: 'Правка притвора', text: 'При регулировке изгиба дуги двери используется замер хорды и упор между двумя жёсткими вертикальными опорами.' },
+                    { tag: 'Поддержка', text: 'По всем вопросам на объекте клиент напрямую связывается с шеф-монтажником Григорием (+7 977 089-83-31).' }
+                ]
+            },
+            {
+                id: 'fundament',
+                title: '4. Каркасный фундамент (Лето / Зима)',
+                file: 'video_fundament.mp4',
+                vkKey: 'vidFound',
+                notes: [
+                    { tag: 'Нивелировка', text: 'Опоры М16 выставляются по лазерному уровню, после протяжки выступающие концы обрезаются в один уровень с лучом.' },
+                    { tag: 'Зазоры 1 мм', text: 'Между листами фанеры 1-го слоя ставятся пластины 1 мм (Ф.7), которые вынимаются после прикрутки.' },
+                    { tag: 'Критично для Зимы', text: 'Стационарный каркас купола прикручивается к 1-му слою фанеры ДО укладки Пеноплекса и 2-го слоя фанеры!' }
+                ]
+            }
+        ];
+
+        let activeMainVidIdx = 0;
+
+        function selectMainVideo(idx) {
+            activeMainVidIdx = idx;
+            const item = assemblyVideosDB[idx];
+            document.getElementById('mainVideoTabs').innerHTML = assemblyVideosDB.map((v, i) =>
+                `<button class="doc-btn ${i === idx ? 'active' : ''}" onclick="selectMainVideo(${i})">${v.title}</button>`
+            ).join('');
+            document.getElementById('mainVideoNotes').innerHTML = item.notes.map(n =>
+                `<div class="chap-btn" style="cursor:default;"><small>${n.tag}</small>${n.text}</div>`
+            ).join('');
+            document.getElementById('mainVideoTitle').textContent = item.title;
+            const player = document.getElementById('mainAssemblyPlayer');
+            player.src = P_PDF + item.file;
+        }
+
+        function copyCurrentVkVideoLink(btn) {
+            const item = assemblyVideosDB[activeMainVidIdx];
+            const vLinks = (window.CUPOL_VAULT_DEFAULT && window.CUPOL_VAULT_DEFAULT.links) ? window.CUPOL_VAULT_DEFAULT.links : {};
+            const url = (vLinks[item.vkKey] || '').trim();
+            if (!url) { alert('Ссылка ВК не найдена в настройках.'); return; }
+            navigator.clipboard.writeText(url).then(() => {
+                const old = btn.textContent;
+                btn.textContent = 'Ссылка ВК скопирована ✓';
+                setTimeout(() => btn.textContent = old, 1500);
+            });
+        }
+
+        const origSwitchTourMode = switchTourMode;
+        switchTourMode = function(mode, btn) {
+            origSwitchTourMode(mode, btn);
+            if (mode === 'video' && !document.getElementById('mainAssemblyPlayer').getAttribute('src')) {
+                selectMainVideo(0);
+            }
+        };
+
         renderFaq();
     </script>
     <script src="app.js"></script>

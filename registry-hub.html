@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUPOL365 - Контур Реестра и Оплат (Головачева Анастасия)</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <script>
+        (function () {
+            var s = document.createElement('script');
+            s.src = 'https://' + 'cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+            document.head.appendChild(s);
+        })();
+    </script>
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(20, 28, 47, 0.58);
+            --border-color: rgba(168, 157, 139, 0.24);
+            --gold-accent: #e5c76b;
+            --bronze-accent: #a89d8b;
+            --rose-accent: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-core: 'Inter', -apple-system, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-core);
+            font-weight: 300;
+            line-height: 1.5;
+            padding: 96px 24px 64px 24px;
+            min-height: 100vh;
+        }
+        h1, h2, h3, strong { font-weight: 400; }
+        .wrap { max-width: 1400px; margin: 0 auto; }
+        .top-banner {
+            background: linear-gradient(90deg, rgba(229, 199, 107, 0.12), rgba(20, 28, 47, 0.8));
+            border: 1px solid rgba(229, 199, 107, 0.42);
+            padding: 22px 26px; margin-bottom: 22px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+        }
+        .drop-zone {
+            border: 1px dashed var(--gold-accent);
+            background: rgba(7, 10, 18, 0.72);
+            padding: 24px; text-align: center; cursor: pointer;
+            margin-bottom: 20px; transition: 0.3s;
+        }
+        .drop-zone:hover { background: rgba(229, 199, 107, 0.08); }
+        .btn-gold {
+            background: var(--gold-accent); color: #0b0f19; border: none;
+            padding: 9px 18px; font-family: inherit; font-size: 13px; cursor: pointer;
+        }
+        .btn-outline {
+            background: rgba(229, 199, 107, 0.1); border: 1px solid var(--gold-accent);
+            color: var(--gold-accent); padding: 7px 14px; font-family: inherit; font-size: 12.5px; cursor: pointer;
+        }
+        .controls-bar {
+            display: grid; grid-template-columns: 1.5fr 0.8fr 0.8fr; gap: 12px; margin-bottom: 18px;
+        }
+        .inp-box {
+            background: rgba(7, 10, 18, 0.82); border: 1px solid var(--border-color);
+            color: #fff; padding: 10px 14px; font-family: inherit; font-size: 13.5px; outline: none;
+        }
+        .inp-box:focus { border-color: var(--gold-accent); }
+        .stats-row {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); padding: 14px 18px;
+        }
+        .stat-lbl { font-size: 11px; color: var(--bronze-accent); text-transform: uppercase; letter-spacing: 0.8px; }
+        .stat-val { font-size: 20px; color: var(--gold-accent); margin-top: 4px; }
+        .tbl-wrap {
+            background: var(--bg-card); border: 1px solid var(--border-color); overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th {
+            text-align: left; padding: 11px 12px; background: rgba(7, 10, 18, 0.9);
+            color: var(--gold-accent); border-bottom: 1px solid var(--border-color); white-space: nowrap;
+        }
+        td {
+            padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: middle;
+        }
+        tr:hover td { background: rgba(229, 199, 107, 0.05); }
+        .debt-badge { color: var(--rose-accent); border: 1px solid rgba(251,113,133,0.4); padding: 2px 7px; }
+        .paid-badge { color: var(--gold-accent); border: 1px solid rgba(229,199,107,0.35); padding: 2px 7px; }
+        @media (max-width: 960px) { .controls-bar, .stats-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-placeholder"></div>
+        <div class="nav-links" style="display:flex; gap:18px; align-items:center;">
+            <a href="scripts-hub.html" class="back-link" style="color:var(--gold-accent); font-size:13px;">Скрипты Radist</a>
+            <a href="simulator.html" class="back-link" style="color:var(--gold-accent); font-size:13px;">Служба Сервиса</a>
+            <a href="index.html" class="back-link" style="color:var(--gold-accent); font-size:13px;">← На главную</a>
+        </div>
+    </header>
+    <main class="wrap">
+        <section class="top-banner">
+            <div>
+                <div style="font-size:11px; color:var(--gold-accent); text-transform:uppercase; letter-spacing:1.1px; margin-bottom:4px;">Контур старшего сервис-менеджера · Головачева Анастасия</div>
+                <h1 style="font-size:22px; margin-bottom:4px;">Единый реестр договоров, платежей и счетов на материалы</h1>
+                <p style="font-size:13px; color:var(--text-muted);" id="regMetaInfo">Актуальная версия реестра подтягивается из облака автоматически для всего отдела.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn-outline" onclick="exportFilteredRegistryExcel()">⬇ Выгрузить выборку в Excel</button>
+                <button class="btn-gold" onclick="publishRegistryCloud()">Опубликовать</button>
+            </div>
+        </section>
+
+        <div class="drop-zone" id="excelDropZone"
+             onclick="document.getElementById('excelFileInp').click()"
+             ondragover="event.preventDefault(); this.style.background='rgba(229,199,107,0.16)'; this.style.borderStyle='solid';"
+             ondragleave="this.style.background='rgba(7,10,18,0.72)'; this.style.borderStyle='dashed';"
+             ondrop="event.preventDefault(); this.style.background='rgba(7,10,18,0.72)'; this.style.borderStyle='dashed'; if(event.dataTransfer.files[0]) handleExcelUpload(event.dataTransfer.files[0]);">
+            <input type="file" id="excelFileInp" accept=".xlsx,.xlsm,.xls" style="display:none;" onchange="handleExcelUpload(this.files[0])">
+            <div style="font-size:14.5px; color:var(--gold-accent); margin-bottom:4px;">📂 Нажмите сюда или перетащите актуальный Excel-файл Реестра (.xlsx / .xlsm)</div>
+            <div style="font-size:12px; color:var(--text-muted);">Система автоматически считает лист «Реестр» (Договор, Контактное лицо, Телефон, ФЛ/ЮЛ, Заказчик, Город, Купол, Сумма, Остаток, Трек, Менеджер) и заменит устаревшую версию.</div>
+            <div id="uploadStatus" style="font-size:12.5px; color:var(--gold-accent); margin-top:8px;"></div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card"><div class="stat-lbl">Всего договоров в базе</div><div class="stat-val" id="stTotalDeals">0</div></div>
+            <div class="stat-card"><div class="stat-lbl">Сделок с остатком к оплате</div><div class="stat-val" style="color:var(--rose-accent);" id="stDebtCount">0</div></div>
+            <div class="stat-card"><div class="stat-lbl">Общий остаток дебиторки</div><div class="stat-val" style="color:var(--rose-accent);" id="stDebtSum">0 ₽</div></div>
+            <div class="stat-card"><div class="stat-lbl">ЮЛ / ИП (контроль ЭДО/УПД)</div><div class="stat-val" id="stJurCount">0</div></div>
+        </div>
+
+        <div class="controls-bar">
+            <input type="text" id="regSearch" class="inp-box" placeholder="Поиск по № договора, заказчику, городу, телефону или треку ПЭК..." oninput="renderRegistryTable()">
+            <select id="regFilterPay" class="inp-box" onchange="renderRegistryTable()">
+                <option value="ALL">Все статусы оплаты</option>
+                <option value="DEBT">Только с остатком оплаты (> 0 ₽)</option>
+                <option value="PAID">Оплачено 100%</option>
+            </select>
+            <select id="regFilterType" class="inp-box" onchange="renderRegistryTable()">
+                <option value="ALL">Все типы клиентов (ФЛ / ЮЛ / ИП)</option>
+                <option value="JUR">Только ЮЛ и ИП (ЭДО / УПД)</option>
+                <option value="NO_UPD">⚠ ЮЛ / ИП без подписанного УПД</option>
+                <option value="PHYS">Только ФЛ</option>
+            </select>
+        </div>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>№ Договора</th>
+                        <th>Дата</th>
+                        <th>Тип</th>
+                        <th>Заказчик / Контакт</th>
+                        <th>Город</th>
+                        <th>Купол / Форма</th>
+                        <th>Сумма</th>
+                        <th>Остаток</th>
+                        <th>ЭДО / УПД</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody id="regTableBody"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        let currentRegData = { updatedAt: '', fileName: '', rows: [] };
+
+        function loadSavedRegistry() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('cupol_excel_registry') || 'null');
+                if (raw && Array.isArray(raw.rows)) currentRegData = raw;
+            } catch (e) {}
+            renderRegistryTable();
+        }
+
+        function handleExcelUpload(file) {
+            if (!file) return;
+            const st = document.getElementById('uploadStatus');
+            st.textContent = '⏳ Считываю таблицу «Реестр»...';
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const wb = XLSX.read(e.target.result, { type: 'array' });
+                    const sheetName = wb.SheetNames.find(n => n.toLowerCase().includes('реестр')) || wb.SheetNames[0];
+                    const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
+                    let hIdx = rawRows.findIndex(r => r.some(c => String(c).toLowerCase().includes('договор')) && r.some(c => String(c).toLowerCase().includes('заказчик')));
+                    if (hIdx < 0) hIdx = 0;
+                    const headers = rawRows[hIdx].map(h => String(h).toLowerCase().trim());
+
+                    const findCol = (keys, fallback) => {
+                        const idx = headers.findIndex(h => keys.some(k => h.includes(k)));
+                        return idx >= 0 ? idx : fallback;
+                    };
+
+                    const cNum = findCol(['№ договор', 'номер договор'], 0);
+                    const cDate = findCol(['дата договор'], 1);
+                    const cEdo = findCol(['договор в эдо', 'эдо'], 2);
+                    const cUpd = findCol(['упд'], 3);
+                    const cContact = findCol(['контакт'], 4);
+                    const cPhone = findCol(['телефон'], 5);
+                    const cType = findCol(['форма соб', 'соб-ти'], 6);
+                    const cClient = findCol(['заказчик'], 7);
+                    const cCity = findCol(['город'], 8);
+                    const cShipPlan = findCol(['срок отправки'], 10);
+                    const cShipFact = findCol(['фактическ'], 11);
+                    const cForm = findCol(['форма купола'], 12);
+                    const cSize = findCol(['размер'], 14);
+                    const cNote = findCol(['комментар'], 29);
+                    const cSum = findCol(['сумма по договор'], 30);
+                    const cDebt = findCol(['остаток'], 34);
+                    const cMgr = findCol(['менеджер'], 38);
+                    const cContr = findCol(['контрагент'], 39);
+                    const cDelivWho = findCol(['доставка'], 40);
+                    const cTrack = findCol(['трек'], 42);
+                    const parsed = [];
+                    for (let i = hIdx + 1; i < rawRows.length; i++) {
+                        const r = rawRows[i];
+                        const client = String(r[cClient] || '').trim();
+                        const num = String(r[cNum] || '').trim();
+                        if (!client && !num) continue;
+                        const cleanNum = (v) => Number(String(v || '0').replace(/[^\d.-]/g, '')) || 0;
+                        parsed.push({
+                            num: num || 'Б/Н',
+                            date: String(r[cDate] || '').trim(),
+                            edo: String(r[cEdo] || '').trim(),
+                            upd: String(r[cUpd] || '').trim(),
+                            contact: String(r[cContact] || '').trim(),
+                            phone: String(r[cPhone] || '').trim(),
+                            type: String(r[cType] || '').trim().toUpperCase(),
+                            client: client,
+                            city: String(r[cCity] || '').trim(),
+                            shipInfo: [r[cShipPlan], r[cShipFact]].filter(Boolean).join(' → '),
+                            dome: [r[cForm], r[cSize]].filter(Boolean).join(' · '),
+                            note: String(r[cNote] || '').trim(),
+                            sum: cleanNum(r[cSum]),
+                            debt: cleanNum(r[cDebt]),
+                            mgr: String(r[cMgr] || '').trim(),
+                            contr: String(r[cContr] || '').trim(),
+                            delivWho: String(r[cDelivWho] || '').trim(),
+                            track: String(r[cTrack] || '').trim()
+                        });
+                    }
+
+                    currentRegData = {
+                        updatedAt: new Date().toLocaleString('ru-RU'),
+                        fileName: file.name,
+                        rows: parsed
+                    };
+                    localStorage.setItem('cupol_excel_registry', JSON.stringify(currentRegData));
+                    st.textContent = `✓ Загружено строк: ${parsed.length} из файла «${file.name}». Нажмите «Опубликовать», чтобы обновить реестр для всех сотрудников.`;
+                    renderRegistryTable();
+                } catch (err) {
+                    st.style.color = 'var(--rose-accent)';
+                    st.textContent = 'Ошибка чтения файла Excel: ' + err.message;
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        async function publishRegistryCloud() {
+            const st = document.getElementById('uploadStatus');
+            st.textContent = 'Публикация реестра...';
+            const ok = typeof window.pushCloudVaultUp === 'function' ? await window.pushCloudVaultUp('3650') : false;
+            st.style.color = ok ? 'var(--gold-accent)' : 'var(--rose-accent)';
+            st.textContent = ok ? '✓ Актуальный реестр опубликован и доступен всем сотрудникам' : 'Ошибка публикации реестра';
+        }
+
+        function findTrackFromLogistics(dealNum) {
+            try {
+                const ships = JSON.parse(localStorage.getItem('cupol_shipments_reg') || '[]');
+                const cleanDeal = String(dealNum || '').replace(/[^\dа-яА-Яa-zA-Z]/g, '').toLowerCase();
+                if (!cleanDeal) return null;
+                return ships.find(s => String(s.deal || '').toLowerCase().includes(cleanDeal)) || null;
+            } catch (e) { return null; }
+        }
+
+        function openDealInScripts(idx) {
+            const row = currentRegData.rows[idx];
+            if (!row) return;
+            const logHit = !row.track ? findTrackFromLogistics(row.num) : null;
+            const ctx = {
+                deal: row.num,
+                client: row.contact || row.client,
+                track: row.track || (logHit ? logHit.track : ''),
+                tk: logHit ? logHit.tk : 'ПЭК',
+                sum: row.debt > 0 ? String(row.debt) : String(row.sum)
+            };
+            sessionStorage.setItem('cupol_active_deal', JSON.stringify(ctx));
+            window.location.href = 'scripts-hub.html';
+        }
+
+        function renderRegistryTable() {
+            const rows = currentRegData.rows || [];
+            const q = (document.getElementById('regSearch').value || '').toLowerCase().trim();
+            const fPay = document.getElementById('regFilterPay').value;
+            const fType = document.getElementById('regFilterType').value;
+
+            if (currentRegData.updatedAt) {
+                document.getElementById('regMetaInfo').textContent = `Актуальный файл: ${currentRegData.fileName} · Обновлено: ${currentRegData.updatedAt}`;
+            }
+
+            const isJurRow = (r) => ['ЮЛ', 'ИП', 'ООО', 'ДД'].includes(r.type) || /(^|\s|«|")(ооо|ип|ао|пао|зао|маоу|мбоу|фгбу|снт|тос)(\s|«|"|$)/i.test(r.client);
+
+            let debtCnt = 0, debtTotal = 0, jurCnt = 0;
+            rows.forEach(r => {
+                if (r.debt > 0) { debtCnt++; debtTotal += r.debt; }
+                if (isJurRow(r)) jurCnt++;
+            });
+
+            document.getElementById('stTotalDeals').textContent = rows.length;
+            document.getElementById('stDebtCount').textContent = debtCnt;
+            document.getElementById('stDebtSum').textContent = debtTotal.toLocaleString('ru-RU') + ' ₽';
+            document.getElementById('stJurCount').textContent = jurCnt;
+
+            const fmtExcelDate = (v) => {
+                const n = Number(v);
+                if (!n || n < 30000 || n > 60000 || String(v).includes('.')) return v || '-';
+                const d = new Date(Math.round((n - 25569) * 86400 * 1000));
+                return isNaN(d.getTime()) ? v : d.toLocaleDateString('ru-RU');
+            };
+
+            const isDigitsSearch = /^\d+(?:[.,]\d+)?$/.test(q);
+            const numRegex = isDigitsSearch ? new RegExp('(^|[^\\d])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\d)') : null;
+
+            const isMissingUpd = (r) => {
+                if (!isJurRow(r)) return false;
+                const u = String(r.upd || '').toLowerCase().trim();
+                return !u || u === '-' || u === 'нет' || u === 'не подписан' || u === 'ожидается';
+            };
+
+            const filtered = rows.map((r, i) => ({ ...r, _idx: i })).filter(r => {
+                if (fPay === 'DEBT' && r.debt <= 0) return false;
+                if (fPay === 'PAID' && r.debt > 0) return false;
+                if (fType === 'JUR' && !isJurRow(r)) return false;
+                if (fType === 'NO_UPD' && !isMissingUpd(r)) return false;
+                if (fType === 'PHYS' && isJurRow(r)) return false;
+                if (q) {
+                    if (isDigitsSearch) {
+                        if (!numRegex.test(String(r.num || ''))) return false;
+                    } else {
+                        if (!(r.num + ' ' + r.client + ' ' + r.contact + ' ' + r.city + ' ' + r.phone + ' ' + r.track).toLowerCase().includes(q)) return false;
+                    }
+                }
+                return true;
+            }).reverse();
+
+            const body = document.getElementById('regTableBody');
+            if (!filtered.length) {
+                body.innerHTML = '<tr><td colspan="10" style="text-align:center; color:var(--text-muted); padding:22px;">Реестр пуст или совпадений не найдено. Загрузите файл Excel выше.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = filtered.slice(0, 250).map(r => {
+                const logShip = !r.track ? findTrackFromLogistics(r.num) : null;
+                const liveTrack = r.track ? `Трек: ${r.track}` : (logShip ? `Трек (${logShip.tk}): ${logShip.track}` : (r.shipInfo || ''));
+                return `
+                <tr>
+                    <td><strong style="color:var(--gold-accent);">№ ${r.num}</strong><br><span style="color:var(--text-muted); font-size:11px;">${r.contr || ''}</span></td>
+                    <td>${fmtExcelDate(r.date)}</td>
+                    <td>${r.type || (isJurRow(r) ? 'ЮЛ/ИП' : 'ФЛ')}</td>
+                    <td><strong>${r.client}</strong><br><span style="color:var(--text-muted); font-size:11.5px;">${r.contact} ${r.phone}</span></td>
+                    <td>${r.city}</td>
+                    <td>${r.dome || '-'}<br><span style="color:${logShip ? 'var(--gold-accent)' : 'var(--text-muted)'}; font-size:11px;">${liveTrack}</span></td>
+                    <td>${r.sum.toLocaleString('ru-RU')} ₽</td>
+                    <td>${r.debt > 0 ? `<span class="debt-badge">${r.debt.toLocaleString('ru-RU')} ₽</span>` : `<span class="paid-badge">Оплачено</span>`}</td>
+                    <td>ЭДО: ${r.edo || '-'}<br>УПД: ${r.upd || '-'}</td>
+                    <td><button class="btn-outline" onclick="openDealInScripts(${r._idx})">⚡ В скрипты</button></td>
+                </tr>
+            `;}).join('');
+        }
+
+        function exportFilteredRegistryExcel() {
+            if (typeof XLSX === 'undefined') { alert('Библиотека Excel ещё загружается, повторите через пару секунд.'); return; }
+            const q = (document.getElementById('regSearch').value || '').toLowerCase().trim();
+            const fPay = document.getElementById('regFilterPay').value;
+            const fType = document.getElementById('regFilterType').value;
+            const isJurRow = (r) => ['ЮЛ', 'ИП', 'ООО', 'ДД'].includes(r.type) || /(^|\s|«|")(ооо|ип|ао|пао|зао|маоу|мбоу|фгбу|снт|тос)(\s|«|"|$)/i.test(r.client);
+            const isMissingUpd = (r) => isJurRow(r) && (!r.upd || ['-', 'нет', 'не подписан', 'ожидается'].includes(String(r.upd).toLowerCase().trim()));
+
+            const list = (currentRegData.rows || []).filter(r => {
+                if (fPay === 'DEBT' && r.debt <= 0) return false;
+                if (fPay === 'PAID' && r.debt > 0) return false;
+                if (fType === 'JUR' && !isJurRow(r)) return false;
+                if (fType === 'NO_UPD' && !isMissingUpd(r)) return false;
+                if (fType === 'PHYS' && isJurRow(r)) return false;
+                if (q && !(r.num + ' ' + r.client + ' ' + r.contact + ' ' + r.city + ' ' + r.phone + ' ' + r.track).toLowerCase().includes(q)) return false;
+                return true;
+            }).reverse();
+
+            if (!list.length) { alert('Нет строк для выгрузки по текущему фильтру.'); return; }
+            const sheetRows = list.map(r => ({
+                '№ Договора': r.num,
+                'Дата': r.date,
+                'Тип': r.type || (isJurRow(r) ? 'ЮЛ/ИП' : 'ФЛ'),
+                'Заказчик': r.client,
+                'Контактное лицо': r.contact,
+                'Телефон': r.phone,
+                'Город': r.city,
+                'Конструкция': r.dome,
+                'Сумма договора': r.sum,
+                'Остаток оплаты': r.debt,
+                'ЭДО': r.edo,
+                'УПД': r.upd,
+                'Трек': r.track,
+                'Менеджер': r.mgr
+            }));
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(sheetRows);
+            XLSX.utils.book_append_sheet(wb, ws, 'Выборка_CUPOL365');
+            const dStr = new Date().toLocaleDateString('ru-RU').replace(/\./g, '-');
+            XLSX.writeFile(wb, `Reestr_CUPOL365_${dStr}.xlsx`);
+        }
+
+        window.addEventListener('dragover', e => e.preventDefault());
+        window.addEventListener('drop', e => {
+            if (e.target.id !== 'excelDropZone' && !e.target.closest('#excelDropZone')) e.preventDefault();
+        });
+        loadSavedRegistry();
+    </script>
+    <script src="data-vault.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
