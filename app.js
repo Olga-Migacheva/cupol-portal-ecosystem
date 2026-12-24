@@ -405,16 +405,26 @@ window.syncCloudVaultDown = async function () {
         if (cloud.staffProgress) localStorage.setItem('cupol_staff_progress', JSON.stringify(cloud.staffProgress));
         if (cloud.orderAcks) localStorage.setItem('cupol_order_acks', JSON.stringify(cloud.orderAcks));
         if (cloud.excelRegistry) localStorage.setItem('cupol_excel_registry', JSON.stringify(cloud.excelRegistry));
-        if (cloud.shipments) localStorage.setItem('cupol_shipments_reg', JSON.stringify(cloud.shipments));
+        if (cloud.structureOverrides) localStorage.setItem('cupol_structure_overrides', JSON.stringify(cloud.structureOverrides));
+        if (cloud.structureExtra) localStorage.setItem('cupol_structure_extra', JSON.stringify(cloud.structureExtra));
+        if (cloud.shipments) {
+            const localShips = JSON.parse(localStorage.getItem('cupol_shipments_reg') || '[]');
+            const mergedShips = cloud.shipments.map(cs => {
+                const loc = localShips.find(ls => ls.id === cs.id);
+                return (loc && loc.pdfData && !cs.pdfData) ? { ...cs, pdfData: loc.pdfData } : cs;
+            });
+            localStorage.setItem('cupol_shipments_reg', JSON.stringify(mergedShips));
+        }
         localStorage.setItem('cupol_cloud_ts', cloud.updatedAt);
 
         if (prevTs !== cloud.updatedAt) {
             if (typeof renderOrders === 'function') renderOrders();
-            if (typeof renderRegistryTable === 'function') { loadSavedRegistry(); }
+            if (typeof loadSavedRegistry === 'function') loadSavedRegistry();
             if (typeof renderShipRegistry === 'function') renderShipRegistry();
             if (typeof renderLiveShipmentsStrip === 'function') renderLiveShipmentsStrip();
             if (typeof renderLpCards === 'function') renderLpCards();
             if (typeof renderLogCards === 'function') renderLogCards();
+            if (typeof applySavedRoleOverrides === 'function') applySavedRoleOverrides();
         }
     } catch (e) {}
 };
@@ -422,6 +432,9 @@ window.syncCloudVaultDown();
 
 window.pushCloudVaultUp = async function (pinCode) {
     const baseVault = window.CUPOL_VAULT_DEFAULT || { faq: [] };
+    const rawShips = JSON.parse(localStorage.getItem('cupol_shipments_reg') || 'null') || baseVault.shipments || [];
+    const lightShips = rawShips.map(({ pdfData, ...rest }) => rest);
+
     const payload = {
         updatedAt: new Date().toISOString(),
         customOrders: JSON.parse(localStorage.getItem('cupol_custom_orders') || '[]'),
@@ -430,9 +443,11 @@ window.pushCloudVaultUp = async function (pinCode) {
         staffProgress: JSON.parse(localStorage.getItem('cupol_staff_progress') || '{}'),
         orderAcks: JSON.parse(localStorage.getItem('cupol_order_acks') || '{}'),
         excelRegistry: JSON.parse(localStorage.getItem('cupol_excel_registry') || 'null'),
-        shipments: JSON.parse(localStorage.getItem('cupol_shipments_reg') || 'null') || baseVault.shipments || []
+        structureOverrides: JSON.parse(localStorage.getItem('cupol_structure_overrides') || '{}'),
+        structureExtra: JSON.parse(localStorage.getItem('cupol_structure_extra') || '[]'),
+        shipments: lightShips
     };
-    const r = await fetch(window.CLOUD_VAULT_TUNNEL, {
+    const r = await fetch(window.CLOUD_VAULT_TUNNEL + '&_t=' + Date.now(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pin: pinCode || '3650', payload })
