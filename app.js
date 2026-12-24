@@ -394,10 +394,11 @@ window.CLOUD_VAULT_TUNNEL = 'https://' + 'corsproxy.io/?key=cad75014&url=' + enc
 
 window.syncCloudVaultDown = async function () {
     try {
-        const r = await fetch(window.CLOUD_VAULT_TUNNEL);
+        const r = await fetch(window.CLOUD_VAULT_TUNNEL + '&_t=' + Date.now());
         if (!r.ok) return;
         const cloud = await r.json();
         if (!cloud || !cloud.updatedAt) return;
+        const prevTs = localStorage.getItem('cupol_cloud_ts') || '';
         if (cloud.customOrders) localStorage.setItem('cupol_custom_orders', JSON.stringify(cloud.customOrders));
         if (cloud.customKb) localStorage.setItem('cupol_custom_kb', JSON.stringify(cloud.customKb));
         if (cloud.staffAccounts) localStorage.setItem('cupol_staff_accounts', JSON.stringify(cloud.staffAccounts));
@@ -405,6 +406,16 @@ window.syncCloudVaultDown = async function () {
         if (cloud.orderAcks) localStorage.setItem('cupol_order_acks', JSON.stringify(cloud.orderAcks));
         if (cloud.excelRegistry) localStorage.setItem('cupol_excel_registry', JSON.stringify(cloud.excelRegistry));
         if (cloud.shipments) localStorage.setItem('cupol_shipments_reg', JSON.stringify(cloud.shipments));
+        localStorage.setItem('cupol_cloud_ts', cloud.updatedAt);
+
+        if (prevTs !== cloud.updatedAt) {
+            if (typeof renderOrders === 'function') renderOrders();
+            if (typeof renderRegistryTable === 'function') { loadSavedRegistry(); }
+            if (typeof renderShipRegistry === 'function') renderShipRegistry();
+            if (typeof renderLiveShipmentsStrip === 'function') renderLiveShipmentsStrip();
+            if (typeof renderLpCards === 'function') renderLpCards();
+            if (typeof renderLogCards === 'function') renderLogCards();
+        }
     } catch (e) {}
 };
 window.syncCloudVaultDown();
